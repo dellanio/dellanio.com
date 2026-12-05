@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/dellanio/game-domino-3D",
+  "imported_at": "2026-11-17T05:57:25.658Z",
+  "entry_sha256": "71d6404100467b0285fc5380e0704f5e58d1bc0c22f1b86b4472f33a52795321",
+  "update": "node scripts/import-domino.mjs <source-directory>"
+}

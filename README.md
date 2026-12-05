@@ -93,6 +93,28 @@ no fliperama. Em 14/11/2026, as rotas `/jogar/` enviavam `X-Frame-Options: SAMEO
 e `frame-ancestors` sem dellanio.com; Call of Roque também restringia os ancestrais
 ao próprio serviço e aos domínios RoqueOS. Não há proxy nem remoção desses cabeçalhos.
 
+### DellGames
+
+A aba **DellGames** reúne jogos próprios em `public/arcade/dellgames.json`.
+O **Dominó 3D** é uma cópia estática do projeto `dellanio/game-domino-3D`, hospedada
+em `public/arcade/dellgames/domino-3d/`. Abre dentro do fliperama, ocupando a área
+disponível, com os temas Default e Brasil e os modos originais contra a IA.
+O botão **Voltar à lista** do fliperama remove o player e encerra seu áudio.
+
+Para atualizar a cópia, com as dependências já instaladas no projeto do jogo:
+
+```powershell
+node scripts/import-domino.mjs D:/projetos-openbot/domino-3d
+npm run build
+```
+
+O importador valida TypeScript, faz um build com caminhos relativos em uma pasta
+temporária e copia somente a distribuição e a capa. Não altera o projeto original.
+`import-info.json` registra origem, data e hash do HTML importado. Alterações no
+projeto original só chegam ao site após uma nova importação e publicação.
+Os arquivos de créditos e atribuição da trilha sonora são preservados, incluindo
+“Backbay Lounge”, de Kevin MacLeod, sob CC BY 4.0.
+
 ## Tecnologia
 
 | Camada | Escolha |

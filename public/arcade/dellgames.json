@@ -1,0 +1,11 @@
+[
+  {
+    "id": "dellgames-domino-3d",
+    "title": "Dominó 3D",
+    "system": "dellgames",
+    "launch": "local",
+    "cover": "/arcade/covers/dellgames/domino-3d.png",
+    "player_url": "/arcade/dellgames/domino-3d/index.html",
+    "source_url": "/arcade/dellgames/domino-3d/index.html"
+  }
+]

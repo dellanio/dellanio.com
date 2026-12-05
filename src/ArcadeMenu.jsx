@@ -4,7 +4,7 @@ import { useLang } from './i18n'
 import { getRadio, radioOff, radioOn } from './radio'
 
 // Keep our navigation for embedded players and games that require a new tab.
-const SYSTEMS = [{ id: 'snes', label: 'SNES' }, { id: 'psx', label: 'PS1' }, { id: 'roqueos', label: 'RoqueOS' }]
+const SYSTEMS = [{ id: 'snes', label: 'SNES' }, { id: 'psx', label: 'PS1' }, { id: 'roqueos', label: 'RoqueOS' }, { id: 'dellgames', label: 'DellGames' }]
 const ROQUE_PATHS = ['roquecraft', 'farol', 'prisma', 'tora', 'agentolandia', 'xadrez']
 const isRoqueUrl = (url) => (url.origin === 'https://roqueos.com.br' &&
   ROQUE_PATHS.some((slug) => ['/jogar/', '/jogos/'].some((prefix) => url.pathname === `${prefix}${slug}`))) ||
@@ -15,6 +15,10 @@ const searchText = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '
 function validGame(game) {
   if (!game || typeof game.id !== 'string' || typeof game.title !== 'string' || !SYSTEMS.some((s) => s.id === game.system)) return false
   try {
+    // Local games are reviewed builds shipped with this site, never arbitrary URLs.
+    if (game.system === 'dellgames') return game.launch === 'local' &&
+      /^\/arcade\/dellgames\/[a-z0-9-]+\/index\.html$/.test(game.player_url) &&
+      game.source_url === game.player_url
     const player = new URL(game.player_url)
     const source = new URL(game.source_url)
     if (game.system === 'roqueos') return game.launch === 'external' && isRoqueUrl(player) && isRoqueUrl(source)
@@ -26,12 +30,13 @@ function validGame(game) {
 function Cover({ game }) {
   const [failed, setFailed] = useState(false)
   return game.cover && !failed
-    ? <img className={game.system === 'roqueos' ? 'arcade-cover-modern' : undefined} src={game.cover} alt="" loading="lazy" onError={() => setFailed(true)} />
+    ? <img className={game.system === 'dellgames' ? 'arcade-cover-local' : game.system === 'roqueos' ? 'arcade-cover-modern' : undefined} src={game.cover} alt="" loading="lazy" onError={() => setFailed(true)} />
     : <span className="arcade-nocover">{game.title}</span>
 }
 
 function Player({ game, ui }) {
   const external = game.launch === 'external'
+  const local = game.launch === 'local'
   const area = useRef()
   const [frameSize, setFrameSize] = useState({ width: '100%', height: '100%' })
   const [started, setStarted] = useState(false)
@@ -39,7 +44,7 @@ function Player({ game, ui }) {
   const [slow, setSlow] = useState(false)
   const [attempt, setAttempt] = useState(0)
   useLayoutEffect(() => {
-    if (external) return
+    if (external || local) return
     // OldGames uses a 4:3 screen plus a toolbar (and touch controls on mobile).
     // Fit the entire component in the available space, including its controls.
     const mobile = /iPhone|iPad|iPod|Android|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
@@ -54,7 +59,7 @@ function Player({ game, ui }) {
     const observer = new ResizeObserver(measure)
     observer.observe(area.current)
     return () => observer.disconnect()
-  }, [game.system, external])
+  }, [game.system, external, local])
   useEffect(() => {
     if (!started || loaded) return
     const id = setTimeout(() => setSlow(true), 25_000)
@@ -63,7 +68,7 @@ function Player({ game, ui }) {
   const retry = () => { setLoaded(false); setSlow(false); setAttempt((n) => n + 1) }
   return (
     <div className="arcade-play">
-      <div ref={area} className="arcade-player">
+      <div ref={area} className={`arcade-player${local ? ' arcade-player-local' : ''}`}>
         {started ? <>
           <iframe key={attempt} title={game.title} style={frameSize} src={game.player_url} allow="autoplay; fullscreen; gamepad" allowFullScreen onLoad={(e) => { setLoaded(true); e.currentTarget.focus() }} onError={() => setSlow(true)} />
           {!loaded && <p className="arcade-player-status" role="status">{ui.opening}</p>}
@@ -100,7 +105,7 @@ export function ArcadeMenu({ onExit }) {
     const controller = new AbortController()
     setError(false)
     setGames(null)
-    Promise.all(['/arcade/games.json', '/arcade/roqueos.json'].map((path) =>
+    Promise.all(['/arcade/games.json', '/arcade/roqueos.json', '/arcade/dellgames.json'].map((path) =>
       fetch(path, { signal: controller.signal }).then((r) => {
         if (!r.ok) throw new Error(`Catalog: ${r.status}`)
         return r.json()

@@ -583,6 +583,7 @@ canvas {
 }
 .arcade-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 .arcade-tabs button.on {
@@ -645,6 +646,12 @@ canvas {
 .arcade-grid img.arcade-cover-modern {
   image-rendering: auto;
 }
+.arcade-grid img.arcade-cover-local {
+  image-rendering: auto;
+  object-fit: contain;
+  padding: 10px;
+  background: radial-gradient(ellipse, #184a39, #061b14);
+}
 .arcade-grid strong {
   font-size: 15px;
   line-height: 1.2;
@@ -689,6 +696,16 @@ canvas {
 .arcade-player iframe {
   border: 0;
   background: #000;
+}
+.arcade-player-local {
+  width: 100%;
+  display: block;
+  overflow: hidden;
+}
+.arcade-player-local iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 .arcade-search {
   display: flex;
