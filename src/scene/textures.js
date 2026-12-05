@@ -148,11 +148,12 @@ export const paintTexture = () =>
   )
 
 // Pencil sketches pinned on the office pegboard: a colonial facade with a
-// central tower ('facade') or a small church ('church'), on off-white paper.
+// central tower ('facade'), a small church ('church') or the wireframe of a
+// site and an app ('templates', for templates.dellanio.com), on off-white paper.
 export function sketchTexture(kind) {
   return cached('sketch-' + kind, () =>
     canvasTexture(kind === 'facade' ? 640 : 400, kind === 'facade' ? 500 : 480, (g, w, h) => {
-      const rnd = seeded(kind === 'facade' ? 3 : 8)
+      const rnd = seeded(kind === 'facade' ? 3 : kind === 'templates' ? 13 : 8)
       g.fillStyle = '#f4f0e6'
       g.fillRect(0, 0, w, h)
       g.strokeStyle = 'rgba(40,36,32,0.85)'
@@ -200,6 +201,32 @@ export function sketchTexture(kind) {
         g.fillStyle = 'rgba(40,36,32,0.55)'
         g.font = 'italic 20px Georgia, serif'
         g.fillText('Recife Antigo', w * 0.08, h * 0.95)
+      } else if (kind === 'templates') {
+        // a browser window: tab bar with three dots, hero, a row of cards, footer
+        rect(w * 0.08, h * 0.08, w * 0.66, h * 0.52, 2.2)
+        line(w * 0.08, h * 0.15, w * 0.74, h * 0.15, 1.8)
+        for (let i = 0; i < 3; i++) {
+          g.lineWidth = 1.4
+          g.beginPath()
+          g.arc(w * (0.12 + i * 0.04), h * 0.115, 4, 0, Math.PI * 2)
+          g.stroke()
+        }
+        rect(w * 0.13, h * 0.2, w * 0.56, h * 0.14, 1.6)
+        line(w * 0.17, h * 0.25, w * 0.45, h * 0.25, 2.4)
+        line(w * 0.17, h * 0.29, w * 0.36, h * 0.29, 1.2)
+        for (let i = 0; i < 3; i++) rect(w * (0.13 + i * 0.195), h * 0.38, w * 0.17, h * 0.15, 1.4)
+        for (let i = 0; i < 3; i++) for (let k = 0; k < 2; k++) line(w * (0.15 + i * 0.195), h * (0.47 + k * 0.03), w * (0.27 + i * 0.195), h * (0.47 + k * 0.03), 0.9)
+        // a phone beside it, the same layout stacked
+        rect(w * 0.66, h * 0.36, w * 0.24, h * 0.42, 2)
+        line(w * 0.75, h * 0.39, w * 0.81, h * 0.39, 1.4)
+        rect(w * 0.69, h * 0.43, w * 0.18, h * 0.08, 1.2)
+        for (let k = 0; k < 3; k++) rect(w * 0.69, h * (0.54 + k * 0.07), w * 0.18, h * 0.05, 1)
+        // little curly braces: templates for software too
+        g.fillStyle = 'rgba(40,36,32,0.8)'
+        g.font = 'bold 44px Georgia, serif'
+        g.fillText('{ }', w * 0.12, h * 0.75)
+        g.font = 'italic 34px Georgia, serif'
+        g.fillText('templates', w * 0.1, h * 0.92)
       } else {
         const base = h * 0.84
         line(w * 0.08, base, w * 0.92, base, 2.2)

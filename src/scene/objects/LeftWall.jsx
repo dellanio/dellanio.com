@@ -3,7 +3,7 @@ import { useGLTF } from '@react-three/drei'
 import { MODELS, DRACO } from '../Model'
 import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
-import { Box, Ball, Cyl, Panel, Morph } from '../primitives'
+import { Box, Ball, Cyl, Panel, Morph, Hotspot } from '../primitives'
 import { LAYOUT } from '../layout'
 import { wallSignTexture, woodTexture, calendarTexture, sketchTexture, notebookTexture } from '../textures'
 import { timeState, lerp } from '../state'
@@ -159,35 +159,39 @@ function PenShelf(props) {
 export function Pegboard() {
   return (
     <Morph phase="day" delay={0.1} {...LAYOUT.pegboard}>
-      <Box radius={0.012} size={[BOARD.w, BOARD.h, 0.03]} position={[0, 0, 0.015]} color="#c8935c" mat={{ roughness: 0.75 }} />
-      {Array.from({ length: 27 }, (_, j) =>
-        Array.from({ length: 14 }, (_, i) => (
-          <Box key={`${i}-${j}`} size={[0.011, 0.011, 0.002]} position={[-0.39 + i * 0.06, -0.78 + j * 0.06, FRONT + 0.001]} color="#5a3a1e" shadows={false} />
-        )),
-      )}
-      <Sheet size={[0.42, 0.33]} map={sketchTexture('facade')} position={[-0.13, 0.55]} />
-      <group position={[0.27, 0.56, FRONT + 0.004]} rotation={[0, 0, -0.03]}>
-        <Box size={[0.2, 0.27, 0.003]} color="#ffffff" shadows={false} />
-        <mesh position={[0, 0.012, 0.002]}>
-          <planeGeometry args={[0.18, 0.22]} />
-          <meshStandardMaterial map={recifePhoto()} roughness={0.6} />
-        </mesh>
-        <Pin color="#3d6fb4" position={[0, 0.12, 0.008]} />
-      </group>
-      <Headphones position={[0.25, 0.06, 0]} scale={1.35} />
-      <Sheet size={[0.24, 0.29]} map={sketchTexture('church')} clip tilt={0.02} position={[-0.2, 0.06]} />
-      <Sheet size={[0.13, 0.15]} map={sketchTexture('church')} tilt={-0.05} position={[-0.06, -0.2]} />
-      <PenShelf position={[-0.18, -0.5, 0]} />
-      <Notebook position={[0.2, -0.42, 0]} />
-      {/* peg hooks under the shelf and notebook */}
-      {[
-        [-0.3, -0.505],
-        [-0.06, -0.505],
-        [0.12, -0.25],
-        [0.28, -0.25],
-      ].map(([x, y]) => (
-        <Cyl key={`${x}${y}`} r={0.004} h={0.04} color="#9a9a9a" position={[x, y, FRONT + 0.02]} rotation={[Math.PI / 2, 0, 0]} mat={{ metalness: 0.8, roughness: 0.3 }} />
-      ))}
+      {/* the whole board opens the Templates panel */}
+      <Hotspot id="templates" label="Templates" marker={[0, BOARD.h / 2 + 0.16, 0.12]}>
+        <Box radius={0.012} size={[BOARD.w, BOARD.h, 0.03]} position={[0, 0, 0.015]} color="#c8935c" mat={{ roughness: 0.75 }} />
+        {Array.from({ length: 27 }, (_, j) =>
+          Array.from({ length: 14 }, (_, i) => (
+            <Box key={`${i}-${j}`} size={[0.011, 0.011, 0.002]} position={[-0.39 + i * 0.06, -0.78 + j * 0.06, FRONT + 0.001]} color="#5a3a1e" shadows={false} />
+          )),
+        )}
+        <Sheet size={[0.42, 0.33]} map={sketchTexture('facade')} position={[-0.13, 0.55]} />
+        <group position={[0.27, 0.56, FRONT + 0.004]} rotation={[0, 0, -0.03]}>
+          <Box size={[0.2, 0.27, 0.003]} color="#ffffff" shadows={false} />
+          <mesh position={[0, 0.012, 0.002]}>
+            <planeGeometry args={[0.18, 0.22]} />
+            <meshStandardMaterial map={recifePhoto()} roughness={0.6} />
+          </mesh>
+          <Pin color="#3d6fb4" position={[0, 0.12, 0.008]} />
+        </group>
+        <Headphones position={[0.25, 0.06, 0]} scale={1.35} />
+        {/* templates.dellanio.com: a site and an app sketched, the board's main sheet */}
+        <Sheet size={[0.24, 0.29]} map={sketchTexture('templates')} clip tilt={0.02} position={[-0.2, 0.06]} />
+        <Sheet size={[0.17, 0.2]} map={sketchTexture('church')} tilt={-0.04} position={[-0.04, -0.2]} />
+        <PenShelf position={[-0.18, -0.5, 0]} />
+        <Notebook position={[0.2, -0.42, 0]} />
+        {/* peg hooks under the shelf and notebook */}
+        {[
+          [-0.3, -0.505],
+          [-0.06, -0.505],
+          [0.12, -0.25],
+          [0.28, -0.25],
+        ].map(([x, y]) => (
+          <Cyl key={`${x}${y}`} r={0.004} h={0.04} color="#9a9a9a" position={[x, y, FRONT + 0.02]} rotation={[Math.PI / 2, 0, 0]} mat={{ metalness: 0.8, roughness: 0.3 }} />
+        ))}
+      </Hotspot>
     </Morph>
   )
 }

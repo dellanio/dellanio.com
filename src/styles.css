@@ -331,10 +331,15 @@ canvas {
     bottom: calc(14px + env(safe-area-inset-bottom));
     max-width: calc(100vw - 24px);
     overflow-x: auto;
+    gap: 2px;
+    scrollbar-width: none; /* five items fit a phone; still swipeable if not */
+  }
+  .nav::-webkit-scrollbar {
+    display: none;
   }
   .nav button {
-    padding: 9px 12px;
-    font-size: 13px;
+    padding: 8px 7px;
+    font-size: 12.5px;
     white-space: nowrap;
   }
   /* bottom sheet over the lower half; the camera shifts the object above it */
