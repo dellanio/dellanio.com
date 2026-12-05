@@ -23,6 +23,7 @@ async function loadContent(plugins) {
 // A panel block is a paragraph (string) or a list of strings / { text, href }.
 const item = (i) => (typeof i === 'string' ? esc(i) : `<a href="${esc(i.href)}">${esc(i.text)}</a>`)
 function blockHtml(b, next) {
+  if (b.button) return `<p><a href="${esc(b.button.href)}">${esc(b.button.text)}</a></p>`
   if (Array.isArray(b)) return `<ul>${b.map((i) => `<li>${item(i)}</li>`).join('')}</ul>`
   // a short line right before a list reads as that list's heading
   return Array.isArray(next) && b.length < 60 ? `<h3>${esc(b)}</h3>` : `<p>${esc(b)}</p>`
@@ -76,7 +77,9 @@ function llmsTxt({ CONTENT, LINKS, PROJECTS }) {
   const md = (p) =>
     p.body
       .map((b, i) =>
-        Array.isArray(b)
+        b.button
+          ? `[${b.button.text}](${b.button.href})`
+          : Array.isArray(b)
           ? b.map((x) => (typeof x === 'string' ? `- ${x}` : `- [${x.text}](${x.href})`)).join('\n')
           : Array.isArray(p.body[i + 1]) && b.length < 60 ? `### ${b}` : b,
       )

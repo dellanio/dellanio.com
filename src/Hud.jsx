@@ -41,6 +41,10 @@ export function Hud({ mode, selected, onSelect, onToggle }) {
           {panel.body.map((block, i) =>
             typeof block === 'string' ? (
               <p key={i}>{block}</p>
+            ) : block.button ? (
+              <a key={i} className="panel-button" href={block.button.href} target="_blank" rel="noreferrer">
+                {block.button.text} ↗
+              </a>
             ) : (
               <ul key={i}>
                 {block.map((li, j) => (

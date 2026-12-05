@@ -564,9 +564,10 @@ const LANG_COLORS = { TypeScript: '#3178c6', JavaScript: '#f1e05a', Python: '#35
 // Real screenshots for some cards: the part of the image (x, y, w, h) shown in
 // the card's picture slot, over a background colour for letterboxed crops.
 const SHOTS = {
-  'tech-woman': { src: '/textures/portfolio/tech-woman.png', crop: [50, 228, 480, 486] },
-  'memory-bridge': { src: '/textures/portfolio/memory-bridge.png', crop: [14, 10, 112, 112], bg: '#efeaff', pad: 26 },
-  cmdwatch: { src: '/textures/portfolio/cmdwatch.png', crop: [0, 0, 340, 344] },
+  // portfolio.dellanio.com's own artwork; the wide banners sit on their own dark colour
+  'tech-woman': { src: '/textures/portfolio/tech-woman.webp', crop: [640, 70, 1100, 560], bg: '#1c0b0f' },
+  'memory-bridge': { src: '/textures/portfolio/memory-bridge.webp', crop: [80, 70, 680, 770], bg: '#1a0b35' },
+  cmdwatch: { src: '/textures/portfolio/cmdwatch.webp', crop: [0, 0, 640, 640] },
   'f2a-academy': { src: '/textures/portfolio/f2a-academy.webp', crop: [14, 22, 610, 618] },
 }
 const shotImages = {}

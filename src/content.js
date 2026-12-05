@@ -88,6 +88,8 @@ export const PROJECTS = [
 // Language label shown on a project card ("AI" is a platform, not a language).
 export const projectLang = (p, lang) => (p.lang === 'AI' ? (lang === 'en' ? 'AI platform' : 'Plataforma IA') : p.lang)
 
+// The panel lists only the first three projects; the full portfolio has its own site.
+const PORTFOLIO_SITE = 'https://portfolio.dellanio.com'
 const projectList = (lang) => PROJECTS.map((p) => ({ text: `${p.name} (${projectLang(p, lang)}) — ${p.desc[lang]}`, href: p.href }))
 const mediumList = (lang) => MEDIUM_POSTS.map((p) => ({ text: `${p.title} · ${monthYear(p.date, lang)}`, href: p.href }))
 
@@ -120,7 +122,7 @@ const PT = {
   portfolio: {
     kicker: 'Escritório · Parede',
     title: 'Portfólio',
-    body: ['Projetos fixados no meu GitHub e plataformas no ar.', projectList('pt'), [L.github]],
+    body: ['Projetos fixados no meu GitHub e plataformas no ar.', projectList('pt').slice(0, 3), { button: { text: 'Portfólio', href: PORTFOLIO_SITE } }],
   },
   sobre: {
     kicker: 'Escritório · Estante',
@@ -205,7 +207,7 @@ const EN = {
   portfolio: {
     kicker: 'Office · Wall',
     title: 'Portfolio',
-    body: ['Projects pinned on my GitHub and live platforms.', projectList('en'), [E.github]],
+    body: ['Projects pinned on my GitHub and live platforms.', projectList('en').slice(0, 3), { button: { text: 'Portfolio', href: PORTFOLIO_SITE } }],
   },
   sobre: {
     kicker: 'Office · Bookshelf',
