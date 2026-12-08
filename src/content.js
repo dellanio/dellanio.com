@@ -6,6 +6,7 @@ export const VIEWS = {
   portfolio: { pos: [2.1, 2.1, -2.3], target: [4.93, 2.1, -2.34] },
   sobre: { pos: [2.2, 2.25, 0.1], target: [4.85, 2.1, -0.1] },
   contato: { pos: [2.85, 1.55, 0.95], target: [4.62, 0.98, 0.1] }, // the tablet on the sideboard
+  games: { pos: [3.38, 1.28, -0.12], target: [4.6, 0.86, -0.5] }, // close on the two controllers in their dock
   templates: { pos: [-0.62, 1.58, -1.85], target: [-0.18, 1.5, -4.47] }, // the pegboard from the left, clear of the window shutter
   sinuca: { pos: [-2.25, 2.2, 0], target: [0, 0.8, 0] }, // from the side, under the lamp, the table runs across the screen
   cardapio: { pos: [1.9, 2.15, -1.3], target: [4.93, 2.1, -1.39] },
@@ -92,6 +93,7 @@ export const projectLang = (p, lang) => (p.lang === 'AI' ? (lang === 'en' ? 'AI 
 // The panel lists only the first three projects; the full portfolio has its own site.
 const PORTFOLIO_SITE = 'https://portfolio.dellanio.com'
 const TEMPLATES_SITE = 'https://templates.dellanio.com'
+const GAMES_SITE = 'https://games.dellanio.com'
 const projectList = (lang) => PROJECTS.map((p) => ({ text: `${p.name} (${projectLang(p, lang)}) — ${p.desc[lang]}`, href: p.href }))
 const mediumList = (lang) => MEDIUM_POSTS.map((p) => ({ text: `${p.title} · ${monthYear(p.date, lang)}`, href: p.href }))
 
@@ -145,6 +147,11 @@ const PT = {
       'Modelos prontos para começar sites e softwares: estrutura, telas e componentes para adaptar ao seu projeto.',
       { button: { text: 'Ver templates', href: TEMPLATES_SITE } },
     ],
+  },
+  games: {
+    kicker: 'Escritório · Controles',
+    title: 'Games',
+    body: ['A vitrine dos jogos que eu crio: é só escolher um e jogar.', { button: { text: 'Games', href: GAMES_SITE } }],
   },
   contato: {
     kicker: 'Escritório · Tablet',
@@ -239,6 +246,11 @@ const EN = {
       { button: { text: 'See templates', href: TEMPLATES_SITE } },
     ],
   },
+  games: {
+    kicker: 'Office · Controllers',
+    title: 'Games',
+    body: ['The showcase of the games I make: pick one and play.', { button: { text: 'Games', href: GAMES_SITE } }],
+  },
   contato: {
     kicker: 'Office · Tablet',
     title: "Let's talk",
@@ -292,6 +304,7 @@ export const NAV = {
       { id: 'portfolio', label: 'Portfólio' },
       { id: 'sobre', label: 'Sobre' },
       { id: 'templates', label: 'Templates' },
+      { id: 'games', label: 'Games' },
       { id: 'contato', label: 'Contato' },
     ],
     night: [
@@ -308,6 +321,7 @@ export const NAV = {
       { id: 'portfolio', label: 'Portfolio' },
       { id: 'sobre', label: 'About' },
       { id: 'templates', label: 'Templates' },
+      { id: 'games', label: 'Games' },
       { id: 'contato', label: 'Contact' },
     ],
     night: [
@@ -322,8 +336,8 @@ export const NAV = {
 
 // Tooltip over each 3D hotspot.
 export const HOTSPOT_LABELS = {
-  pt: { curriculo: 'Currículo', portfolio: 'Portfólio', sobre: 'Sobre', contato: 'Contato', templates: 'Templates', sinuca: 'Jogar sinuca 🎱', cardapio: 'Cardápio de serviços', tv: 'Demos & vídeos', fliperama: 'Fliperama 🕹️', mesa: 'Senta aí' },
-  en: { curriculo: 'Résumé', portfolio: 'Portfolio', sobre: 'About', contato: 'Contact', templates: 'Templates', sinuca: 'Play pool 🎱', cardapio: 'Services menu', tv: 'Demos & videos', fliperama: 'Arcade 🕹️', mesa: 'Pull up a chair' },
+  pt: { curriculo: 'Currículo', portfolio: 'Portfólio', sobre: 'Sobre', contato: 'Contato', templates: 'Templates', games: 'Games 🎮', sinuca: 'Jogar sinuca 🎱', cardapio: 'Cardápio de serviços', tv: 'Demos & vídeos', fliperama: 'Fliperama 🕹️', mesa: 'Senta aí' },
+  en: { curriculo: 'Résumé', portfolio: 'Portfolio', sobre: 'About', contato: 'Contact', templates: 'Templates', games: 'Games 🎮', sinuca: 'Play pool 🎱', cardapio: 'Services menu', tv: 'Demos & videos', fliperama: 'Arcade 🕹️', mesa: 'Pull up a chair' },
 }
 
 // HUD strings.

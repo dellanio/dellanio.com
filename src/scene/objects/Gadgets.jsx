@@ -218,14 +218,17 @@ function Controller({ color, dark = false, ...props }) {
 }
 
 // Charging dock with an Electric Volt and a black controller standing on it.
+// It is the Games hotspot (games.dellanio.com).
 export function ControllerDock(props) {
   return (
     <group {...props}>
-      <Box radius={0.008} size={[0.38, 0.03, 0.11]} position={[0, 0.015, 0]} color="#151515" mat={{ roughness: 0.4 }} />
-      <Box size={[0.34, 0.003, 0.004]} position={[0, 0.02, 0.056]} color="#4cd137" mat={{ emissive: '#4cd137', emissiveIntensity: 1.2 }} />
-      {/* standing in the dock, face to the room, grips down */}
-      <Controller color="#d3e636" position={[-0.09, 0.094, 0.005]} rotation={[1.2, 0, 0]} />
-      <Controller color="#1c1c1e" dark position={[0.09, 0.094, 0.005]} rotation={[1.2, 0, 0]} />
+      <Hotspot id="games" label="Games" marker={[0, 0.26, 0]}>
+        <Box radius={0.008} size={[0.38, 0.03, 0.11]} position={[0, 0.015, 0]} color="#151515" mat={{ roughness: 0.4 }} />
+        <Box size={[0.34, 0.003, 0.004]} position={[0, 0.02, 0.056]} color="#4cd137" mat={{ emissive: '#4cd137', emissiveIntensity: 1.2 }} />
+        {/* standing in the dock, face to the room, grips down */}
+        <Controller color="#d3e636" position={[-0.09, 0.094, 0.005]} rotation={[1.2, 0, 0]} />
+        <Controller color="#1c1c1e" dark position={[0.09, 0.094, 0.005]} rotation={[1.2, 0, 0]} />
+      </Hotspot>
     </group>
   )
 }
