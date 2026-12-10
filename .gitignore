@@ -32,7 +32,7 @@ node_modules/
 dist/
 .playwright-mcp/
 .serena/
-.claude/settings.local.json
+.claude/
 node_modules/.vite*
 
 # material de trabalho (fontes do Blender, geracoes do Meshy): fora do git, arquivos grandes
