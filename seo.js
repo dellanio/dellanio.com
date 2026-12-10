@@ -124,6 +124,42 @@ ${md(E.sobre)}
 `
 }
 
+function notFoundHtml() {
+  return `<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>404 — Página não encontrada · Dellanio Alencar</title>
+    <meta name="robots" content="noindex" />
+    <style>
+      body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#0d0a08;color:#f6efe4;font-family:'Space Grotesk','Segoe UI',system-ui,sans-serif;line-height:1.6}
+      main{max-width:560px;padding:32px;border:1px solid rgba(255,255,255,.14);border-radius:18px;background:rgba(24,18,14,.72)}
+      .kicker{margin:0 0 8px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#38bdf8}
+      h1{margin:0 0 12px;font-size:28px;line-height:1.2}
+      p{margin:0 0 18px;color:rgba(246,239,228,.86)}
+      ul{margin:0;padding-left:18px;display:grid;gap:8px}
+      a{color:#7dd3fc;text-decoration:none;border-bottom:1px solid rgba(56,189,248,.4)}
+      a:hover{color:#fff;border-color:#38bdf8}
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="kicker">Erro 404</p>
+      <h1>404 — Página não encontrada</h1>
+      <p>O endereço acessado não existe em dellanio.com.</p>
+      <ul>
+        <li><a href="/">Cena 3D (Início)</a></li>
+        <li><a href="/#texto">Versão completa em texto</a></li>
+        <li><a href="/cv">Currículo</a> · <a href="/portfolio">Portfólio</a> · <a href="/servicos">Serviços</a> · <a href="/contato">Contato</a></li>
+        <li><a href="/llms.txt">Índice para agentes (/llms.txt)</a></li>
+      </ul>
+    </main>
+  </body>
+</html>
+`
+}
+
 export function seo(contentPlugins) {
   let content
   const get = async () => (content ??= await loadContent(contentPlugins))
@@ -138,6 +174,7 @@ export function seo(contentPlugins) {
     async generateBundle() {
       const c = await get()
       const today = new Date().toISOString().slice(0, 10)
+      this.emitFile({ type: 'asset', fileName: '404.html', source: notFoundHtml() })
       this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llmsTxt(c) })
       this.emitFile({
         type: 'asset',

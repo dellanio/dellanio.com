@@ -16,8 +16,11 @@ da Cloudflare.
 - O site 3D fica em `/var/www/dellanio.com/site/`: `releases/<data>` para cada
   envio e `current`, um atalho **relativo** (resolve também dentro do contêiner).
 - No `default.conf`, só o bloco `dellanio:site-3d` (o `nginx-dellanio.conf`
-  daqui) aponta o dellanio.com para `site/current`. O resto do arquivo é dos
-  outros sites.
+  daqui) aponta o dellanio.com para `site/current`, servindo 404 honesto
+  (`404.html` para rotas HTML e `404 text/plain` para `.md`/`.txt`/`.json`/`.xml`/`.csv`
+  e `/.well-known/*` inexistentes). Na regra global `fabrica:seguranca`, `|md` é
+  removido da lista bloqueada porque `location ~* \.md$` já restringe `.md` a
+  `site/current`. O resto do arquivo é dos outros sites.
 
 ## Publicar uma versão nova
 
