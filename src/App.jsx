@@ -112,7 +112,7 @@ export default function App() {
         // the arcade menu covers the scene: stop drawing it so the emulator has the GPU and CPU to itself
         frameloop={arcade ? 'never' : 'always'}
         dpr={low ? [1, 1.25] : [1, 1.75]}
-        camera={{ fov: CAMERAS[mode].fov, position: CAMERAS[mode].pos, near: 0.1, far: 80 }}
+        camera={{ fov: CAMERAS[mode].fov, position: CAMERAS[mode].pos, near: 0.2, far: 60 }}
         onPointerMissed={() => setSelected(null)}
       >
         {/* drop to low quality if the frame rate keeps sagging */}

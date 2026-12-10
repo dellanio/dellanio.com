@@ -12,8 +12,8 @@ export function Effects({ low }) {
   const vignette = useRef()
   useFrame(() => {
     const t = timeState.t
-    // by day only a whisper: sunlit wood must not glow
-    if (bloom.current) bloom.current.intensity = lerp(0.08, 0.85, t)
+    // by day only a whisper (disabled in low quality to avoid mobile bloom artifacts)
+    if (bloom.current) bloom.current.intensity = lerp(low ? 0 : 0.08, 0.85, t)
     if (vignette.current) vignette.current.darkness = lerp(0.45, 0.75, t)
   })
   const tail = [

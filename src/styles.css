@@ -40,6 +40,7 @@ canvas {
 .hud {
   position: fixed;
   inset: 0;
+  z-index: 10;
   pointer-events: none;
 }
 
@@ -331,14 +332,17 @@ canvas {
     bottom: calc(14px + env(safe-area-inset-bottom));
     max-width: calc(100vw - 24px);
     overflow-x: auto;
-    gap: 2px;
-    scrollbar-width: none; /* five items fit a phone; still swipeable if not */
+    padding: 5px 8px;
+    gap: 4px;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; /* swipeable when items exceed phone width */
   }
   .nav::-webkit-scrollbar {
     display: none;
   }
   .nav button {
-    padding: 8px 4px;
+    padding: 8px 9px;
+    flex: 0 0 auto;
     font-size: 12px;
     white-space: nowrap;
   }
@@ -350,6 +354,7 @@ canvas {
     width: auto;
     bottom: calc(76px + env(safe-area-inset-bottom));
     max-height: calc(50vh - 84px);
+    max-height: calc(50dvh - 84px);
     padding: 20px 20px 14px;
     border-radius: 18px;
     animation: rise 0.4s ease-out;
@@ -385,6 +390,7 @@ canvas {
 .pool-overlay {
   position: fixed;
   inset: 0;
+  z-index: 10;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -524,6 +530,12 @@ canvas {
   .pool-top {
     flex-wrap: wrap;
     justify-content: center;
+    gap: 8px;
+  }
+  .pool-back,
+  .pool-restart {
+    padding: 8px 12px;
+    font-size: 13px;
   }
   .pool-player {
     min-width: 0;
@@ -535,6 +547,7 @@ canvas {
   .pool-canvas.vertical {
     width: auto;
     height: calc(100vh - 230px);
+    height: calc(100dvh - 230px);
     max-width: 96vw;
   }
 }

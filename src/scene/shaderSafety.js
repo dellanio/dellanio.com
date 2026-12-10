@@ -11,8 +11,12 @@ const FINAL = 'gl_FragColor = vec4( outgoingLight, diffuseColor.a );'
 if (THREE.ShaderChunk.opaque_fragment.includes(FINAL)) {
   THREE.ShaderChunk.opaque_fragment = THREE.ShaderChunk.opaque_fragment.replace(
     FINAL,
-    `if ( any( isnan( outgoingLight ) ) || any( isinf( outgoingLight ) ) ) outgoingLight = vec3( 0.0 );
-outgoingLight = clamp( outgoingLight, 0.0, 32.0 );
+    `outgoingLight = vec3(
+  ( !isnan( outgoingLight.r ) && !isinf( outgoingLight.r ) && outgoingLight.r >= 0.0 && outgoingLight.r <= 65000.0 ) ? min( outgoingLight.r, 16.0 ) : 0.0,
+  ( !isnan( outgoingLight.g ) && !isinf( outgoingLight.g ) && outgoingLight.g >= 0.0 && outgoingLight.g <= 65000.0 ) ? min( outgoingLight.g, 16.0 ) : 0.0,
+  ( !isnan( outgoingLight.b ) && !isinf( outgoingLight.b ) && outgoingLight.b >= 0.0 && outgoingLight.b <= 65000.0 ) ? min( outgoingLight.b, 16.0 ) : 0.0
+);
+diffuseColor.a = clamp( diffuseColor.a, 0.0, 1.0 );
 ${FINAL}`,
   )
 }

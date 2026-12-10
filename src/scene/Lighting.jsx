@@ -122,6 +122,7 @@ export function Lighting({ low }) {
         shadow-normalBias={0.03}
       />
       <spotLight
+        key={`windowSun-${low}`}
         ref={windowSun}
         position={[WIN_CENTER[0] - 0.3, WIN_CENTER[1] + 0.9, -4.35]}
         target={sunTarget}
@@ -131,7 +132,7 @@ export function Lighting({ low }) {
         decay={1.3}
         color="#ffdca0"
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={low ? [1024, 1024] : [2048, 2048]}
         shadow-bias={-0.0002}
         shadow-normalBias={0.02}
         shadow-camera-near={0.3}

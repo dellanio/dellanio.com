@@ -53,8 +53,7 @@ function Warmup() {
       const target = new THREE.WebGLRenderTarget(1, 1)
       const previous = gl.getRenderTarget()
       gl.setRenderTarget(target)
-      if (gl.compileAsync) gl.compileAsync(scene, camera).catch(() => {})
-      else gl.compile(scene, camera)
+      gl.compile(scene, camera)
       gl.setRenderTarget(previous)
       target.dispose()
       scene.traverse((o) => {
