@@ -183,59 +183,54 @@ function jsonLd({ SITE_DATA, CONTENT, LINKS, PROJECTS }) {
   }
 }
 
-// llms.txt (llmstxt.org): a plain Markdown summary for language-model agents.
-function llmsTxt({ SITE_DATA, LINKS, PROJECTS, resolveSection }) {
-  const SITE = SITE_DATA.site
-  const md = (p) =>
-    p.body
-      .map((b, i) =>
-        b.button
-          ? `[${b.button.text}](${b.button.href})`
-          : Array.isArray(b)
-          ? b.map((x) => (typeof x === 'string' ? `- ${x}` : `- [${x.text}](${x.href})`)).join('\n')
-          : Array.isArray(p.body[i + 1]) && b.length < 60
-          ? `### ${b}`
-          : b,
-      )
-      .join('\n\n')
-  return `# ${SITE_DATA.person.name}
+// llms.txt (spec v2.1): short index with <= 4k tokens (~16 KB); details live behind .md links.
+function llmsTxt({ SITE_DATA, LINKS }) {
+  const S = SITE_DATA
+  const SITE = S.site
+  const L = LINKS.pt
+  const pageLines = S.pages.map((p) => `- [${p.label}](/${p.slug}.md): ${p.note}`).join('\n')
+  const enLines = [
+    `- [Résumé & About](/cv.md): Career summary, technical skills in software engineering and applied AI, plus latest Medium articles.`,
+    `- [Portfolio](/portfolio.md): Pinned open-source projects, live platforms, templates and games showcase.`,
+    `- [Services](/servicos.md): Engineering leadership, architecture, generative AI and tech lead mentoring.`,
+    `- [Contact](/contato.md): Direct channels (LinkedIn, WhatsApp, GitHub, Medium) and [English 3D view](/?lang=en).`,
+  ].join('\n')
+  const externalLines = [
+    `- [${L.linkedin.text}](${L.linkedin.href}): Perfil profissional e histórico completo.`,
+    `- [${L.github.text}](${L.github.href}): Repositórios open source e projetos fixados.`,
+    `- [${L.medium.text}](${L.medium.href}): Artigos sobre engenharia de software e IA.`,
+    `- [Portfólio](${S.externalSites.portfolio}): Vitrine dedicada dos projetos em produção.`,
+    `- [Ver templates](${S.externalSites.templates}): Modelos prontos de sites e softwares.`,
+    `- [Games](${S.externalSites.games}): Jogos criados e publicados.`,
+    `- [${L.whatsapp.text}](${L.whatsapp.href}): Contato direto por mensagem.`,
+  ].join('\n')
 
-> ${SITE_DATA.summary.pt} ${SITE_DATA.summary.en}
+  const out = `# ${S.person.name}
 
-${SITE_DATA.siteNote.pt}
+> ${S.summary.pt}
 
-## Currículo
+Base URL: ${SITE}/
 
-${md(resolveSection('curriculo', 'pt'))}
+${S.siteNote.pt}
 
-## Sobre
+## Páginas em Markdown
 
-${md(resolveSection('sobre', 'pt'))}
-
-## Portfólio
-
-${PROJECTS.map((p) => `- [${p.name}](${p.href}): ${p.desc.pt}`).join('\n')}
-
-## Serviços
-
-${md(resolveSection('cardapio', 'pt'))}
-
-## Contato
-
-${Object.values(LINKS.pt)
-  .map((l) => `- [${l.text}](${l.href})`)
-  .join('\n')}
+${pageLines}
 
 ## English
 
-${md(resolveSection('curriculo', 'en'))}
+> ${S.summary.en}
 
-${md(resolveSection('sobre', 'en'))}
+${enLines}
 
-## Optional
+## Recursos externos
 
-- [Site em inglês](${SITE}/?lang=en)
+${externalLines}
 `
+  if (Buffer.byteLength(out, 'utf8') > 16000) {
+    throw new Error(`llms.txt exceeded 16000 bytes (${Buffer.byteLength(out, 'utf8')})`)
+  }
+  return out
 }
 
 function notFoundHtml(SITE_DATA) {
