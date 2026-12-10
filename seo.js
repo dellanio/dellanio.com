@@ -184,11 +184,13 @@ function jsonLd({ SITE_DATA, CONTENT, LINKS, PROJECTS }) {
 }
 
 // llms.txt (spec v2.1): short index with <= 4k tokens (~16 KB); details live behind .md links.
-function llmsTxt({ SITE_DATA, LINKS }) {
+function llmsTxt({ SITE_DATA, LINKS }, { includeFull = false } = {}) {
   const S = SITE_DATA
   const SITE = S.site
   const L = LINKS.pt
-  const pageLines = S.pages.map((p) => `- [${p.label}](/${p.slug}.md): ${p.note}`).join('\n')
+  const pages = S.pages.map((p) => `- [${p.label}](/${p.slug}.md): ${p.note}`)
+  if (includeFull) pages.push(`- [Conteúdo completo concatenado](/llms-full.txt): versão integral das páginas acima em um único arquivo.`)
+  const pageLines = pages.join('\n')
   const enLines = [
     `- [Résumé & About](/cv.md): Career summary, technical skills in software engineering and applied AI, plus latest Medium articles.`,
     `- [Portfolio](/portfolio.md): Pinned open-source projects, live platforms, templates and games showcase.`,
@@ -231,6 +233,18 @@ ${externalLines}
     throw new Error(`llms.txt exceeded 16000 bytes (${Buffer.byteLength(out, 'utf8')})`)
   }
   return out
+}
+
+function llmsFullTxt({ SITE_DATA }, pageMarkdowns) {
+  const S = SITE_DATA
+  return `# ${S.person.name} — Conteúdo Completo
+
+> ${S.summary.pt}
+
+Base URL: ${S.site}/
+
+${pageMarkdowns.join('\n\n---\n\n')}
+`
 }
 
 function notFoundHtml(SITE_DATA) {
@@ -285,11 +299,17 @@ export function seo(contentPlugins) {
       const SITE = c.SITE_DATA.site
       const today = new Date().toISOString().slice(0, 10)
       this.emitFile({ type: 'asset', fileName: '404.html', source: notFoundHtml(c.SITE_DATA) })
+      const pageMarkdowns = []
       for (const page of c.SITE_DATA.pages) {
-        this.emitFile({ type: 'asset', fileName: `${page.slug}.md`, source: pageMarkdown(page, c) })
+        const md = pageMarkdown(page, c)
+        pageMarkdowns.push(md)
+        this.emitFile({ type: 'asset', fileName: `${page.slug}.md`, source: md })
         this.emitFile({ type: 'asset', fileName: `${page.slug}.html`, source: pageHtml(page, c) })
       }
-      this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llmsTxt(c) })
+      const fullTxt = llmsFullTxt(c, pageMarkdowns)
+      const includeFull = Buffer.byteLength(fullTxt, 'utf8') <= 5 * 1024 * 1024
+      if (includeFull) this.emitFile({ type: 'asset', fileName: 'llms-full.txt', source: fullTxt })
+      this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llmsTxt(c, { includeFull }) })
       this.emitFile({
         type: 'asset',
         fileName: 'sitemap.xml',
