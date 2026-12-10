@@ -7,7 +7,11 @@ import { createServer } from 'vite'
 
 const SITE = 'https://dellanio.com'
 // panels a reader needs; the pool game and the "sit down" table are just play
-const SECTIONS = ['curriculo', 'sobre', 'portfolio', 'cardapio', 'tv', 'contato']
+const SECTIONS = ['curriculo', 'sobre', 'portfolio', 'templates', 'games', 'cardapio', 'tv', 'contato']
+const SUMMARY = {
+  pt: 'Engineering Manager em Recife, Brasil, com mais de 15 anos em engenharia de software, arquitetura corporativa e IA aplicada (LLMs, agentes, RAG). Aberto a posições de Engineering Manager, Director e VP of Engineering.',
+  en: 'Recife-based Engineering Manager (software engineering, enterprise architecture, applied AI), open to Engineering Manager, Director and VP of Engineering roles.',
+}
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
@@ -28,16 +32,23 @@ function blockHtml(b, next) {
   // a short line right before a list reads as that list's heading
   return Array.isArray(next) && b.length < 60 ? `<h3>${esc(b)}</h3>` : `<p>${esc(b)}</p>`
 }
-const sectionHtml = (id, p) =>
-  `<section id="${id}"><h2>${esc(p.title)}</h2>${p.body.map((b, i) => blockHtml(b, p.body[i + 1])).join('')}</section>`
+function sectionHtml(id, p, lang, PROJECTS, projectLang) {
+  let body = p.body
+  if (id === 'portfolio' || id === 'portfolio-en') {
+    const fullProjects = PROJECTS.map((proj) => ({ text: `${proj.name} (${projectLang(proj, lang)}) — ${proj.desc[lang]}`, href: proj.href }))
+    body = [p.body[0], fullProjects, ...p.body.slice(2)]
+  }
+  return `<section id="${id}"><h2>${esc(p.title)}</h2>${body.map((b, i) => blockHtml(b, body[i + 1])).join('')}</section>`
+}
 
-function mainHtml(C) {
-  const pt = SECTIONS.filter((id) => id !== 'curriculo').map((id) => sectionHtml(id, C.pt[id]))
-  const en = SECTIONS.filter((id) => id !== 'curriculo').map((id) => sectionHtml(`${id}-en`, C.en[id]))
+function mainHtml({ CONTENT: C, PROJECTS, projectLang }) {
+  const pt = SECTIONS.filter((id) => id !== 'curriculo').map((id) => sectionHtml(id, C.pt[id], 'pt', PROJECTS, projectLang))
+  const en = SECTIONS.filter((id) => id !== 'curriculo').map((id) => sectionHtml(`${id}-en`, C.en[id], 'en', PROJECTS, projectLang))
   const intro = (p) => p.body.map((b, i) => blockHtml(b, p.body[i + 1])).join('')
-  return `<main id="conteudo" class="sr-only">
-<article lang="pt-BR"><h1>Dellanio Alencar</h1>${intro(C.pt.curriculo)}${pt.join('')}</article>
-<article lang="en"><h2>Dellanio Alencar (English)</h2>${intro(C.en.curriculo)}${en.join('')}</article>
+  return `<main id="texto" class="text-view" aria-label="Versão completa em texto">
+<div class="text-view-bar"><a class="text-view-back" href="#">← Voltar à cena 3D</a><nav class="text-view-nav" aria-label="Páginas"><a href="/cv">Currículo</a><a href="/portfolio">Portfólio</a><a href="/servicos">Serviços</a><a href="/contato">Contato</a><a href="/llms.txt">llms.txt</a></nav></div>
+<article lang="pt-BR"><h1>Dellanio Alencar</h1><p>${esc(SUMMARY.pt)}</p>${intro(C.pt.curriculo)}${pt.join('')}</article>
+<article lang="en"><h2>Dellanio Alencar (English)</h2><p>${esc(SUMMARY.en)}</p>${intro(C.en.curriculo)}${en.join('')}</article>
 </main>`
 }
 
@@ -169,7 +180,7 @@ export function seo(contentPlugins) {
       const c = await get()
       return html
         .replace('</head>', `<script type="application/ld+json">${JSON.stringify(jsonLd(c)).replace(/</g, '\\u003c')}</script>\n  </head>`)
-        .replace('<div id="root"></div>', `<div id="root"></div>\n    ${mainHtml(c.CONTENT)}`)
+        .replace('<div id="root"></div>', `<div id="root"></div>\n    ${mainHtml(c)}`)
     },
     async generateBundle() {
       const c = await get()

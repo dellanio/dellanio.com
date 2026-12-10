@@ -74,8 +74,25 @@ export default function App() {
     return () => clearInterval(id)
   }, [manual])
 
+  const [textMode, setTextMode] = useState(() => location.hash === '#texto')
   useEffect(() => {
-    const onKey = (e) => e.key === 'Escape' && setSelected(null)
+    const syncHash = () => setTextMode(location.hash === '#texto')
+    addEventListener('hashchange', syncHash)
+    return () => removeEventListener('hashchange', syncHash)
+  }, [])
+  useEffect(() => {
+    document.body.classList.toggle('text-mode', textMode)
+  }, [textMode])
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      if (location.hash === '#texto') {
+        history.replaceState(null, '', location.pathname + location.search)
+        setTextMode(false)
+      }
+      setSelected(null)
+    }
     addEventListener('keydown', onKey)
     return () => removeEventListener('keydown', onKey)
   }, [])
@@ -109,8 +126,8 @@ export default function App() {
     <>
       <Canvas
         shadows
-        // the arcade menu covers the scene: stop drawing it so the emulator has the GPU and CPU to itself
-        frameloop={arcade ? 'never' : 'always'}
+        // the arcade menu or text mode covers the scene: stop drawing so CPU/GPU rest
+        frameloop={arcade || textMode ? 'never' : 'always'}
         dpr={low ? [1, 1.25] : [1, 1.75]}
         camera={{ fov: CAMERAS[mode].fov, position: CAMERAS[mode].pos, near: 0.2, far: 60 }}
         onPointerMissed={() => setSelected(null)}

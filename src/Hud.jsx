@@ -12,6 +12,10 @@ export function Hud({ mode, selected, onSelect, onToggle }) {
     <div className={`hud ${mode}`}>
       <div className="brand">dellanio.com</div>
 
+      <a className="text-mode-link" href="#texto">
+        {ui.textMode}
+      </a>
+
       {mode === 'night' && <RadioControl ui={ui.radio} />}
 
       <button className="toggle" onClick={onToggle} aria-label={ui.toggle}>

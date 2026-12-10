@@ -95,7 +95,7 @@ const PORTFOLIO_SITE = 'https://portfolio.dellanio.com'
 const TEMPLATES_SITE = 'https://templates.dellanio.com'
 const GAMES_SITE = 'https://games.dellanio.com'
 const projectList = (lang) => PROJECTS.map((p) => ({ text: `${p.name} (${projectLang(p, lang)}) — ${p.desc[lang]}`, href: p.href }))
-const mediumList = (lang) => MEDIUM_POSTS.map((p) => ({ text: `${p.title} · ${monthYear(p.date, lang)}`, href: p.href }))
+const mediumList = (lang) => MEDIUM_POSTS.map((p) => ({ text: `${p.title.replace(/\s+/g, ' ').trim()} · ${monthYear(p.date, lang)}`, href: p.href }))
 
 // Panel text per hotspot. A block is a paragraph (string) or a list; list items
 // can be plain strings or { text, href } links.
@@ -347,6 +347,7 @@ export const UI = {
     bar: 'Boteco',
     toggle: 'Alternar dia e noite',
     close: 'Fechar',
+    textMode: 'Modo texto',
     arcade: { title: 'Fliperama', back: '← Voltar à lista', exit: '← Voltar ao boteco', loading: 'Carregando jogos…', empty: 'Nenhum jogo aqui ainda.', systems: 'Categorias', search: 'Buscar jogo pelo nome…', games: 'jogos', game: 'jogo', noResults: 'Nenhum jogo encontrado para essa busca.', error: 'Não foi possível carregar os jogos.', retry: 'Tentar novamente', more: 'Mostrar mais', play: 'Jogar', playExternal: 'Jogar em nova aba', externalHint: 'O jogo abre em outra aba. O fliperama permanece aqui para você voltar.', opening: 'Abrindo jogo…', slow: 'O player está demorando para abrir.', ps1Note: 'Jogos de PS1 selecionados no OldGames.' },
     radio: { label: 'Rádio do boteco', on: 'Desligar o rádio', off: 'Ligar o rádio', volume: 'Volume do rádio', hint: 'Clique para ligar ou desligar', status: { off: 'Desligado', loading: 'Sintonizando…', playing: 'Ao vivo', blocked: 'Toque para ligar', error: 'Fora do ar' } },
   },
@@ -355,6 +356,7 @@ export const UI = {
     bar: 'Boteco',
     toggle: 'Switch day and night',
     close: 'Close',
+    textMode: 'Text mode',
     arcade: { title: 'Arcade', back: '← Back to the list', exit: '← Back to the bar', loading: 'Loading games…', empty: 'No games here yet.', systems: 'Categories', search: 'Search games by name…', games: 'games', game: 'game', noResults: 'No games match your search.', error: 'Could not load the games.', retry: 'Try again', more: 'Show more', play: 'Play', playExternal: 'Play in a new tab', externalHint: 'The game opens in another tab. The arcade stays here for your return.', opening: 'Opening game…', slow: 'The player is taking longer to open.', ps1Note: 'Selected PS1 games from OldGames.' },
     radio: { label: 'Boteco radio', on: 'Turn the radio off', off: 'Turn the radio on', volume: 'Radio volume', hint: 'Click to switch it on or off', status: { off: 'Off', loading: 'Tuning in…', playing: 'Live', blocked: 'Tap to turn on', error: 'Off the air' } },
   },
