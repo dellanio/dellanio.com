@@ -1,28 +1,32 @@
 // Search engines and AI agents don't run the 3D scene, so the build writes the
-// site's text into the page itself: a semantic copy of every panel (in a
-// visually hidden <main>, which also serves screen readers), Person/WebSite
-// structured data, and robots.txt, sitemap.xml and llms.txt next to it. All of
-// it comes from src/content.js, so the scene and this copy never drift apart.
+// site's text into the page itself: a semantic copy of every panel (in
+// <main id="texto">), static subpages (/cv, /portfolio, /servicos, /contato)
+// with matching .md mirrors, Person/WebSite structured data, robots.txt,
+// sitemap.xml, 404.html and llms.txt. All content comes from content/site.json.
 import { createServer } from 'vite'
 
-const SITE = 'https://dellanio.com'
-// panels a reader needs; the pool game and the "sit down" table are just play
 const SECTIONS = ['curriculo', 'sobre', 'portfolio', 'templates', 'games', 'cardapio', 'tv', 'contato']
-const SUMMARY = {
-  pt: 'Engineering Manager em Recife, Brasil, com mais de 15 anos em engenharia de software, arquitetura corporativa e IA aplicada (LLMs, agentes, RAG). Aberto a posições de Engineering Manager, Director e VP of Engineering.',
-  en: 'Recife-based Engineering Manager (software engineering, enterprise architecture, applied AI), open to Engineering Manager, Director and VP of Engineering roles.',
-}
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 async function loadContent(plugins) {
-  const server = await createServer({ configFile: false, plugins, logLevel: 'silent', cacheDir: 'node_modules/.vite-seo', optimizeDeps: { noDiscovery: true, include: [] }, server: { middlewareMode: true, hmr: false }, appType: 'custom' })
+  const server = await createServer({
+    configFile: false,
+    plugins,
+    logLevel: 'silent',
+    cacheDir: 'node_modules/.vite-seo',
+    optimizeDeps: { noDiscovery: true, include: [] },
+    server: { middlewareMode: true, hmr: false },
+    appType: 'custom',
+  })
   try {
     return await server.ssrLoadModule('/src/content.js')
   } finally {
     await server.close()
   }
 }
+
+const absHref = (site, href) => (href.startsWith('http://') || href.startsWith('https://') ? href : `${site}${href.startsWith('/') ? '' : '/'}${href}`)
 
 // A panel block is a paragraph (string) or a list of strings / { text, href }.
 const item = (i) => (typeof i === 'string' ? esc(i) : `<a href="${esc(i.href)}">${esc(i.text)}</a>`)
@@ -32,59 +36,154 @@ function blockHtml(b, next) {
   // a short line right before a list reads as that list's heading
   return Array.isArray(next) && b.length < 60 ? `<h3>${esc(b)}</h3>` : `<p>${esc(b)}</p>`
 }
-function sectionHtml(id, p, lang, PROJECTS, projectLang) {
-  let body = p.body
-  if (id === 'portfolio' || id === 'portfolio-en') {
-    const fullProjects = PROJECTS.map((proj) => ({ text: `${proj.name} (${projectLang(proj, lang)}) — ${proj.desc[lang]}`, href: proj.href }))
-    body = [p.body[0], fullProjects, ...p.body.slice(2)]
+
+function blockMd(b, next, site) {
+  if (b.button) return `[${b.button.text}](${absHref(site, b.button.href)})`
+  if (Array.isArray(b)) {
+    return b.map((x) => (typeof x === 'string' ? `- ${x}` : `- [${x.text}](${absHref(site, x.href)})`)).join('\n')
   }
-  return `<section id="${id}"><h2>${esc(p.title)}</h2>${body.map((b, i) => blockHtml(b, body[i + 1])).join('')}</section>`
+  return Array.isArray(next) && b.length < 60 ? `### ${b}` : b
 }
 
-function mainHtml({ CONTENT: C, PROJECTS, projectLang }) {
-  const pt = SECTIONS.filter((id) => id !== 'curriculo').map((id) => sectionHtml(id, C.pt[id], 'pt', PROJECTS, projectLang))
-  const en = SECTIONS.filter((id) => id !== 'curriculo').map((id) => sectionHtml(`${id}-en`, C.en[id], 'en', PROJECTS, projectLang))
+const sectionHtml = (id, section) =>
+  `<section id="${id}"><h2>${esc(section.title)}</h2>${section.body.map((b, i) => blockHtml(b, section.body[i + 1])).join('')}</section>`
+
+const sectionMd = (section, site) =>
+  `## ${section.title}\n\n${section.body.map((b, i) => blockMd(b, section.body[i + 1], site)).join('\n\n')}`
+
+function mainHtml({ SITE_DATA, resolveSection }) {
+  const S = SITE_DATA
+  const pt = SECTIONS.filter((id) => id !== 'curriculo').map((id) => sectionHtml(id, resolveSection(id, 'pt', { allProjects: true })))
+  const en = SECTIONS.filter((id) => id !== 'curriculo').map((id) => sectionHtml(`${id}-en`, resolveSection(id, 'en', { allProjects: true })))
   const intro = (p) => p.body.map((b, i) => blockHtml(b, p.body[i + 1])).join('')
   return `<main id="texto" class="text-view" aria-label="Versão completa em texto">
 <div class="text-view-bar"><a class="text-view-back" href="#">← Voltar à cena 3D</a><nav class="text-view-nav" aria-label="Páginas"><a href="/cv">Currículo</a><a href="/portfolio">Portfólio</a><a href="/servicos">Serviços</a><a href="/contato">Contato</a><a href="/llms.txt">llms.txt</a></nav></div>
-<article lang="pt-BR"><h1>Dellanio Alencar</h1><p>${esc(SUMMARY.pt)}</p>${intro(C.pt.curriculo)}${pt.join('')}</article>
-<article lang="en"><h2>Dellanio Alencar (English)</h2><p>${esc(SUMMARY.en)}</p>${intro(C.en.curriculo)}${en.join('')}</article>
+<article lang="pt-BR"><h1>${esc(S.person.name)}</h1><p>${esc(S.summary.pt)}</p>${intro(resolveSection('curriculo', 'pt'))}${pt.join('')}</article>
+<article lang="en"><h2>${esc(S.person.name)} (English)</h2><p>${esc(S.summary.en)}</p>${intro(resolveSection('curriculo', 'en'))}${en.join('')}</article>
 </main>`
 }
 
-function jsonLd({ CONTENT, LINKS, PROJECTS }) {
+function pageMarkdown(page, { SITE_DATA, resolveSection }) {
+  const site = SITE_DATA.site
+  const ptBlocks = page.ptSections.map((id) => sectionMd(resolveSection(id, 'pt', { allProjects: true }), site)).join('\n\n')
+  const enBlocks = page.enSections.map((id) => sectionMd(resolveSection(id, 'en', { allProjects: true }), site)).join('\n\n')
+  return `# ${page.heading}
+
+> ${SITE_DATA.summary.pt}
+
+Fonte canônica: ${site}/${page.slug} · Cena 3D: ${site}/?mode=${page.mode}&focus=${page.focus}
+
+${ptBlocks}
+
+## English
+
+> ${SITE_DATA.summary.en}
+
+${enBlocks}
+`
+}
+
+function pageHtml(page, { SITE_DATA, resolveSection }) {
+  const site = SITE_DATA.site
+  const ptBlocks = page.ptSections.map((id) => sectionHtml(id, resolveSection(id, 'pt', { allProjects: true }))).join('')
+  const enBlocks = page.enSections.map((id) => sectionHtml(`${id}-en`, resolveSection(id, 'en', { allProjects: true }))).join('')
+  const navLinks = SITE_DATA.pages
+    .map((p) => (p.slug === page.slug ? `<strong>${esc(p.label)}</strong>` : `<a href="/${p.slug}">${esc(p.label)}</a>`))
+    .join(' · ')
+  return `<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>${esc(page.title)}</title>
+    <meta name="description" content="${esc(page.note)}" />
+    <link rel="canonical" href="${site}/${page.slug}" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <style>
+      body{margin:0;background:#0d0a08;color:#f6efe4;font-family:'Space Grotesk','Segoe UI',system-ui,sans-serif;line-height:1.65;padding:28px 20px 64px}
+      header,main,footer{max-width:760px;margin:0 auto}
+      header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;margin-bottom:24px;border-bottom:1px solid rgba(255,255,255,.14)}
+      nav{display:flex;flex-wrap:wrap;gap:10px;font-size:14px;align-items:center}
+      .btn{display:inline-flex;align-items:center;padding:8px 16px;border-radius:999px;background:rgba(37,99,235,.22);border:1px solid rgba(56,189,248,.45);color:#f6efe4;font-weight:600;text-decoration:none}
+      a{color:#7dd3fc;text-decoration:none;border-bottom:1px solid rgba(56,189,248,.4)}
+      a.btn{border-bottom:1px solid rgba(56,189,248,.45)}
+      a:hover{color:#fff}
+      h1{margin:0 0 12px;font-size:30px;line-height:1.2}
+      h2{margin:28px 0 10px;font-size:21px;color:#38bdf8}
+      h3{margin:18px 0 8px;font-size:17px}
+      ul{padding-left:20px}
+      li{margin-bottom:6px}
+      footer{margin-top:40px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12);font-size:13px;color:rgba(246,239,228,.7)}
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="btn" href="/?mode=${esc(page.mode)}&amp;focus=${esc(page.focus)}">Abrir na cena 3D</a>
+      <nav aria-label="Navegação">${navLinks} · <a href="/">Início</a> · <a href="/${esc(page.slug)}.md">Markdown</a> · <a href="/llms.txt">llms.txt</a></nav>
+    </header>
+    <main>
+      <article lang="pt-BR">
+        <h1>${esc(page.heading)}</h1>
+        <p>${esc(SITE_DATA.summary.pt)}</p>
+        ${ptBlocks}
+      </article>
+      <article lang="en">
+        <h2>English</h2>
+        <p>${esc(SITE_DATA.summary.en)}</p>
+        ${enBlocks}
+      </article>
+    </main>
+    <footer>
+      Versão em texto puro: <a href="/${esc(page.slug)}.md">/${esc(page.slug)}.md</a> · Índice para agentes: <a href="/llms.txt">/llms.txt</a>
+    </footer>
+  </body>
+</html>
+`
+}
+
+function jsonLd({ SITE_DATA, CONTENT, LINKS, PROJECTS }) {
+  const SITE = SITE_DATA.site
+  const P = SITE_DATA.person
   const L = LINKS.pt
   const person = {
     '@type': 'Person',
     '@id': `${SITE}/#person`,
-    name: 'Dellanio Alencar',
+    name: P.name,
     url: `${SITE}/`,
     image: `${SITE}/og-image.jpg`,
-    jobTitle: 'Engineering Manager',
+    jobTitle: P.jobTitle,
     description: CONTENT.pt.curriculo.body[1],
-    address: { '@type': 'PostalAddress', addressLocality: 'Recife', addressRegion: 'PE', addressCountry: 'BR' },
-    knowsLanguage: ['pt-BR', 'en', 'es'],
-    knowsAbout: [
-      'Engenharia de software', 'Arquitetura de software', 'Arquitetura corporativa', 'Liderança de engenharia',
-      'Inteligência artificial', 'IA generativa', 'LLM', 'Agentes de IA', 'RAG', 'LangChain', 'Amazon Bedrock',
-      'Java', 'Spring Boot', 'React', 'Angular', 'Kafka', 'AWS', 'Oracle Cloud', 'DevOps', 'CI/CD',
-    ],
+    address: {
+      '@type': 'PostalAddress',
+      addressLocality: P.address.locality,
+      addressRegion: P.address.region,
+      addressCountry: P.address.country,
+    },
+    knowsLanguage: P.knowsLanguage,
+    knowsAbout: P.knowsAbout,
     sameAs: [L.linkedin.href, L.github.href, L.medium.href],
-    seeks: { '@type': 'Demand', description: 'Engineering Manager, Director ou VP of Engineering' },
+    seeks: { '@type': 'Demand', description: P.seeks },
   }
-  const works = PROJECTS.map((p) => ({ '@type': 'CreativeWork', name: p.name, url: p.href, description: p.desc.pt, author: { '@id': person['@id'] } }))
+  const works = PROJECTS.map((p) => ({
+    '@type': 'CreativeWork',
+    name: p.name,
+    url: p.href,
+    description: p.desc.pt,
+    author: { '@id': person['@id'] },
+  }))
   return {
     '@context': 'https://schema.org',
     '@graph': [
       person,
-      { '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: 'Dellanio Alencar', inLanguage: ['pt-BR', 'en'], publisher: { '@id': person['@id'] } },
+      { '@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: P.name, inLanguage: ['pt-BR', 'en'], publisher: { '@id': person['@id'] } },
       { '@type': 'ProfilePage', '@id': `${SITE}/#page`, url: `${SITE}/`, isPartOf: { '@id': `${SITE}/#website` }, mainEntity: { '@id': person['@id'] }, inLanguage: 'pt-BR', hasPart: works },
     ],
   }
 }
 
 // llms.txt (llmstxt.org): a plain Markdown summary for language-model agents.
-function llmsTxt({ CONTENT, LINKS, PROJECTS }) {
+function llmsTxt({ SITE_DATA, LINKS, PROJECTS, resolveSection }) {
+  const SITE = SITE_DATA.site
   const md = (p) =>
     p.body
       .map((b, i) =>
@@ -92,24 +191,24 @@ function llmsTxt({ CONTENT, LINKS, PROJECTS }) {
           ? `[${b.button.text}](${b.button.href})`
           : Array.isArray(b)
           ? b.map((x) => (typeof x === 'string' ? `- ${x}` : `- [${x.text}](${x.href})`)).join('\n')
-          : Array.isArray(p.body[i + 1]) && b.length < 60 ? `### ${b}` : b,
+          : Array.isArray(p.body[i + 1]) && b.length < 60
+          ? `### ${b}`
+          : b,
       )
       .join('\n\n')
-  const C = CONTENT.pt
-  const E = CONTENT.en
-  return `# Dellanio Alencar
+  return `# ${SITE_DATA.person.name}
 
-> Engineering Manager em Recife, Brasil, com mais de 15 anos em engenharia de software, arquitetura corporativa e IA aplicada (LLMs, agentes, RAG). Aberto a posições de Engineering Manager, Director e VP of Engineering. Recife-based Engineering Manager (software engineering, enterprise architecture, applied AI), open to Engineering Manager, Director and VP of Engineering roles.
+> ${SITE_DATA.summary.pt} ${SITE_DATA.summary.en}
 
-O site ${SITE} é um escritório 3D interativo (three.js) que vira boteco depois das 18h, com uma partida de sinuca jogável. Todo o conteúdo do site está abaixo, em texto.
+${SITE_DATA.siteNote.pt}
 
 ## Currículo
 
-${md(C.curriculo)}
+${md(resolveSection('curriculo', 'pt'))}
 
 ## Sobre
 
-${md(C.sobre)}
+${md(resolveSection('sobre', 'pt'))}
 
 ## Portfólio
 
@@ -117,17 +216,19 @@ ${PROJECTS.map((p) => `- [${p.name}](${p.href}): ${p.desc.pt}`).join('\n')}
 
 ## Serviços
 
-${md(C.cardapio)}
+${md(resolveSection('cardapio', 'pt'))}
 
 ## Contato
 
-${Object.values(LINKS.pt).map((l) => `- [${l.text}](${l.href})`).join('\n')}
+${Object.values(LINKS.pt)
+  .map((l) => `- [${l.text}](${l.href})`)
+  .join('\n')}
 
 ## English
 
-${md(E.curriculo)}
+${md(resolveSection('curriculo', 'en'))}
 
-${md(E.sobre)}
+${md(resolveSection('sobre', 'en'))}
 
 ## Optional
 
@@ -135,13 +236,13 @@ ${md(E.sobre)}
 `
 }
 
-function notFoundHtml() {
+function notFoundHtml(SITE_DATA) {
   return `<!doctype html>
 <html lang="pt-BR">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>404 — Página não encontrada · Dellanio Alencar</title>
+    <title>404 — Página não encontrada · ${esc(SITE_DATA.person.name)}</title>
     <meta name="robots" content="noindex" />
     <style>
       body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px;background:#0d0a08;color:#f6efe4;font-family:'Space Grotesk','Segoe UI',system-ui,sans-serif;line-height:1.6}
@@ -184,8 +285,13 @@ export function seo(contentPlugins) {
     },
     async generateBundle() {
       const c = await get()
+      const SITE = c.SITE_DATA.site
       const today = new Date().toISOString().slice(0, 10)
-      this.emitFile({ type: 'asset', fileName: '404.html', source: notFoundHtml() })
+      this.emitFile({ type: 'asset', fileName: '404.html', source: notFoundHtml(c.SITE_DATA) })
+      for (const page of c.SITE_DATA.pages) {
+        this.emitFile({ type: 'asset', fileName: `${page.slug}.md`, source: pageMarkdown(page, c) })
+        this.emitFile({ type: 'asset', fileName: `${page.slug}.html`, source: pageHtml(page, c) })
+      }
       this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llmsTxt(c) })
       this.emitFile({
         type: 'asset',
