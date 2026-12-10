@@ -98,6 +98,8 @@ function pageHtml(page, { SITE_DATA, resolveSection }) {
     <title>${esc(page.title)}</title>
     <meta name="description" content="${esc(page.note)}" />
     <link rel="canonical" href="${site}/${page.slug}" />
+    <link rel="alternate" type="text/markdown" href="/${esc(page.slug)}.md" />
+    <link rel="describedby" href="/llms.txt" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <style>
       body{margin:0;background:#0d0a08;color:#f6efe4;font-family:'Space Grotesk','Segoe UI',system-ui,sans-serif;line-height:1.65;padding:28px 20px 64px}
