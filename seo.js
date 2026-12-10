@@ -312,6 +312,26 @@ export function seo(contentPlugins) {
       this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llmsTxt(c, { includeFull }) })
       this.emitFile({
         type: 'asset',
+        fileName: '.well-known/security.txt',
+        source: [
+          `Contact: mailto:${c.SITE_DATA.person.email}`,
+          `Contact: ${c.LINKS.pt.linkedin.href}`,
+          'Expires: 2027-12-31T23:59:59.000Z',
+          'Preferred-Languages: pt, en',
+          `Canonical: ${SITE}/.well-known/security.txt`,
+          '',
+        ].join('\n'),
+      })
+      const subpageUrls = c.SITE_DATA.pages
+        .map(
+          (p) => `  <url>
+    <loc>${SITE}/${p.slug}</loc>
+    <lastmod>${today}</lastmod>
+  </url>`,
+        )
+        .join('\n')
+      this.emitFile({
+        type: 'asset',
         fileName: 'sitemap.xml',
         source: `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
@@ -321,6 +341,7 @@ export function seo(contentPlugins) {
     <xhtml:link rel="alternate" hreflang="pt-BR" href="${SITE}/"/>
     <xhtml:link rel="alternate" hreflang="en" href="${SITE}/?lang=en"/>
   </url>
+${subpageUrls}
 </urlset>
 `,
       })
