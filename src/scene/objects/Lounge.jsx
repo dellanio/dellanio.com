@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { Box, Ball, Cyl, Morph } from '../primitives'
 import { LAYOUT } from '../layout'
 import { Model } from '../Model'
+import { Cushion } from './Cushion'
 
 const FABRIC = '#e8dcc3'
 const LEG = '#6e4528'
@@ -42,9 +43,7 @@ function ArmchairFallback(props) {
       ].map(([x, z]) => (
         <Cyl key={`${x}${z}`} r={0.02} rTop={0.03} h={0.28} color={LEG} position={[x, 0.14, z]} rotation={[z * 0.3, 0, -x * 0.3]} />
       ))}
-      {/* tropical cushion */}
-      <Box radius={0.05} size={[0.4, 0.36, 0.12]} position={[0.1, 0.7, -0.18]} rotation={[-0.3, 0.2, 0.1]} color="#3f7d3a" mat={fabricMaps()} />
-      <Box radius={0.04} size={[0.3, 0.26, 0.122]} position={[0.1, 0.7, -0.18]} rotation={[-0.3, 0.2, 0.1]} color="#f2c14e" mat={fabricMaps()} shadows={false} />
+      <Cushion />
     </group>
   )
 }
