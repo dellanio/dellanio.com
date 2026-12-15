@@ -1,8 +1,7 @@
 import * as THREE from 'three'
+import { setupDesktop } from './macDesktop'
 import { PROJECTS, projectLang } from '../content'
 import { getLang, onLang, tr } from '../i18n'
-
-// All surfaces are painted on canvases so the prototype needs no image assets.
 
 function seeded(seed) {
   return () => {
@@ -18,7 +17,7 @@ function canvasTexture(w, h, draw, repeat) {
   const c = document.createElement('canvas')
   c.width = w
   c.height = h
-  draw(c.getContext('2d'), w, h)
+  draw?.(c.getContext('2d'), w, h)
   const tex = new THREE.CanvasTexture(c)
   tex.colorSpace = THREE.SRGBColorSpace
   tex.anisotropy = 8
@@ -45,11 +44,6 @@ function star(g, cx, cy, R, r, color) {
   g.closePath()
   g.fillStyle = color
   g.fill()
-}
-
-function roundRect(g, x, y, w, h, r) {
-  g.beginPath()
-  g.roundRect(x, y, w, h, r)
 }
 
 // Ladrilho hidráulico: 2x2 tiles per texture, alternating terracotta/teal.
@@ -154,12 +148,16 @@ export function sketchTexture(kind) {
   return cached('sketch-' + kind, () =>
     canvasTexture(kind === 'facade' ? 640 : 400, kind === 'facade' ? 500 : 480, (g, w, h) => {
       const rnd = seeded(kind === 'facade' ? 3 : kind === 'templates' ? 13 : 8)
-      g.fillStyle = '#f4f0e6'
+      g.fillStyle = '#fffdf6'
       g.fillRect(0, 0, w, h)
-      g.strokeStyle = 'rgba(40,36,32,0.85)'
+      if (kind === 'templates') {
+        g.fillStyle = '#b5b3aa'
+        for (let x = 8; x < w; x += 16) for (let y = 8; y < h; y += 16) g.fillRect(x, y, 1.6, 1.6)
+      }
+      g.strokeStyle = kind === 'templates' ? '#101924' : '#2b2521'
       g.lineCap = 'round'
       const line = (x1, y1, x2, y2, lw = 2) => {
-        g.lineWidth = lw
+        g.lineWidth = lw * (kind === 'templates' ? 1.75 : 1.25)
         g.beginPath()
         // a little wobble, like a hand-drawn line
         g.moveTo(x1 + (rnd() - 0.5) * 1.5, y1 + (rnd() - 0.5) * 1.5)
@@ -173,7 +171,7 @@ export function sketchTexture(kind) {
         line(x, y + rh, x, y, lw)
       }
       const arch = (x, y, rw, rh) => {
-        g.lineWidth = 1.6
+        g.lineWidth = 2.1
         g.beginPath()
         g.moveTo(x, y + rh)
         g.lineTo(x, y + rw / 2)
@@ -188,19 +186,45 @@ export function sketchTexture(kind) {
         rect(w * 0.4, h * 0.16, w * 0.2, h * 0.22, 2)
         line(w * 0.38, h * 0.16, w * 0.5, h * 0.07, 2)
         line(w * 0.5, h * 0.07, w * 0.62, h * 0.16, 2)
-        arch(w * 0.46, h * 0.2, w * 0.08, h * 0.12)
-        line(w * 0.1, h * 0.38, w * 0.9, h * 0.38, 3)
-        line(w * 0.12, h * 0.6, w * 0.88, h * 0.6, 1.5)
-        for (let i = 0; i < 6; i++) {
-          const x = w * (0.16 + i * 0.12)
-          arch(x, h * 0.43, w * 0.06, h * 0.13)
-          arch(x, h * 0.65, w * 0.06, h * 0.16)
+        const opening = (x, y, height) => {
+          arch(x, y, 40, height)
+          arch(x + 4, y + 4, 32, height - 4)
+          line(x + 20, y + 4, x + 20, y + height, 1.5)
+          for (const dx of [9, 31]) line(x + dx, y + 10, x + 20, y + 21, 1.2)
+          line(x - 1, y + 21, x + 41, y + 21, 2)
+          for (let i = 0; i < 2; i++) {
+            rect(x + 7 + 16 * i, y + 25, 10, height - 30, 1)
+            line(x + 7 + 16 * i, y + 39, x + 17 + 16 * i, y + 39, 1)
+          }
+          rect(x - 3, y + height, 46, 4, 1.4)
         }
-        // hatching for shade under the cornice
-        for (let x = w * 0.13; x < w * 0.87; x += 6) line(x, h * 0.385, x + 5, h * 0.41, 0.8)
-        g.fillStyle = 'rgba(40,36,32,0.55)'
-        g.font = 'italic 20px Georgia, serif'
-        g.fillText('Recife Antigo', w * 0.08, h * 0.95)
+        opening(278, 100, 69)
+        opening(322, 100, 69)
+        for (const side of [-1, 1]) {
+          line(320, 43, 320 + side * 61, 78, 1.5)
+          line(320 + side * 54, 83, 320 + side * 54, 180, 1.4)
+          line(320 + side * 64, 131, 320 + side * 110, 181, 2)
+          for (const offset of [222, 242]) line(320 + side * offset, 202, 320 + side * offset, base, 1.5)
+          const finial = 320 + side * 232
+          line(finial - 8, 178, finial, 152)
+          line(finial + 8, 178, finial, 152)
+        }
+        rect(245, 80, 150, 7, 2)
+        rect(66, 180, 508, 10, 2)
+        rect(72, 190, 496, 11, 1.5)
+        rect(72, 293, 496, 8, 2)
+        rect(76, 406, 488, 7, 1.5)
+        for (let i = 0; i < 6; i++) {
+          const x = 110 + i * 76
+          opening(x, 214, 65)
+          const door = i === 2 || i === 3
+          if (door) g.fillRect(x - 4, 398, 48, 26)
+          opening(x, 324, door ? 101 : 65)
+        }
+        for (let x = 74; x < 563; x += 5) line(x, 191, x + 4, 199, 0.9)
+        g.fillStyle = '#26211d'
+        g.font = '500 23px Arial, sans-serif'
+        g.fillText('Recife Design', w * 0.08, h * 0.95)
       } else if (kind === 'templates') {
         // a browser window: tab bar with three dots, hero, a row of cards, footer
         rect(w * 0.08, h * 0.08, w * 0.66, h * 0.52, 2.2)
@@ -216,7 +240,9 @@ export function sketchTexture(kind) {
         line(w * 0.17, h * 0.29, w * 0.36, h * 0.29, 1.2)
         for (let i = 0; i < 3; i++) rect(w * (0.13 + i * 0.195), h * 0.38, w * 0.17, h * 0.15, 1.4)
         for (let i = 0; i < 3; i++) for (let k = 0; k < 2; k++) line(w * (0.15 + i * 0.195), h * (0.47 + k * 0.03), w * (0.27 + i * 0.195), h * (0.47 + k * 0.03), 0.9)
-        // a phone beside it, the same layout stacked
+        // The phone overlaps the browser, hiding the last card beneath it.
+        g.fillStyle = '#fffdf6'
+        g.fillRect(w * 0.66, h * 0.36, w * 0.24, h * 0.42)
         rect(w * 0.66, h * 0.36, w * 0.24, h * 0.42, 2)
         line(w * 0.75, h * 0.39, w * 0.81, h * 0.39, 1.4)
         rect(w * 0.69, h * 0.43, w * 0.18, h * 0.08, 1.2)
@@ -225,8 +251,9 @@ export function sketchTexture(kind) {
         g.fillStyle = 'rgba(40,36,32,0.8)'
         g.font = 'bold 44px Georgia, serif'
         g.fillText('{ }', w * 0.12, h * 0.75)
-        g.font = 'italic 34px Georgia, serif'
-        g.fillText('templates', w * 0.1, h * 0.92)
+        g.fillStyle = '#101924'
+        g.font = 'bold 34px Arial, sans-serif'
+        g.fillText('TEMPLATES', w * 0.1, h * 0.92)
       } else {
         const base = h * 0.84
         line(w * 0.08, base, w * 0.92, base, 2.2)
@@ -236,6 +263,13 @@ export function sketchTexture(kind) {
         rect(w * 0.42, h * 0.14, w * 0.16, h * 0.18, 2)
         line(w * 0.5, h * 0.04, w * 0.5, h * 0.12, 2)
         line(w * 0.46, h * 0.07, w * 0.54, h * 0.07, 2)
+        arch(187, 81, 26, 57)
+        arch(169, 290, 62, 113)
+        line(200, 300, 200, 402)
+        line(93, 210, 200, 151)
+        line(307, 210, 200, 151)
+        for (const x of [96, 304]) line(x, 220, x, 402, 1.4)
+        for (let i = 0; i < 10; i++) line(178 + i * 5, 334, 178 + i * 5, 400, 0.8)
         arch(w * 0.44, h * 0.62, w * 0.12, h * 0.22)
         arch(w * 0.28, h * 0.52, w * 0.07, h * 0.12)
         arch(w * 0.65, h * 0.52, w * 0.07, h * 0.12)
@@ -243,23 +277,6 @@ export function sketchTexture(kind) {
     }),
   )
 }
-
-// Spiral notebook cover: kraft card with an embossed label.
-export const notebookTexture = () =>
-  cached('notebook', () =>
-    canvasTexture(256, 340, (g, w, h) => {
-      const rnd = seeded(5)
-      g.fillStyle = '#b8936a'
-      g.fillRect(0, 0, w, h)
-      for (let i = 0; i < 900; i++) {
-        g.fillStyle = rnd() > 0.5 ? `rgba(90,60,30,${rnd() * 0.12})` : `rgba(230,200,160,${rnd() * 0.12})`
-        g.fillRect(rnd() * w, rnd() * h, 2, 2)
-      }
-      g.strokeStyle = 'rgba(70,45,20,0.5)'
-      g.lineWidth = 2
-      g.strokeRect(w * 0.25, h * 0.16, w * 0.6, h * 0.12)
-    }),
-  )
 
 // Pool-table baize: a fine, even nap with no direction, so the cloth reads as
 // felt rather than as a woven or scratched surface.
@@ -439,121 +456,12 @@ export function signTexture(text, { bg, fg, border, font = 'bold 120px Georgia, 
   )
 }
 
-// Monitor: the résumé (same content as dellanio.com, full text in the HTML panel).
-// Name in Oxanium, text in Space Grotesk, accents in the site's blue gradient.
+// The display and the GLB copy share this canvas, including language updates.
+export const cvTexture = () =>
+  cached('cv', () => setupDesktop(canvasTexture(2048, 1120)))
+
 const NAME_FONT = '"Oxanium", "Segoe UI", sans-serif'
 const TEXT_FONT = '"Space Grotesk", "Segoe UI", sans-serif'
-const BLUE = '#1d4ed8'
-function blueGradient(g, x0, y0, x1, y1) {
-  const grad = g.createLinearGradient(x0, y0, x1, y1)
-  grad.addColorStop(0, '#1e3a8a')
-  grad.addColorStop(0.55, '#2563eb')
-  grad.addColorStop(1, '#38bdf8')
-  return grad
-}
-
-// Portrait on the right of the résumé, cropped to fill its frame.
-const CV_PHOTO = { x: 727, y: 192, w: 200, h: 262, src: '/textures/dellanio.webp' }
-let cvPhoto = null
-
-function drawCV(g, w, h) {
-  g.fillStyle = '#fbfaf7'
-  g.fillRect(0, 0, w, h)
-  g.fillStyle = blueGradient(g, 0, 0, w, 0)
-  g.fillRect(0, 0, w, 10)
-  g.fillStyle = '#141a26'
-  g.font = `700 52px ${NAME_FONT}`
-  g.fillText('Dellanio Alencar', 50, 84)
-  g.fillStyle = BLUE
-  g.font = `600 25px ${TEXT_FONT}`
-  g.fillText(tr('ENGENHARIA DE SOFTWARE & IA', 'SOFTWARE ENGINEERING & AI'), 52, 122)
-  g.fillStyle = '#6b7280'
-  g.font = `400 22px ${TEXT_FONT}`
-  g.fillText(tr('Da arquitetura à inteligência artificial em produção.', 'From architecture to artificial intelligence in production.'), 52, 157)
-  // two columns of bullets; each line is sized to stay clear of the portrait
-  const col = (x, title, lines, maxWidth) => {
-    g.fillStyle = BLUE
-    g.font = `700 19px ${TEXT_FONT}`
-    g.fillText(title, x, 222)
-    g.font = `400 16px ${TEXT_FONT}`
-    lines.forEach((l, i) => {
-      g.fillStyle = '#2563eb'
-      g.beginPath()
-      g.arc(x + 4, 251 + i * 34, 3, 0, Math.PI * 2)
-      g.fill()
-      g.fillStyle = '#333'
-      g.fillText(l, x + 16, 257 + i * 34, maxWidth) // squeezed slightly if it would run long
-    })
-  }
-  const en = getLang() === 'en'
-  col(52, en ? 'AI FOCUS' : 'ATUAÇÃO EM IA', en ? [
-    'Generative AI applied to business',
-    'Agents and process automation',
-    'Orchestrating agents and tools',
-    'Integrating AI into enterprise systems',
-    'Engineering, quality and human oversight',
-  ] : [
-    'IA generativa aplicada a negócios',
-    'Agentes e automação de processos',
-    'Orquestração de agentes e ferramentas',
-    'Integração de IA a sistemas corporativos',
-    'Engenharia, qualidade e supervisão humana',
-  ], 314)
-  col(392, en ? 'TECHNOLOGIES & CONCEPTS' : 'TECNOLOGIAS E CONCEITOS', en ? [
-    'LLMs · Context engineering',
-    'RAG · Semantic search',
-    'OpenAI · Amazon Bedrock',
-    'LangChain · APIs · Cloud',
-    'Evaluation · Security · Observability',
-  ] : [
-    'LLMs · Engenharia de contexto',
-    'RAG · Busca semântica',
-    'OpenAI · Amazon Bedrock',
-    'LangChain · APIs · Cloud',
-    'Avaliação · Segurança · Observabilidade',
-  ], 306)
-  g.fillStyle = blueGradient(g, 692, 470, 962, 530)
-  roundRect(g, 692, 470, 270, 60, 30)
-  g.fill()
-  g.fillStyle = '#fff'
-  g.font = `600 22px ${TEXT_FONT}`
-  g.fillText('dellanio.com  ↗', 742, 508)
-  const { x, y, w: pw, h: ph } = CV_PHOTO
-  g.save()
-  roundRect(g, x, y, pw, ph, 18)
-  g.clip()
-  if (cvPhoto) {
-    const s = Math.max(pw / cvPhoto.width, ph / cvPhoto.height)
-    const sw = pw / s
-    const sh = ph / s
-    g.drawImage(cvPhoto, (cvPhoto.width - sw) / 2, (cvPhoto.height - sh) * 0.15, sw, sh, x, y, pw, ph)
-  } else {
-    g.fillStyle = '#ece8e1'
-    g.fillRect(x, y, pw, ph)
-  }
-  g.restore()
-}
-
-// Repainted when the portrait and the web fonts arrive. Copies made from this
-// texture (glTF screens) listen for 'repaint' to refresh too.
-export const cvTexture = () =>
-  cached('cv', () => {
-    const tex = canvasTexture(1024, 600, drawCV)
-    const repaint = () => {
-      drawCV(tex.image.getContext('2d'), 1024, 600)
-      tex.needsUpdate = true
-      tex.dispatchEvent({ type: 'repaint' })
-    }
-    const img = new Image()
-    img.onload = () => {
-      cvPhoto = img
-      repaint()
-    }
-    img.src = CV_PHOTO.src
-    document.fonts?.load(`700 52px ${NAME_FONT}`).then(() => document.fonts.load(`400 18px ${TEXT_FONT}`)).then(repaint)
-    onLang(repaint)
-    return tex
-  })
 
 // Office wall sign, after the reference: warm cream board, "Dellanio" in bold
 // Oxanium bottle green, and a letter-spaced line of what he does underneath.
@@ -922,7 +830,6 @@ export const soccerTexture = () =>
     }),
   )
 
-// Spotlight gobo: the window's panes, so sunlight lands on the floor as a framed patch.
 // Varnished wood for the window shutters and frame: warm brown with long grain
 // streaks, darker figure lines and a little sheen variation.
 export const woodTexture = () =>
@@ -956,25 +863,6 @@ export const woodTexture = () =>
         }
       }
     }, [1, 1]),
-  )
-
-export const windowGoboTexture = () =>
-  cached('gobo', () =>
-    canvasTexture(512, 512, (g, w, h) => {
-      g.fillStyle = '#000'
-      g.fillRect(0, 0, w, h)
-      g.filter = 'blur(4px)'
-      g.fillStyle = '#fff'
-      const x = w * 0.16
-      const y = h * 0.24
-      const pw = w * 0.68
-      const ph = h * 0.52
-      g.fillRect(x, y, pw, ph)
-      g.fillStyle = '#000'
-      g.fillRect(x + pw / 2 - 12, y, 24, ph)
-      g.fillRect(x, y + ph / 2 - 10, pw, 20)
-      g.filter = 'none'
-    }),
   )
 
 // ---- robot office (day) ----

@@ -72,17 +72,21 @@ const spin = new THREE.Quaternion()
 
 function Balls() {
   const meshes = useRef([])
-  const shadows = useRef([])
+  const shadows = useRef()
+  const placement = useMemo(() => new THREE.Matrix4(), [])
   const last = useRef([])
   const shadowMaterial = useMemo(() => new THREE.MeshBasicMaterial({ map: contactShadowTexture(), transparent: true, depthWrite: false }), [])
   const shadowGeometry = useMemo(() => new THREE.PlaneGeometry(BR * 2.6, BR * 2.6).rotateX(-Math.PI / 2), [])
   const geometry = useMemo(() => new THREE.SphereGeometry(BR, 32, 16), [])
   const materials = useMemo(
-    () => Array.from({ length: 16 }, (_, id) => new THREE.MeshStandardMaterial({ map: ballTexture(id), roughness: 0.12, metalness: 0 })),
+    () => Array.from({ length: 16 }, (_, id) => new THREE.MeshPhysicalMaterial({
+      map: ballTexture(id), roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.085,
+    })),
     [],
   )
   useFrame(() => {
     const g = pool.game
+    let count = 0
     for (const b of g.balls) {
       const m = meshes.current[b.id]
       if (!m) continue
@@ -104,25 +108,26 @@ function Balls() {
       if (!prev || prev[0] !== x || prev[1] !== z || wasVisible !== m.visible) requestPoolShadow()
       last.current[b.id] = [x, z]
       m.position.set(x, Y, z)
-      const sh = shadows.current[b.id]
-      if (sh) {
-        sh.visible = m.visible
-        sh.position.set(x, BED + 0.0008, z)
-      }
+      if (m.visible) shadows.current.setMatrixAt(count++, placement.makeTranslation(x, BED + 0.0008, z))
     }
+    shadows.current.count = count
+    shadows.current.instanceMatrix.needsUpdate = true
   })
-  return Array.from({ length: 16 }, (_, id) => (
-    <group key={id}>
-      <mesh
-        ref={(m) => (meshes.current[id] = m)}
-        geometry={geometry}
-        material={materials[id]}
-        rotation={[id * 0.7, id * 1.3, Math.PI / 2]} // numbers up, each ball a little different
-        castShadow
-      />
-      <mesh ref={(m) => (shadows.current[id] = m)} geometry={shadowGeometry} material={shadowMaterial} renderOrder={1} />
-    </group>
-  ))
+  return (
+    <>
+      <instancedMesh ref={shadows} args={[shadowGeometry, shadowMaterial, 16]} renderOrder={1} frustumCulled={false} raycast={() => null} />
+      {materials.map((material, id) => (
+        <mesh
+          key={id}
+          ref={(m) => (meshes.current[id] = m)}
+          geometry={geometry}
+          material={material}
+          rotation={[id * 0.7, id * 1.3, Math.PI / 2]}
+          castShadow
+        />
+      ))}
+    </>
+  )
 }
 
 // Cue stick, aim line and ghost ball while the player is aiming.

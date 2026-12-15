@@ -8,7 +8,7 @@ export const VIEWS = {
   sobre: { pos: [2.2, 2.25, 0.1], target: [4.85, 2.1, -0.1] },
   contato: { pos: [2.85, 1.55, 0.95], target: [4.62, 0.98, 0.1] }, // the tablet on the sideboard
   games: { pos: [3.38, 1.28, -0.12], target: [4.6, 0.86, -0.5] }, // close on the two controllers in their dock
-  templates: { pos: [-0.62, 1.58, -1.85], target: [-0.18, 1.5, -4.47] }, // the pegboard from the left, clear of the window shutter
+  templates: { pos: [-0.8, 1.58, -1.85], target: [-0.215, 1.48, -4.45], minViewHeight: 1.98 }, // include the frame and shelf, clear of the shutter
   sinuca: { pos: [-2.25, 2.2, 0], target: [0, 0.8, 0] }, // from the side, under the lamp, the table runs across the screen
   cardapio: { pos: [1.9, 2.15, -1.3], target: [4.93, 2.1, -1.39] },
   tv: { pos: [-0.25, 2.62, -0.4], target: [1.1, 2.45, -1.7] },

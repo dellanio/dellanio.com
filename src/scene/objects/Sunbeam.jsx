@@ -9,7 +9,7 @@ import { SUN_SPOT } from '../Lighting'
 // nothing at its silhouette (so no hard edges give the geometry away), along
 // its length, and broken into faint dusty streaks.
 const beamShader = {
-  uniforms: { color: { value: new THREE.Color('#ffe2a8') }, opacity: { value: 0.16 }, time: { value: 0 } },
+  uniforms: { color: { value: new THREE.Color('#ffe2a8') }, opacity: { value: 0.09 }, time: { value: 0 } },
   vertexShader: /* glsl */ `
     precision highp float;
     varying vec3 vNormal;
@@ -84,14 +84,14 @@ const dustShader = {
       // Bounded radial falloff: avoids 1/distance singularity that injects Inf/NaN into RGBA16F bloom.
       float d = length(gl_PointCoord - vec2(0.5));
       if (d >= 0.5) discard;
-      float soft = smoothstep(0.5, 0.0, d);
+      float soft = 1.0 - smoothstep(0.0, 0.5, d);
       float a = clamp(soft * soft * opacity * vAlpha, 0.0, 1.0);
       gl_FragColor = vec4(clamp(color * a, 0.0, 1.0), 1.0);
     }`,
 }
 
 // Floating dust motes inside the sunbeam with strictly bounded shader output.
-function DustMotes({ position, count = 70, scale = [2.2, 2.2, 3.2], size = 2.2, speed = 0.25, opacity = 0.6, color = '#fff1cf', noise = 0.6 }) {
+export function DustMotes({ position, count = 70, scale = [2.2, 2.2, 3.2], size = 2.2, speed = 0.25, opacity = 0.6, color = '#fff1cf', noise = 0.6 }) {
   const dpr = useThree((s) => s.viewport.dpr)
   const [sx, sy, sz] = scale
   const geometry = useMemo(() => {

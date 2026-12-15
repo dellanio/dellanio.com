@@ -15,11 +15,12 @@ function fabricMaps() {
     const load = (url, srgb) => {
       const t = new THREE.TextureLoader().load(url)
       t.wrapS = t.wrapT = THREE.RepeatWrapping
-      t.repeat.set(3, 3)
+      t.repeat.set(2, 2)
+      t.anisotropy = 4
       if (srgb) t.colorSpace = THREE.SRGBColorSpace
       return t
     }
-    fabric = { map: load('/textures/fabric_detail.jpg', true), normalMap: load('/textures/fabric_normal.jpg'), normalScale: new THREE.Vector2(0.8, 0.8), roughness: 0.92 }
+    fabric = { map: load('/textures/fabric_detail.jpg', true), normalMap: load('/textures/fabric_normal.jpg'), normalScale: new THREE.Vector2(1.05, 1.05), roughness: 0.88 }
   }
   return fabric
 }
@@ -42,8 +43,8 @@ function ArmchairFallback(props) {
         <Cyl key={`${x}${z}`} r={0.02} rTop={0.03} h={0.28} color={LEG} position={[x, 0.14, z]} rotation={[z * 0.3, 0, -x * 0.3]} />
       ))}
       {/* tropical cushion */}
-      <Box radius={0.05} size={[0.4, 0.36, 0.12]} position={[0.1, 0.7, -0.18]} rotation={[-0.3, 0.2, 0.1]} color="#3f7d3a" />
-      <Box radius={0.04} size={[0.3, 0.26, 0.122]} position={[0.1, 0.7, -0.18]} rotation={[-0.3, 0.2, 0.1]} color="#f2c14e" shadows={false} />
+      <Box radius={0.05} size={[0.4, 0.36, 0.12]} position={[0.1, 0.7, -0.18]} rotation={[-0.3, 0.2, 0.1]} color="#3f7d3a" mat={fabricMaps()} />
+      <Box radius={0.04} size={[0.3, 0.26, 0.122]} position={[0.1, 0.7, -0.18]} rotation={[-0.3, 0.2, 0.1]} color="#f2c14e" mat={fabricMaps()} shadows={false} />
     </group>
   )
 }

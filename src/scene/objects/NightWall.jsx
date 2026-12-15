@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import React from 'react'
+import React, { useLayoutEffect, useRef } from 'react'
 import { Box, Cyl, Panel, Morph, Hotspot, PhaseLight } from '../primitives'
 import { LAYOUT } from '../layout'
 import { signTexture, soccerTexture, posterTexture, paintedWoodTexture, paintedWoodBump } from '../textures'
@@ -18,7 +18,7 @@ export function Tv({ on, focused }) {
         <Box size={[0.5, 0.03, 0.12]} position={[0, 0.315, -0.02]} color="#1c1c1c" />
         <Box size={[0.03, 0.55, 0.03]} position={[-0.22, 0.6, -0.02]} color="#1c1c1c" />
         <Box size={[0.03, 0.55, 0.03]} position={[0.22, 0.6, -0.02]} color="#1c1c1c" />
-        <PhaseLight phase="night" position={[0, 0, 0.7]} color="#7fe08a" intensity={1.2} distance={2.5} />
+        <PhaseLight phase="night" position={[0, 0.1, -0.42]} color="#56ee99" intensity={2.3} distance={4.2} />
       </Hotspot>
     </Morph>
   )
@@ -92,6 +92,43 @@ const amberGlass = new THREE.MeshPhysicalMaterial({
   color: '#4e1d08', emissive: '#6b2406', emissiveIntensity: 0.45, roughness: 0.05, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.6,
 })
 const capMetal = new THREE.MeshStandardMaterial({ color: '#d4d7db', metalness: 0.9, roughness: 0.28, flatShading: true })
+
+// The 44 long-necks behind frosted glass share two indexed meshes. A
+// 12-sided silhouette suffices at this distance. Table bottles stay detailed.
+const stockGlass = new THREE.LatheGeometry(BOTTLE_PROFILE, 12)
+const stockCap = new THREE.CylinderGeometry(86 * PX, 90 * PX, 40 * PX, 12).translate(0, CAP_Y, 0)
+
+export function FridgeBottles({ rows, scale }) {
+  const glass = useRef()
+  const caps = useRef()
+  const count = rows.length * 11
+  useLayoutEffect(() => {
+    const bottle = new THREE.Object3D()
+    bottle.scale.set(...scale)
+    let index = 0
+    for (const y of rows) {
+      for (const [n, z, yaw] of [[5, -0.08, 1.7], [6, 0.11, 2.3]]) {
+        for (let i = 0; i < n; i++) {
+          bottle.position.set((i - (n - 1) / 2) * 0.1, y + 0.005, z)
+          bottle.rotation.y = i * yaw
+          bottle.updateMatrix()
+          glass.current.setMatrixAt(index, bottle.matrix)
+          caps.current.setMatrixAt(index++, bottle.matrix)
+        }
+      }
+    }
+    for (const mesh of [glass.current, caps.current]) {
+      mesh.instanceMatrix.needsUpdate = true
+      mesh.computeBoundingSphere()
+    }
+  }, [rows, scale])
+  return (
+    <>
+      <instancedMesh ref={glass} args={[stockGlass, amberGlass, count]} castShadow />
+      <instancedMesh ref={caps} args={[stockCap, capMetal, count]} castShadow />
+    </>
+  )
+}
 
 export function BeerBottle(props) {
   return (
@@ -189,7 +226,7 @@ export function FluorescentTube() {
     <Morph phase="night" delay={0.16} {...LAYOUT.tube}>
       {/* slim dark batten with a long warm tube, as in the reference */}
       <Box radius={0.01} size={[2.6, 0.04, 0.07]} color="#2b2622" mat={{ metalness: 0.5, roughness: 0.45 }} />
-      <Cyl r={0.017} h={2.45} color="#ffd9a0" position={[0, -0.03, 0.025]} rotation={[0, 0, Math.PI / 2]} mat={{ emissive: '#ffcf8a', emissiveIntensity: 0.55 }} />
+      <Cyl r={0.017} h={2.45} color="#ffd9a0" position={[0, -0.03, 0.025]} rotation={[0, 0, Math.PI / 2]} mat={{ emissive: '#ffcf8a', emissiveIntensity: 2.5 }} />
       {[-1.2, 1.2].map((x) => (
         <Cyl key={x} r={0.02} h={0.03} color="#2b2622" position={[x, -0.03, 0.025]} rotation={[0, 0, Math.PI / 2]} />
       ))}

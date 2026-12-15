@@ -1,7 +1,8 @@
-import React, { Suspense, useMemo } from 'react'
+import React, { Suspense, useMemo, useLayoutEffect } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { MODELS, DRACO } from '../Model'
+import { invalidateStaticShadows } from '../state'
 import { Morph } from '../primitives'
 import { LAYOUT } from '../layout'
 
@@ -15,10 +16,17 @@ function SleepingDog() {
     root.traverse((o) => {
       if (!o.isMesh) return
       o.castShadow = o.receiveShadow = true
+      o.material = o.material.clone()
+      o.material.metalness = 0
+      o.material.roughnessMap = null
+      o.material.roughness = 0.9
+      // A matte coat keeps the soft amber rim while the muzzle stays readable.
+      o.material.color.multiplyScalar(1.22)
       if (o.morphTargetInfluences?.length) chest = o
     })
     return { root, chest }
   }, [scene])
+  useLayoutEffect(invalidateStaticShadows, [root])
   useFrame((state) => {
     if (!chest) return
     // ~14 breaths a minute, with a short pause after each exhale

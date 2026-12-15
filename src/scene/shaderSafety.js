@@ -1,5 +1,17 @@
 import * as THREE from 'three'
 
+// Both lighting rigs stay mounted to keep the program cache stable. Three
+// already tests distance and spot cones. Skip the full BRDF for zero radiance.
+const chunks = THREE.ShaderChunk
+chunks.lights_fragment_begin = chunks.lights_fragment_begin.replaceAll(
+  'RE_Direct( directLight,',
+  'if ( directLight.visible ) RE_Direct( directLight,',
+)
+chunks.lights_pars_begin = chunks.lights_pars_begin.replace(
+  'light.visible = true;',
+  'light.visible = ( light.color != vec3( 0.0 ) );',
+)
+
 // Guard on every built-in material's final colour. By day the window sun is
 // strong, and a glossy highlight (the glazed mug, the brass flag poles, the
 // cockatiel's eye...) can come out enormous or as NaN on some mobile GPUs

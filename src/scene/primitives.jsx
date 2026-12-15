@@ -110,6 +110,11 @@ function materialKey(m) {
     m.metalness,
     m.map?.uuid,
     m.alphaMap?.uuid,
+    m.bumpMap?.uuid,
+    m.normalMap?.uuid,
+    m.roughnessMap?.uuid,
+    m.clearcoat,
+    m.clearcoatRoughness,
     m.transparent,
     m.opacity,
     m.toneMapped,
@@ -191,16 +196,18 @@ function diamond() {
     const g = new THREE.OctahedronGeometry(0.07)
     const pos = g.attributes.position
     const colors = []
-    const low = new THREE.Color('#1e3a8a')
-    const mid = new THREE.Color('#2563eb')
-    const high = new THREE.Color('#38bdf8')
+    const low = new THREE.Color('#16367d')
+    const mid = new THREE.Color('#1687ff')
+    const high = new THREE.Color('#57cfff').multiplyScalar(1.9)
     const c = new THREE.Color()
     for (let i = 0; i < pos.count; i++) {
       const t = (pos.getY(i) / 0.07 + 1) / 2
       if (t < 0.5) c.lerpColors(low, mid, t * 2)
       else c.lerpColors(mid, high, (t - 0.5) * 2)
-      colors.push(c.r, c.g, c.b)
+      const facet = 0.79 + 0.32 * g.attributes.normal.getX(i) + 0.18 * g.attributes.normal.getZ(i)
+      colors.push(c.r * facet, c.g * facet, c.b * facet)
     }
+    g.scale(1, 1.09, 1)
     g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
     diamondGeometry = g
   }
@@ -209,17 +216,21 @@ function diamond() {
 
 // Clickable object with a floating blue diamond and a hover label.
 export function Hotspot({ id, label, marker = [0, 1, 0], children }) {
-  const { select } = useContext(SelectContext)
+  const { select, selected } = useContext(SelectContext)
+  const focused = selected === id
   const lang = useLang()
   const [hover, setHover] = useState(false)
   const diamondRef = useRef()
-  useFrame((state) => {
+  useFrame((state, delta) => {
     const d = diamondRef.current
     if (!d) return
-    d.rotation.y += 0.02
-    d.position.y = marker[1] + Math.sin(state.clock.elapsedTime * 2) * 0.05
+    d.rotation.y += delta * (hover ? 1.45 : 0.7)
+    d.position.y = marker[1] + Math.sin(state.clock.elapsedTime * 1.75 + marker[0]) * 0.033
     const target = hover ? 1.5 : 1
-    d.scale.setScalar(d.scale.x + (target - d.scale.x) * 0.15)
+    d.scale.setScalar(THREE.MathUtils.damp(d.scale.x, target, 10, delta))
+    // Preserve the raycast target when the camera flies up to a display.
+    d.material.opacity = THREE.MathUtils.damp(d.material.opacity, focused ? 0 : 0.92, 12, delta)
+    d.material.color.setScalar((hover ? 2.8 : 1.62) + 0.14 * timeState.t)
   })
   return (
     <group
@@ -240,10 +251,10 @@ export function Hotspot({ id, label, marker = [0, 1, 0], children }) {
       {children}
       {marker && (
         <mesh ref={diamondRef} position={marker} geometry={diamond()} userData={{ noMerge: true }}>
-          <meshBasicMaterial vertexColors toneMapped={false} />
+          <meshBasicMaterial vertexColors transparent depthWrite={false} opacity={0.92} toneMapped={false} />
         </mesh>
       )}
-      {hover && marker && (
+      {hover && !focused && marker && (
         <Html position={[marker[0], marker[1] + 0.2, marker[2]]} center style={{ pointerEvents: 'none' }}>
           <div className="hotspot-label">{HOTSPOT_LABELS[lang][id] ?? label}</div>
         </Html>

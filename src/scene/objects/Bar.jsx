@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react'
 import * as THREE from 'three'
 import { Model } from '../Model'
-import { BeerBottle } from './NightWall'
+import { FridgeBottles } from './NightWall'
 import { ShelfRadio } from './Radio'
 import { Box, Ball, Cyl, Morph, Panel, PhaseLight } from '../primitives'
 import { crateLabel } from '../textures'
@@ -26,7 +26,10 @@ function SnackCase(props) {
   return (
     <group {...props}>
       <Model name="snackCase" fallback={<SnackCaseFallback />} />
-      <PhaseLight phase="night" position={[0, 0.3, 0]} color="#ffd9a0" intensity={0.6} distance={1.2} />
+      <Box size={[0.87, 0.012, 0.026]} position={[0, 0.345, 0.16]} shadows={false}>
+        <meshBasicMaterial color={[5, 2.25, 0.54]} />
+      </Box>
+      <PhaseLight phase="night" position={[0, 0.31, 0.11]} color="#ffac45" intensity={0.73} distance={1.55} />
     </group>
   )
 }
@@ -216,33 +219,27 @@ const BOTTLE_K = 0.82
 // the cabinet is scaled unevenly; undo it so the bottles keep their shape
 const BOTTLE_SCALE = [BOTTLE_K / FRIDGE_SCALE[0], BOTTLE_K / FRIDGE_SCALE[1], BOTTLE_K / FRIDGE_SCALE[2]]
 
+const FRIDGE_ROWS = [0.24, 0.54, 0.84, 1.14]
+
 export function BeerFridge() {
-  const rows = [0.24, 0.54, 0.84, 1.14]
   return (
     <Morph phase="night" delay={0.02} {...LAYOUT.beerFridge}>
       <Model name="beerFridge" fallback={<Box radius={0.04} size={[0.76, 1.85, 0.64]} position={[0, 0.925, 0]} color="#b3201c" />} />
       {/* cool, softly lit back wall and two LED strips down the sides */}
-      <Box size={[0.6, 1.3, 0.01]} position={[0, 0.84, -0.2]} color="#cfdbe2" shadows={false} mat={{ emissive: '#d8e6ee', emissiveIntensity: 0.22 }} />
+      <Box size={[0.6, 1.3, 0.01]} position={[0, 0.84, -0.2]} color="#cfdbe2" shadows={false} mat={{ emissive: '#d8e6ee', emissiveIntensity: 0.34 }} />
       {[-0.29, 0.29].map((x) => (
-        <Box key={x} size={[0.012, 1.2, 0.012]} position={[x, 0.84, 0.24]} color="#ffffff" shadows={false} mat={{ emissive: '#eef7ff', emissiveIntensity: 1.1, toneMapped: false }} />
+        <Box key={x} size={[0.012, 1.2, 0.012]} position={[x, 0.84, 0.24]} color="#ffffff" shadows={false} mat={{ emissive: '#b6e5ff', emissiveIntensity: 2.8, toneMapped: false }} />
       ))}
-      {rows.map((y) => (
-        <group key={y}>
-          <Box size={[0.58, 0.01, 0.38]} position={[0, y, 0.02]} color="#cfd6d8" shadows={false} mat={{ metalness: 0.6, roughness: 0.35 }} />
-          {Array.from({ length: 5 }, (_, i) => (
-            <BeerBottle key={`b${i}`} position={[-0.2 + i * 0.1, y + 0.005, -0.08]} rotation={[0, i * 1.7, 0]} scale={BOTTLE_SCALE} />
-          ))}
-          {Array.from({ length: 6 }, (_, i) => (
-            <BeerBottle key={`f${i}`} position={[-0.25 + i * 0.1, y + 0.005, 0.11]} rotation={[0, i * 2.3, 0]} scale={BOTTLE_SCALE} />
-          ))}
-        </group>
+      {FRIDGE_ROWS.map((y) => (
+        <Box key={y} size={[0.58, 0.01, 0.38]} position={[0, y, 0.02]} color="#cfd6d8" shadows={false} mat={{ metalness: 0.6, roughness: 0.35 }} />
       ))}
+      <FridgeBottles rows={FRIDGE_ROWS} scale={BOTTLE_SCALE} />
       {/* faint cold-white light inside */}
-      <PhaseLight phase="night" position={[0, 1.0, 0.15]} color="#f0f7ff" intensity={0.55} distance={1.3} decay={2} />
+      <PhaseLight phase="night" position={[0, 0.67, 0.5]} color="#92ceff" intensity={1.85} distance={2.65} decay={2} />
       {/* frosted door glass */}
       <mesh position={[0, 0.84, 0.305]} renderOrder={3}>
         <planeGeometry args={[0.62, 1.36]} />
-        <meshStandardMaterial map={frostTexture()} color="#ffffff" transparent roughness={0.15} metalness={0.1} depthWrite={false} />
+        <meshPhysicalMaterial map={frostTexture()} color="#f5fcff" transparent roughness={0.12} clearcoat={0.86} clearcoatRoughness={0.08} depthWrite={false} />
       </mesh>
     </Morph>
   )

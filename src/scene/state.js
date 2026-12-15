@@ -4,7 +4,8 @@ export const timeState = { t: 0, target: 0 }
 
 // Shadow maps are only redrawn when something moves. Anything that moves a
 // shadow caster under the pool lamp (balls, cue) asks for a few redraws here.
-export const shadowState = { pool: 0 }
+export const shadowState = { pool: 0, revision: 0 }
+export const invalidateStaticShadows = () => { shadowState.revision++ }
 export const requestPoolShadow = () => (shadowState.pool = 2)
 
 export const NIGHT_START = 18

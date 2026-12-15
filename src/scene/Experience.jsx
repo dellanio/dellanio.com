@@ -4,6 +4,7 @@ import { CameraControls, useProgress } from '@react-three/drei'
 import * as THREE from 'three'
 import { Room, ROOM } from './Room'
 import { Lighting } from './Lighting'
+import { Contacts } from './Contacts'
 import { Effects } from './Effects'
 import { SelectContext, QualityContext } from './primitives'
 import { Objects } from './objects'
@@ -36,7 +37,7 @@ function fitToAspect(view, aspect) {
 // The compile must target an off-screen render target: the post-processing
 // composer renders the scene into one, and three.js builds a different shader
 // variant for that (linear output, no tone mapping) than for the screen.
-const TEXTURE_SLOTS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'alphaMap', 'aoMap']
+const TEXTURE_SLOTS = ['map', 'normalMap', 'bumpMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'alphaMap', 'aoMap']
 function Warmup() {
   const { gl, scene, camera } = useThree()
   const { active } = useProgress()
@@ -111,6 +112,15 @@ export function Experience({ selected, onSelect, low, mode }) {
     const sheet = size.width <= SHEET_BREAKPOINT
     const freeAspect = sheet || selected === 'sinuca' ? aspect : (size.width - PANEL_WIDTH) / size.height
     const { pos, target } = fitToAspect(view || home, portraitPool ? 99 : view ? freeAspect : aspect < 0.7 ? aspect * 1.4 : 99)
+    if (view?.minViewHeight) {
+      const minDistance = view.minViewHeight / (2 * Math.tan(THREE.MathUtils.degToRad(fov / 2)))
+      if (pos.distanceTo(target) < minDistance) pos.sub(target).setLength(minDistance).add(target)
+      // On phones look over the armchair and leave room for the mode switch.
+      if (sheet) {
+        pos.y += 0.26
+        target.y += 0.26
+      }
+    }
     const c = controls.current
     const animate = mounted.current
     // Keep visitors inside the room: they can look around a little and zoom in,
@@ -140,7 +150,7 @@ export function Experience({ selected, onSelect, low, mode }) {
     mounted.current = true
   }, [selected, home, aspect, size.width, fov])
 
-  const ctx = useMemo(() => ({ select: onSelect }), [onSelect])
+  const ctx = useMemo(() => ({ select: onSelect, selected }), [onSelect, selected])
 
   return (
     <QualityContext.Provider value={low}>
@@ -153,6 +163,7 @@ export function Experience({ selected, onSelect, low, mode }) {
         <Lighting low={low} />
         <Room />
         <Objects tvOn={mode === 'night'} tvFocused={selected === 'tv'} />
+        <Contacts low={low} />
         <Effects low={low} />
       </SelectContext.Provider>
     </QualityContext.Provider>

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { SRGBColorSpace, PCFSoftShadowMap } from 'three'
 import { Canvas } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
 import { Experience } from './scene/Experience'
@@ -40,6 +41,7 @@ export default function App() {
   const [manual, setManual] = useState(() => new URLSearchParams(location.search).has('mode'))
   const [selected, setSelected] = useState(() => new URLSearchParams(location.search).get('focus'))
   const [low, setLow] = useState(initialLowQuality)
+  const [scale, setScale] = useState(1)
   // The day/night switch itself dips the frame rate for a moment; that must not
   // be read as a slow device (dropping quality rebuilds the effects and
   // recompiles shaders, which would make the hitch far worse). Neither is a
@@ -49,8 +51,9 @@ export default function App() {
   const onDecline = useCallback(() => {
     if (new URLSearchParams(location.search).has('quality') || document.hidden) return
     if (timeState.t !== timeState.target || performance.now() - switchedAt.current < 4000) return
-    setLow(true)
-  }, [])
+    if (!low) setLow(true)
+    else setScale((s) => Math.max(0.7, Math.round(s * 10 - 1) / 10))
+  }, [low])
 
   const firstMode = useRef(true)
   useEffect(() => {
@@ -125,15 +128,17 @@ export default function App() {
   return (
     <>
       <Canvas
-        shadows
+        // ACES is applied once in Effects, after linear HDR bloom.
+        gl={{ antialias: false, outputColorSpace: SRGBColorSpace, powerPreference: 'high-performance' }}
+        shadows={{ type: PCFSoftShadowMap }}
         // the arcade menu or text mode covers the scene: stop drawing so CPU/GPU rest
         frameloop={arcade || textMode ? 'never' : 'always'}
-        dpr={low ? [1, 1.25] : [1, 1.75]}
+        dpr={low ? Math.min(window.devicePixelRatio, 1.15) * scale : [1, 1.6]}
         camera={{ fov: CAMERAS[mode].fov, position: CAMERAS[mode].pos, near: 0.2, far: 60 }}
         onPointerMissed={() => setSelected(null)}
       >
         {/* drop to low quality if the frame rate keeps sagging */}
-        <PerformanceMonitor onDecline={onDecline} flipflops={1} />
+        <PerformanceMonitor onDecline={onDecline} bounds={() => [57, 80]} />
         <Experience selected={selected} onSelect={setSelected} low={low} mode={mode} />
       </Canvas>
       {playing ? (

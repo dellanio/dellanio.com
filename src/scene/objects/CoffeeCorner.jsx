@@ -31,7 +31,7 @@ function wispTexture() {
   return tex
 }
 
-const PUFFS = 16
+const PUFFS = 9
 const LIFE = 3.2 // seconds a puff takes to rise and vanish
 
 // Steam curling up from the espresso cup: puffs rise, widen, drift and twist as they fade.

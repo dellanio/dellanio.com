@@ -2,8 +2,10 @@ import React from 'react'
 import { Box, Ball, Cyl, Morph, Hotspot } from '../primitives'
 import { LAYOUT } from '../layout'
 import { Model } from '../Model'
+import { cloth } from '../surfaces'
 import { baizeTexture } from '../textures'
 import * as THREE from 'three'
+import { DustMotes } from './Sunbeam'
 import { Pool3D } from '../../game/Pool3D'
 import { usePool } from '../../game/store'
 
@@ -41,7 +43,12 @@ function Table() {
 
 // Even green baize (the model's own cloth is flat and catches shadow acne).
 // flatShading: the pocket cut-outs left long triangles whose blended normals drew light wedges
-const CLOTH = { felt: { map: baizeTexture(), color: new THREE.Color('#22693a'), roughness: 1, metalness: 0, flatShading: true } }
+const CLOTH = {
+  felt: {
+    map: baizeTexture(), color: new THREE.Color('#14633e'), roughness: 0.98, metalness: 0, flatShading: true,
+    bumpMap: cloth, bumpScale: 0.0009, sheen: 0.24, sheenColor: new THREE.Color('#5f9e85'), sheenRoughness: 0.84,
+  },
+}
 
 // The brass pocket rims in the model are full rings that run out over the
 // cloth and cushions. Keep only what lies on the wooden rail, so the brass
@@ -85,7 +92,11 @@ export function PoolTable() {
 export function PoolLamp() {
   return (
     <Morph phase="night" delay={0.06} {...LAYOUT.poolLamp}>
+      <DustMotes position={[0, -0.72, 0]} count={48} scale={[1.6, 0.96, 0.85]} size={0.96} opacity={0.36} speed={0.38} />
       <Box radius={0.04} size={[1.7, 0.14, 0.38]} color="#151515" mat={{ roughness: 0.4, metalness: 0.3 }} />
+      <Box size={[1.61, 0.012, 0.325]} position={[0, -0.068, 0]} shadows={false}>
+        <meshBasicMaterial color={[3.1, 2.35, 1.23]} />
+      </Box>
       {[-0.55, 0, 0.55].map((x) => (
         <mesh key={x} position={[x, -0.09, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <planeGeometry args={[0.45, 0.26]} />

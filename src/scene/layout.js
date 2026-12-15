@@ -55,7 +55,7 @@ export const LAYOUT = {
   desk: { position: [0.18, 0, 3.0], rotation: [0, 0.478, 0], scale: [0.92, 0.86, 1.05] },
   chair: { position: [0.32, 0, 3.75], rotation: [0, 0.478, 0], scale: 0.88 },
   rug: { position: [0.12, 0, 1.85], rotation: [0, 0.478, 0] }, // under the desk, its back half in the window's sun
-  pegboard: { position: [-0.24, 1.55, -4.47] }, // stands proud of the tile trim
+  pegboard: { position: [-0.215, 1.55, -4.5] }, // pegboard origin at the wall behind the spacers
   daySign: { position: [1.71, 2.86, -4.48], scale: 1.12 }, // centred over the window
   screen: { position: [3.08, 2.81, -4.45] },
   retroFridge: { position: [4.54, 0, -3.78], rotation: BAR_WALL, scale: [1.12, 1, 1.12] }, // at the end of the sideboard, door to the room

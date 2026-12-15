@@ -1,6 +1,8 @@
-import React, { Suspense, useMemo } from 'react'
+import React, { Suspense, useMemo, useLayoutEffect } from 'react'
 import { useGLTF } from '@react-three/drei'
 import * as THREE from 'three'
+import { invalidateStaticShadows } from './state'
+import { finishMaterial } from './surfaces'
 
 // GLB assets exported from Blender (Draco-compressed, decoder served locally).
 export const DRACO = '/draco/'
@@ -41,7 +43,8 @@ export const MODELS = {
 // reshape its geometry, say).
 function Gltf({ url, screens, materials, meshes, ...props }) {
   const { scene } = useGLTF(url, DRACO)
-  const object = useMemo(() => {
+  const { object, displays } = useMemo(() => {
+    const displays = []
     const clone = scene.clone(true)
     clone.traverse((o) => {
       if (!o.isMesh) return
@@ -50,13 +53,15 @@ function Gltf({ url, screens, materials, meshes, ...props }) {
         const map = screen.clone()
         map.flipY = false // glTF UV convention
         map.needsUpdate = true
-        screen.addEventListener('repaint', () => (map.needsUpdate = true))
-        o.material = new THREE.MeshBasicMaterial({ map, toneMapped: false })
+        displays.push({ screen, map })
+        o.material = new THREE.MeshPhysicalMaterial({
+          color: '#07090d', roughness: 0.44, clearcoat: 0.12, clearcoatRoughness: 0.34,
+          emissive: '#ffffff', emissiveMap: map, emissiveIntensity: 1.25,
+        })
         return
       }
       meshes?.[o.material.name]?.(o)
-      const override = materials?.[o.material.name]
-      if (override) o.material = Object.assign(o.material.clone(), override)
+      o.material = finishMaterial(o.material, materials?.[o.material.name])
       o.castShadow = true
       o.receiveShadow = true
       // foliage cards: alpha-test instead of blending so they sort and shadow correctly
@@ -69,8 +74,21 @@ function Gltf({ url, screens, materials, meshes, ...props }) {
         o.castShadow = false
       }
     })
-    return clone
+    return { object: clone, displays }
   }, [scene, screens, materials, meshes])
+  useLayoutEffect(() => {
+    const repaint = () => {
+      for (const { map } of displays) map.needsUpdate = true
+    }
+    for (const { screen } of displays) screen.addEventListener('repaint', repaint)
+    return () => {
+      for (const { screen, map } of displays) {
+        screen.removeEventListener('repaint', repaint)
+        map.dispose()
+      }
+    }
+  }, [displays])
+  useLayoutEffect(invalidateStaticShadows, [object])
   return <primitive object={object} {...props} />
 }
 

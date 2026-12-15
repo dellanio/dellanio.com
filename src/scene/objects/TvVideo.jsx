@@ -95,6 +95,8 @@ export function TvVideo({ size, position, focused }) {
     <Html transform position={position} distanceFactor={DISTANCE_FACTOR} zIndexRange={[5, 0]} pointerEvents={focused ? 'auto' : 'none'}>
       <div style={{ width: size[0] * PX, height: size[1] * PX, background: '#000', overflow: 'hidden', opacity: shown ? 1 : 0, pointerEvents: focused ? 'auto' : 'none' }}>
         <div ref={slot} />
+        <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none',
+          background: 'repeating-linear-gradient(transparent 0 3px, rgba(0,0,0,.12) 3px 4px)' }} />
       </div>
     </Html>
   )

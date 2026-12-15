@@ -3,7 +3,9 @@ import { Model } from '../Model'
 import { Box, Cyl, Morph } from '../primitives'
 import { LAYOUT } from '../layout'
 import { Espresso } from './CoffeeCorner'
-import { CapsuleBox, MiniRobot, ControllerDock, Tablet } from './Gadgets'
+import { ControllerDock } from './ControllerDock'
+import { CapsuleBox, Tablet } from './Gadgets'
+import { Microduck } from './Microduck'
 
 const WOOD = '#8a5a35'
 const WOOD_DARK = '#6e4528'
@@ -69,7 +71,7 @@ export function Sideboard() {
         <BridgeModel position={[-1.85, 0, 0]} />
         <Espresso position={[-1.12, 0, 0.02]} />
         <CapsuleBox position={[-0.62, 0, 0.0]} rotation={[0, 0.08, 0]} />
-        <MiniRobot position={[-0.1, 0, 0.02]} rotation={[0, 0.25, 0]} />
+          <Microduck position={[-0.1, 0, 0.02]} rotation={[0, 0.25, 0]} />
         <ControllerDock position={[0.45, 0, -0.01]} />
         <Tablet position={[1.12, 0, 0.02]} rotation={[0, -0.15, 0]} />
         <Camera position={[1.62, 0, 0.02]} rotation={[0, -0.4, 0]} />

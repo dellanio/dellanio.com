@@ -1,7 +1,8 @@
 import * as THREE from 'three'
-import React, { useMemo } from 'react'
+import React, { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Morph, Hotspot } from '../primitives'
+import { Morph, Hotspot, PhaseLight } from '../primitives'
+import { timeState } from '../state'
 import { LAYOUT } from '../layout'
 import { Model } from '../Model'
 
@@ -94,6 +95,7 @@ function draw(g, d) {
 }
 
 function ArcadeScreen() {
+  const phosphor = useRef()
   const { texture, demo, ctx } = useMemo(() => {
     const canvas = document.createElement('canvas')
     canvas.width = W
@@ -104,28 +106,49 @@ function ArcadeScreen() {
     return { texture, demo: newDemo(), ctx: canvas.getContext('2d') }
   }, [])
   useFrame((_, delta) => {
+    if (timeState.t < 0.5) return
     // ~20 fps is plenty for a CRT demo and keeps uploads cheap
     demo.acc = (demo.acc ?? 0) + Math.min(delta, 0.1)
     if (demo.acc < 0.05) return
     step(demo, demo.acc)
     demo.acc = 0
     draw(ctx, demo)
+    phosphor.current.color.setScalar(2.2 + Math.sin(demo.t * 15) * 0.055)
     texture.needsUpdate = true
   })
   return (
     <mesh {...SCREEN} userData={{ noMerge: true }}>
       <planeGeometry args={SCREEN.size} />
-      <meshBasicMaterial map={texture} toneMapped={false} />
+      <meshBasicMaterial ref={phosphor} map={texture} toneMapped={false} />
     </mesh>
   )
+}
+
+// The original cabinet and lettering share a single atlas. Light only the
+// bright ink at the front of the header, leaving the aged paint intact.
+const cabinet = {
+  Material_0: {
+    onBeforeCompile(shader) {
+      shader.vertexShader = 'varying vec3 vCabinet;\n' + shader.vertexShader.replace(
+        '#include <begin_vertex>', '#include <begin_vertex>\nvCabinet = position;')
+      shader.fragmentShader = 'varying vec3 vCabinet;\n' + shader.fragmentShader.replace(
+        '#include <emissivemap_fragment>', `
+        #include <emissivemap_fragment>
+        float header = smoothstep(1.49, 1.54, vCabinet.y) * smoothstep(0.0, 0.12, vCabinet.z);
+        float ink = smoothstep(0.21, 0.62, diffuseColor.r);
+        totalEmissiveRadiance += header * ink * diffuseColor.rgb * vec3(2.8, 2.35, 1.8);
+      `)
+    },
+  },
 }
 
 export function Arcade() {
   return (
     <Morph phase="night" delay={0.08} {...LAYOUT.arcade}>
       <Hotspot id="fliperama" label="Fliperama" marker={[0, 2.0, 0.2]}>
-        <Model name="arcade" />
+        <Model name="arcade" materials={cabinet} />
         <ArcadeScreen />
+        <PhaseLight phase="night" position={[0, 1.24, 0.48]} color="#629aff" intensity={1.18} distance={2.75} />
       </Hotspot>
     </Morph>
   )

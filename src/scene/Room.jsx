@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { Box, Merge, Morph } from './primitives'
 import { floorTexture, plasterTexture, paintTexture, wallTileTexture, botecoTileTexture, woodTexture } from './textures'
+import { ceramic, plasterGrain } from './surfaces'
 import { timeState } from './state'
 
 // Room is 9m x 9m, origin at floor center. As in both reference pictures, the
@@ -24,6 +25,9 @@ const TRIM = '#2f6f6a'
 // WallFinish updates (otherwise the office keeps the boteco plaster).
 const WALLS = (globalThis.__roomWalls ??= { plaster: new THREE.MeshStandardMaterial({ roughness: 0.95 }), tiles: [] })
 const plasterMaterial = WALLS.plaster
+plasterMaterial.bumpMap = plasterGrain
+plasterMaterial.bumpScale = 0.0028
+const glaze = { day: ceramic([4, 4]), night: ceramic([4 / 0.9, 4 / 0.9]) }
 
 function WallFinish() {
   // checked every frame and per material, so a hot reload or a remount can
@@ -40,7 +44,8 @@ function WallFinish() {
       const tiles = day ? m.userData.day : m.userData.night
       if (m.map !== tiles) {
         m.map = tiles
-        m.roughness = day ? 0.35 : 0.5
+        m.bumpMap = m.roughnessMap = day ? glaze.day : glaze.night
+        m.roughness = day ? 1 : 1.28
         m.needsUpdate = true
       }
     }
@@ -64,7 +69,7 @@ const tileMaterials = WALLS.tiles
 // corner sits on its wall, in metres (along the wall, up from the floor): the
 // UVs are laid out from it, so neighbouring strips continue the same tile grid.
 const tileMaterial = (() => {
-  const m = new THREE.MeshStandardMaterial({ map: wallTileTexture(), roughness: 0.35 })
+  const m = new THREE.MeshStandardMaterial({ map: wallTileTexture(), bumpMap: glaze.day, roughnessMap: glaze.day, bumpScale: 0.0024, roughness: 1 })
   m.userData.day = m.map
   m.userData.night = botecoTileTexture()
   tileMaterials.push(m)
@@ -168,14 +173,15 @@ function Floor() {
   // runs out past the front so the day camera, further back, never sees its edge
   const { half, front, left, right } = ROOM
   const depth = front + half
-  const map = floorTexture().clone()
-  // ~0.43 m tiles: six of them along the pool table, as in the photo
-  map.repeat.set(((right - left) / (half * 2)) * 10.5, (depth / (half * 2)) * 10.5)
-  map.needsUpdate = true
+  const [map, relief] = useMemo(() => {
+    const tiles = floorTexture().clone()
+    tiles.repeat.set(((right - left) / (half * 2)) * 10.5, (depth / (half * 2)) * 10.5)
+    return [tiles, ceramic(tiles.repeat.toArray(), true)]
+  }, [right, left, half, depth])
   return (
     <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(right + left) / 2, 0, (front - half) / 2]} receiveShadow>
       <planeGeometry args={[right - left, depth]} />
-      <meshStandardMaterial map={map} roughness={0.55} />
+      <meshStandardMaterial color="#e5dfd6" map={map} bumpMap={relief} bumpScale={0.002} roughnessMap={relief} roughness={1} />
     </mesh>
   )
 }
@@ -225,7 +231,7 @@ function Window() {
   const z = -ROOM.half
   const layers = useRef([])
   // the view never morphs away (the opening would show the void mid-transition); it just dims
-  const dayTint = useRef(new THREE.Color('#ffffff'))
+  const dayTint = useRef(new THREE.Color('#fffaf0').multiplyScalar(1.54))
   const nightTint = useRef(new THREE.Color('#1b2140'))
   const { sky, clouds, houses } = recifeLayers()
   useFrame((_, delta) => {
@@ -237,12 +243,16 @@ function Window() {
     {/* far enough behind for parallax; top stays under the sightline over the wall.
         Back to front: sky, drifting clouds, houses and palms. */}
     {[sky, clouds, houses].map((map, i) => (
-      <mesh key={i} position={[cx, 1.75, VIEW.z + i * 0.01]} renderOrder={i}>
+      <mesh key={i} position={[cx, 1.75, VIEW.z + i * 0.12]} renderOrder={i}>
         <planeGeometry args={[VIEW.w, VIEW.h]} />
         <meshBasicMaterial ref={(m) => (layers.current[i] = m)} map={map} transparent={i > 0} depthWrite={i === 0} toneMapped={false} />
       </mesh>
     ))}
     <Morph phase="day" delay={0.02}>
+      <mesh position={[cx, cy, z - 0.08]} renderOrder={3} raycast={() => null}>
+        <planeGeometry args={[w, h]} />
+        <meshPhysicalMaterial color="#bce3ff" roughness={0.09} transparent opacity={0.05} depthWrite={false} envMapIntensity={1.6} />
+      </mesh>
       <WoodFrame x0={x0} x1={x1} y0={y0} y1={y1} z={z} />
       {[
         [x0 - 0.06, -1],
@@ -263,7 +273,7 @@ function Wood({ size, ...props }) {
   return (
     <mesh castShadow receiveShadow {...props}>
       <boxGeometry args={size} />
-      <meshStandardMaterial map={woodTexture()} color="#f0c49a" roughness={0.45} />
+      <meshStandardMaterial map={woodTexture()} color="#f0c49a" roughness={0.56} />
     </mesh>
   )
 }

@@ -1,10 +1,13 @@
 import React, { useMemo } from 'react'
 import * as THREE from 'three'
-import { Box, Cyl, Panel, Morph, Hotspot } from '../primitives'
+import { Box, Cyl, Panel, Morph, Hotspot, PhaseLight } from '../primitives'
 import { LAYOUT } from '../layout'
 import { cvTexture } from '../textures'
+import { appleMark } from '../macDesktop'
 import { Model } from '../Model'
 import { DeskLamp } from './CoffeeCorner'
+import { DeskPeripherals } from './DeskPeripherals'
+import { PencilCup } from './PencilCup'
 
 const WOOD = '#6b4226'
 const METAL = '#2b2b2b'
@@ -64,18 +67,12 @@ function DeskTop() {
 function Clutter() {
   return (
     <group position={[0, 0.795, 0]}>
-      {/* keyboard and mouse */}
-      <Box radius={0.009} size={[0.62, 0.022, 0.19]} position={[0, 0.011, 0.12]} color="#f2f2f2" />
-      <Box radius={0.012} size={[0.07, 0.025, 0.11]} position={[0.45, 0.012, 0.14]} color="#f2f2f2" />
+      <DeskPeripherals logo={appleLogoTexture()} />
       <Mug position={[-0.62, 0, 0.18]} rotation={[0, -0.88, 0]} />
       {/* notebook with pen */}
       <Box radius={0.006} size={[0.3, 0.025, 0.22]} position={[-0.32, 0.013, 0.38]} rotation={[0, 0.15, 0]} color="#1f1f1f" />
       <Cyl r={0.006} h={0.16} color="#c0a060" position={[-0.3, 0.032, 0.37]} rotation={[0, 0, Math.PI / 2]} />
-      {/* pen cup */}
-      <Cyl r={0.045} h={0.11} color="#c9d6de" position={[0.75, 0.055, -0.25]} mat={{ transparent: true, opacity: 0.8 }} />
-      {['#e07a5f', '#3d405b', '#81b29a'].map((c, i) => (
-        <Cyl key={c} r={0.005} h={0.16} color={c} position={[0.74 + i * 0.012, 0.13, -0.25]} rotation={[0.1 * (i - 1), 0, 0.12 * (i - 1)]} />
-      ))}
+      <PencilCup position={[0.75, 0, -0.25]} />
       {/* stacked books */}
       <Box radius={0.008} size={[0.32, 0.035, 0.24]} position={[0.85, 0.018, 0.25]} color="#f2c14e" />
       <Box radius={0.008} size={[0.3, 0.035, 0.22]} position={[0.85, 0.053, 0.25]} rotation={[0, 0.1, 0]} color="#5fa8d3" />
@@ -87,9 +84,6 @@ function Clutter() {
 }
 
 const DESK_SCREENS = { screen: cvTexture() }
-// Satin oiled oak, as in the reference: the GLB's glossy roughness map turned
-// the window sun (behind the desk, facing the camera) into a mirror glare.
-const DESK_MATERIALS = { oak_wood_planks: { roughnessMap: null, roughness: 0.68, envMapIntensity: 0.8 } }
 
 export function Desk() {
   return (
@@ -98,7 +92,6 @@ export function Desk() {
         <Model
           name="desk"
           screens={DESK_SCREENS}
-          materials={DESK_MATERIALS}
           fallback={
             <>
               <DeskTop />
@@ -107,6 +100,7 @@ export function Desk() {
           }
         />
         <Clutter />
+        <PhaseLight phase="day" position={[0, 1.21, -0.06]} color="#b5deff" intensity={0.13} distance={1.1} />
       </Hotspot>
     </Morph>
   )
@@ -156,20 +150,7 @@ function appleLogoTexture() {
   c.width = 100
   c.height = 110
   const g = c.getContext('2d')
-  g.fillStyle = '#1c1c1e'
-  g.beginPath()
-  g.moveTo(50, 34)
-  g.bezierCurveTo(40, 26, 18, 26, 12, 46)
-  g.bezierCurveTo(5, 66, 15, 94, 30, 102)
-  g.bezierCurveTo(38, 107, 44, 102, 50, 102)
-  g.bezierCurveTo(56, 102, 62, 107, 70, 102)
-  g.bezierCurveTo(80, 96, 86, 86, 89, 78)
-  g.bezierCurveTo(78, 72, 74, 56, 86, 48)
-  g.bezierCurveTo(80, 36, 66, 28, 50, 34)
-  g.fill()
-  g.beginPath()
-  g.ellipse(60, 16, 7, 14, 0.65, 0, Math.PI * 2)
-  g.fill()
+  appleMark(g)
   appleLogo = new THREE.CanvasTexture(c)
   appleLogo.colorSpace = THREE.SRGBColorSpace
   return appleLogo
@@ -240,7 +221,7 @@ const RUG = [3.8, 2.8]
 let jute
 function juteMaterial() {
   if (!jute) {
-    jute = new THREE.MeshStandardMaterial({ color: '#b39468', roughness: 0.97, normalScale: new THREE.Vector2(0.75, 0.75) })
+    jute = new THREE.MeshPhysicalMaterial({ color: '#b39468', sheen: 0.22, sheenColor: new THREE.Color('#ecd6ac'), roughness: 0.96, normalScale: new THREE.Vector2(0.75, 0.75) })
     const load = (url, key) =>
       new THREE.TextureLoader().load(url, (t) => {
         t.wrapS = t.wrapT = THREE.RepeatWrapping
@@ -262,6 +243,10 @@ function juteMaterial() {
 export function Rug() {
   return (
     <Morph phase="day" delay={0.1} {...LAYOUT.rug}>
+      <mesh position={[0, 0.001, 0]} rotation-x={-Math.PI / 2} raycast={() => null}>
+        <planeGeometry args={[RUG[0] + 0.04, RUG[1] + 0.04]} />
+        <meshBasicMaterial color="#1d1208" opacity={0.42} transparent depthWrite={false} />
+      </mesh>
       <Box radius={0.006} size={[RUG[0], 0.014, RUG[1]]} position={[0, 0.007, 0]} color="#8f7350" shadows={false} mat={{ roughness: 1 }} />
       <mesh position={[0, 0.0145, 0]} rotation={[-Math.PI / 2, 0, 0]} material={juteMaterial()} receiveShadow>
         <planeGeometry args={[RUG[0] - 0.1, RUG[1] - 0.1]} />
