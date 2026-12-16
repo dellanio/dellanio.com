@@ -1,39 +1,45 @@
-import React, { Suspense, useMemo, useLayoutEffect } from 'react'
+﻿import React, { Suspense, useMemo, useLayoutEffect, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { MODELS, DRACO } from '../Model'
-import { invalidateStaticShadows } from '../state'
+import { invalidateStaticShadows, timeState } from '../state'
 import { Morph } from '../primitives'
 import { LAYOUT } from '../layout'
+import { lookAround, lookDuration, rigCaramelo } from './caramelo'
 
-// The boteco's caramelo (Meshy model from the reference photo), fast asleep by
-// the bar. A "breath" shape key made in Blender swells his ribs slowly.
 function SleepingDog() {
   const { scene } = useGLTF(MODELS.dog, DRACO)
-  const { root, chest } = useMemo(() => {
-    const root = scene.clone(true)
-    let chest = null
-    root.traverse((o) => {
-      if (!o.isMesh) return
-      o.castShadow = o.receiveShadow = true
-      o.material = o.material.clone()
-      o.material.metalness = 0
-      o.material.roughnessMap = null
-      o.material.roughness = 0.9
-      // A matte coat keeps the soft amber rim while the muzzle stays readable.
-      o.material.color.multiplyScalar(1.22)
-      if (o.morphTargetInfluences?.length) chest = o
-    })
-    return { root, chest }
-  }, [scene])
-  useLayoutEffect(invalidateStaticShadows, [root])
-  useFrame((state) => {
-    if (!chest) return
-    // ~14 breaths a minute, with a short pause after each exhale
+  const { dog, pose } = useMemo(() => rigCaramelo(scene.getObjectByName('dog_body')), [scene])
+  const elapsed = useRef(-8)
+  const direction = useRef(1)
+  useLayoutEffect(() => {
+    invalidateStaticShadows()
+    return () => {
+      dog.skeleton.dispose()
+      dog.geometry.dispose()
+      dog.material.dispose()
+    }
+  }, [dog])
+  useFrame((state, delta) => {
+    // Keep the original breathing animation running through every pose.
     const t = (state.clock.elapsedTime * 0.23) % 1
-    chest.morphTargetInfluences[0] = t < 0.45 ? Math.sin((t / 0.45) * Math.PI * 0.5) : t < 0.8 ? Math.cos(((t - 0.45) / 0.35) * Math.PI * 0.5) : 0
+    dog.morphTargetInfluences[0] = t < 0.45 ? Math.sin((t / 0.45) * Math.PI * 0.5) : t < 0.8 ? Math.cos(((t - 0.45) / 0.35) * Math.PI * 0.5) : 0
+    if (timeState.t === 0) {
+      if (elapsed.current >= 0) pose(0, 0, 0, 0)
+      elapsed.current = -8
+      return
+    }
+    if (timeState.t < 1) return
+    // Count only visible Boteco time, without skipping a pose on tab resume.
+    elapsed.current += Math.min(delta, 0.1)
+    if (elapsed.current < 0) return
+    lookAround(pose, elapsed.current, direction.current)
+    if (elapsed.current >= lookDuration) {
+      direction.current *= -1
+      elapsed.current = -(35 + 35 * Math.random())
+    }
   })
-  return <primitive object={root} />
+  return <primitive object={dog} />
 }
 
 export function Dog() {

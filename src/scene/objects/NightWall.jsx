@@ -4,6 +4,7 @@ import { Box, Cyl, Panel, Morph, Hotspot, PhaseLight } from '../primitives'
 import { LAYOUT } from '../layout'
 import { signTexture, soccerTexture, posterTexture, paintedWoodTexture, paintedWoodBump } from '../textures'
 import { Model } from '../Model'
+import { BeerGlass } from './BeerGlass'
 import { TvVideo } from './TvVideo'
 
 
@@ -142,26 +143,6 @@ export function BeerBottle(props) {
   )
 }
 
-// Copo americano: the small faceted tumbler, poured to a thin head of foam.
-export function BeerGlass({ fill = 0.82, ...props }) {
-  const h = 0.105
-  const beer = h * fill
-  return (
-    <group {...props}>
-      <mesh position={[0, h / 2, 0]} renderOrder={2}>
-        <cylinderGeometry args={[0.036, 0.029, h, 12, 1, true]} />
-        <meshStandardMaterial color="#f4fbff" transparent opacity={0.28} roughness={0.05} metalness={0.1} flatShading side={THREE.DoubleSide} depthWrite={false} />
-      </mesh>
-      <mesh position={[0, beer / 2 + 0.004, 0]}>
-        <cylinderGeometry args={[0.029 + 0.0066 * fill, 0.0275, beer, 12]} />
-        <meshStandardMaterial color="#f5b532" emissive="#c27a0c" emissiveIntensity={0.55} roughness={0.2} />
-      </mesh>
-      <Cyl r={0.0345} rTop={0.035} h={0.012} seg={24} color="#fffaf0" position={[0, beer + 0.009, 0]} mat={{ roughness: 0.9 }} />
-      <Cyl r={0.029} h={0.004} seg={24} color="#e9f3f6" position={[0, 0.002, 0]} mat={{ transparent: true, opacity: 0.5 }} />
-    </group>
-  )
-}
-
 // A glazed dish in the bottle's brown, with a mound of peanuts: shallow foot,
 // flat well, rim rising to a rounded lip.
 const PLATE_PROFILE = [
@@ -197,7 +178,7 @@ function PlasticTable({ seats = [0, Math.PI / 2, Math.PI], ...props }) {
         {/* a beer bottle, two glasses and a plate of peanuts */}
         <BeerBottle position={[0.05, 0, 0.05]} rotation={[0, 0.6, 0]} />
         <BeerGlass position={[-0.15, 0, 0.1]} />
-        <BeerGlass position={[0.18, 0, -0.12]} fill={0.55} />
+        <BeerGlass position={[0.18, 0, -0.12]} halfFull />
         <Plate position={[-0.08, 0, -0.15]} />
       </group>
       {seats.map((a, i) => (

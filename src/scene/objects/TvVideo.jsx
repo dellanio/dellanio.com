@@ -22,7 +22,9 @@ const shuffled = (list) => [...list].sort(() => Math.random() - 0.5)
 const CAZE_TRIES = 4
 
 export function TvVideo({ size, position, focused }) {
-  const slot = useRef()
+  // Drei mounts Html in a separate React root. On returning to the bar the
+  // cached YouTube API may be ready before that root commits its player slot.
+  const [slot, setSlot] = useState(null)
   // hidden until a video really plays: YouTube's error screen never shows, and
   // the painted pitch stays on the TV if nothing can be played
   const [shown, setShown] = useState(false)
@@ -44,7 +46,7 @@ export function TvVideo({ size, position, focused }) {
   }, [focused])
 
   useEffect(() => {
-    if (!VIDEOS.caze.length && !VIDEOS.others.length) return
+    if (!slot || (!VIDEOS.caze.length && !VIDEOS.others.length)) return
     let player
     let gone = false
     let queue = [...VIDEOS.caze.slice(0, CAZE_TRIES), ...shuffled(VIDEOS.others)]
@@ -58,7 +60,7 @@ export function TvVideo({ size, position, focused }) {
     }
     loadApi().then((YT) => {
       if (gone) return
-      player = new YT.Player(slot.current, {
+      player = new YT.Player(slot, {
         width: '100%',
         height: '100%',
         videoId: current,
@@ -88,13 +90,13 @@ export function TvVideo({ size, position, focused }) {
       playerRef.current = null
       player?.destroy?.()
     }
-  }, [])
+  }, [slot])
 
   // Until focused the clicks go through to the TV's hotspot in the scene.
   return (
     <Html transform position={position} distanceFactor={DISTANCE_FACTOR} zIndexRange={[5, 0]} pointerEvents={focused ? 'auto' : 'none'}>
       <div style={{ width: size[0] * PX, height: size[1] * PX, background: '#000', overflow: 'hidden', opacity: shown ? 1 : 0, pointerEvents: focused ? 'auto' : 'none' }}>
-        <div ref={slot} />
+        <div ref={setSlot} />
         <div aria-hidden style={{ position: 'absolute', inset: 0, pointerEvents: 'none',
           background: 'repeating-linear-gradient(transparent 0 3px, rgba(0,0,0,.12) 3px 4px)' }} />
       </div>

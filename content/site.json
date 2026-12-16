@@ -238,7 +238,7 @@
             "Arquitetura de software — sob consulta",
             "IA generativa no negócio — sob consulta",
             "Mentoria de tech leads — sob consulta",
-            "Cerveja gelada — R$ 6"
+            "Cerveja gelada — R$ 20"
           ],
           "Pede o orçamento no balcão:",
           { "ref": "links", "keys": ["linkedin", "whatsapp"] }
@@ -349,7 +349,7 @@
             "Software architecture — on request",
             "Generative AI for business — on request",
             "Tech lead mentoring — on request",
-            "Ice-cold beer — R$ 6"
+            "Ice-cold beer — R$ 20"
           ],
           "Ask for a quote at the counter:",
           { "ref": "links", "keys": ["linkedin", "whatsapp"] }

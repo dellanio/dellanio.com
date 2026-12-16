@@ -3,50 +3,9 @@ import * as THREE from 'three'
 import { Box, Ball, Cyl, Morph } from '../primitives'
 import { LAYOUT } from '../layout'
 import { Model } from '../Model'
-import { Cushion } from './Cushion'
+import { Armchair } from './Armchair'
 
-const FABRIC = '#e8dcc3'
 const LEG = '#6e4528'
-
-// Woven cotton upholstery (Poly Haven "Cotton Jersey", CC0): the weave detail is
-// kept in grey so the chair keeps its cream colour, plus the weave's normal map.
-let fabric
-function fabricMaps() {
-  if (!fabric) {
-    const load = (url, srgb) => {
-      const t = new THREE.TextureLoader().load(url)
-      t.wrapS = t.wrapT = THREE.RepeatWrapping
-      t.repeat.set(2, 2)
-      t.anisotropy = 4
-      if (srgb) t.colorSpace = THREE.SRGBColorSpace
-      return t
-    }
-    fabric = { map: load('/textures/fabric_detail.jpg', true), normalMap: load('/textures/fabric_normal.jpg'), normalScale: new THREE.Vector2(1.05, 1.05), roughness: 0.88 }
-  }
-  return fabric
-}
-
-function ArmchairFallback(props) {
-  return (
-    <group {...props}>
-      <Box radius={0.05} size={[0.82, 0.16, 0.78]} position={[0, 0.36, 0]} color={FABRIC} mat={fabricMaps()} />
-      <Box radius={0.05} size={[0.7, 0.12, 0.66]} position={[0, 0.49, 0.04]} color="#efe5cf" mat={fabricMaps()} />
-      <Box radius={0.06} size={[0.82, 0.6, 0.16]} position={[0, 0.66, -0.33]} rotation={[-0.12, 0, 0]} color={FABRIC} mat={fabricMaps()} />
-      {[-0.38, 0.38].map((x) => (
-        <Box key={x} radius={0.045} size={[0.1, 0.24, 0.72]} position={[x, 0.54, 0.02]} color={FABRIC} mat={fabricMaps()} />
-      ))}
-      {[
-        [-0.34, -0.3],
-        [0.34, -0.3],
-        [-0.34, 0.3],
-        [0.34, 0.3],
-      ].map(([x, z]) => (
-        <Cyl key={`${x}${z}`} r={0.02} rTop={0.03} h={0.28} color={LEG} position={[x, 0.14, z]} rotation={[z * 0.3, 0, -x * 0.3]} />
-      ))}
-      <Cushion />
-    </group>
-  )
-}
 
 // Rust bouclé pouf, after the reference: a soft oval "pebble" with rounded
 // shoulders and a tufted button in the middle of the top. Lathe-turned
@@ -130,8 +89,7 @@ export function Lounge() {
   return (
     <Morph phase="day" delay={0.03} {...LAYOUT.lounge}>
       <group>
-        {/* the concept has a cream armchair; the Poly Haven one is dark leather */}
-        <ArmchairFallback rotation={[0, 0.75, 0]} />
+        <Armchair rotation={[0, 0.75, 0]} />
         {/* potted plant on the armchair's left, against the wall */}
         <Model name="plantTall" position={[-0.62, 0, -0.62]} rotation={[0, 0.9, 0]} scale={1.25} />
         <SideTable position={LAYOUT.loungeSideTable} rotation={[0, 0.3, 0]} />

@@ -671,87 +671,120 @@ export const calendarTexture = () =>
     }),
   )
 
-// Chalkboard menu, as written in the boteco photo.
-// Boteco menu board, after the reference: hand-lettered title with an underline,
-// three items with their prices, a beer mug doodle on the right, and the cloudy
-// residue of years of wiping. Repainted once the handwriting font has loaded.
 const CHALK_FONT = '"Patrick Hand", "Segoe Print", "Comic Sans MS", cursive'
+const ivory = '#fff9e7'
+const ochre = '#ffcc61'
+
+// Draw the tankard on the slate itself, so its strokes mipmap with the lettering.
+function chalkMug(g) {
+  g.save()
+  g.translate(952, 195)
+  g.rotate(0.115)
+  function mark(path, color, width, fill) {
+    const line = new Path2D(path)
+    if (fill) {
+      g.fillStyle = fill
+      g.fill(line)
+    }
+    g.strokeStyle = color
+    g.lineWidth = width
+    g.stroke(line)
+  }
+  // Handle seen through the thick glass and the foot of the mug.
+  mark('M80 -54 Q164 -76 154 -9 Q151 68 77 77 L76 45 Q122 41 123 -6 Q129 -34 81 -24 Z', ivory, 10, '#4b5348')
+  mark('M104 -43 Q141 -50 139 -12', '#ced7c6', 6)
+  mark('M-102 -75 L87 -76 L89 113 Q90 137 73 139 Q-6 148 -84 140 Q-101 139 -101 119 Z', ivory, 12, '#434638')
+  mark('M-84 119 Q-3 127 71 118', '#d6e0ce', 7)
+  const amber = g.createLinearGradient(-85, 0, 75, 0)
+  amber.addColorStop(0, '#d57a21')
+  amber.addColorStop(0.35, '#ffcc49')
+  amber.addColorStop(0.75, '#f5a122')
+  amber.addColorStop(1, '#c5701b')
+  mark('M-85 -58 L71 -59 L72 95 Q-7 107 -85 95 Z', ochre, 6, amber)
+  for (const x of [-61, -11, 39]) {
+    mark(`M${x} -24 q-4 44 0 104`, '#b45917', 12)
+    mark(`M${x + 9} -25 q-4 47 0 102`, '#fff0a1', 9)
+  }
+  mark('M-98 -26 L-98 58 M83 55 L83 85', '#fffef3', 7)
+  // Broken foam outline, overhanging lobes and a run down the front.
+  mark('M-111 -58 C-132 -76 -118 -115 -89 -112 C-87 -143 -50 -153 -29 -134 C-11 -177 46 -158 49 -127 C87 -142 106 -113 98 -94 C130 -71 108 -42 77 -50 Q59 -35 32 -46 Q13 -35 -9 -46 C-24 -48 -18 -13 -23 0 C-27 14 -47 11 -47 -4 L-49 -36 Q-69 -23 -84 -43 Q-110 -32 -111 -58 Z', '#3b3123', 11, ivory)
+  mark('M-111 -58 C-132 -76 -118 -115 -89 -112 C-87 -143 -50 -153 -29 -134 C-11 -177 46 -158 49 -127 C87 -142 106 -113 98 -94', ivory, 9)
+  mark('M-93 -73 Q-75 -94 -54 -82 M-23 -104 Q2 -126 20 -105 M40 -69 Q59 -84 74 -70', '#e9c780', 8)
+  for (const [x, y, r] of [[-74, 25, 5], [-32, 42, 7], [15, 4, 6], [22, 60, 4], [61, 31, 5], [84, -153, 9], [-133, -118, 6]]) {
+    g.beginPath()
+    g.arc(x, y, r, 0, 2 * Math.PI)
+    g.fillStyle = ivory
+    g.fill()
+  }
+  mark('M-147 -49 l-41 -9 M-133 -77 l-29 -22 M-144 -21 l-37 12 M132 -100 l27 -23 M143 -79 l31 -8', ochre, 9)
+  g.restore()
+}
+
 function drawChalkboard(g, w, h) {
   const rnd = seeded(11)
-  g.globalCompositeOperation = 'source-over'
-  g.fillStyle = '#252a27'
+  g.save()
+  g.fillStyle = '#1c2b27'
   g.fillRect(0, 0, w, h)
-  // eraser clouds and swipes
-  for (let i = 0; i < 40; i++) {
-    const x = rnd() * w
-    const y = rnd() * h
-    const r = 80 + rnd() * 220
-    const grad = g.createRadialGradient(x, y, 0, x, y, r)
-    grad.addColorStop(0, `rgba(235,235,225,${0.03 + rnd() * 0.05})`)
-    grad.addColorStop(1, 'rgba(235,235,225,0)')
-    g.fillStyle = grad
+  // Wiped slate under dry, broken chalk strokes.
+  for (let i = 0; i < 44; i++) {
+    const x = rnd() * w, y = rnd() * h, r = 80 + rnd() * 210
+    const cloud = g.createRadialGradient(x, y, 0, x, y, r)
+    cloud.addColorStop(0, `rgba(230,237,222,${0.02 + rnd() * 0.047})`)
+    cloud.addColorStop(1, 'rgba(230,237,222,0)')
+    g.fillStyle = cloud
     g.fillRect(x - r, y - r, r * 2, r * 2)
   }
-  for (let i = 0; i < 260; i++) {
-    g.fillStyle = `rgba(255,255,255,${rnd() * 0.035})`
-    g.fillRect(rnd() * w, rnd() * h, 40 + rnd() * 160, 3 + rnd() * 10)
-  }
-  const ink = 'rgba(244,240,230,0.94)'
-  g.fillStyle = ink
-  g.strokeStyle = ink
+  g.lineJoin = g.lineCap = 'round'
   g.textBaseline = 'alphabetic'
-  // title and its hand-drawn underline
+  function lettering(text, x, y, color, width, weight) {
+    g.fillStyle = g.strokeStyle = color
+    g.lineWidth = weight
+    g.strokeText(text, x, y, width)
+    g.fillText(text, x, y, width)
+  }
+  g.save()
+  g.translate(417, 236)
+  g.rotate(-0.036)
   g.textAlign = 'center'
-  g.font = `160px ${CHALK_FONT}`
-  g.fillText('PORÇÕES', w * 0.46, h * 0.2)
-  g.lineWidth = 6
-  g.lineCap = 'round'
-  g.beginPath()
-  for (let x = w * 0.2; x <= w * 0.73; x += 10) g.lineTo(x, h * 0.245 + Math.sin(x * 0.02) * 2.5)
-  g.stroke()
-  // items
-  g.font = `104px ${CHALK_FONT}`
-  ;[
-    ['Pastel', 'R$ 8', 0.69, 0.45],
-    ['Torresmo', 'R$ 12', 0.69, 0.63],
-    ['Cerveja gelada', 'R$ 6', 0.82, 0.81],
-  ].forEach(([name, price, px, y]) => {
+  g.font = `204px ${CHALK_FONT}`
+  lettering('PORÇÕES', 6, 9, '#926637', 664, 7)
+  lettering('PORÇÕES', 0, 0, ivory, 664, 6)
+  g.strokeStyle = ochre
+  g.lineWidth = 11
+  g.stroke(new Path2D('M-339 67 Q-45 48 323 70'))
+  g.lineWidth = 5
+  g.stroke(new Path2D('M-281 84 Q-34 67 223 80'))
+  g.restore()
+  chalkMug(g)
+
+  const rows = [['Pastel', 20], ['Torresmo', 30], ['Cerveja gelada', 20]]
+  rows.forEach(([name, price], i) => {
+    const y = 490 + 183 * i
     g.textAlign = 'left'
-    g.fillText(name, w * 0.075, h * y)
+    g.font = `120px ${CHALK_FONT}`
+    lettering(name, 76, y, ivory, 698, 4)
+    const start = 115 + Math.min(698, g.measureText(name).width)
+    g.font = `128px ${CHALK_FONT}`
     g.textAlign = 'right'
-    g.fillText(price, w * px, h * y)
+    const value = 'R$ ' + price
+    lettering(value, 1121, y, ochre, 258, 5)
+    const end = 1085 - Math.min(258, g.measureText(value).width)
+    g.fillStyle = '#c9c9ac'
+    for (let x = end; x >= start; x -= 33) {
+      g.beginPath()
+      g.arc(x, y - 14 + rnd() * 4, 5 + rnd() * 2, 0, 2 * Math.PI)
+      g.fill()
+    }
   })
-  // beer mug doodle: body, glass ribs, foam and handle
-  const mx = w * 0.8
-  const my = h * 0.33
-  const mw = w * 0.11
-  const mh = h * 0.17
-  g.lineWidth = 7
-  g.beginPath()
-  g.roundRect(mx, my, mw, mh, 10)
-  g.stroke()
-  for (let k = 1; k < 4; k++) {
-    g.beginPath()
-    g.moveTo(mx + (mw * k) / 4, my + mh * 0.18)
-    g.lineTo(mx + (mw * k) / 4, my + mh * 0.88)
-    g.stroke()
+  g.lineWidth = 6
+  g.strokeStyle = '#cdd1b2'
+  g.stroke(new Path2D('M89 933 Q320 923 530 931 M670 931 Q867 923 1112 933'))
+  star(g, 600, 930, 28, 9, ochre)
+  g.fillStyle = 'rgba(24,34,27,0.33)'
+  for (let i = 0; i < 19000; i++) {
+    g.fillRect(rnd() * w, rnd() * h, 1 + 3 * rnd(), 1 + 2 * rnd())
   }
-  g.beginPath()
-  g.arc(mx + mw, my + mh * 0.5, mh * 0.26, -Math.PI / 2, Math.PI / 2)
-  g.stroke()
-  g.beginPath()
-  for (let k = 0; k <= 4; k++) g.arc(mx + (mw * k) / 4, my - 4, mw * 0.13, Math.PI, 0)
-  g.stroke()
-  // chalk grain: knock tiny specks out of the lettering
-  g.globalCompositeOperation = 'destination-out'
-  for (let i = 0; i < 9000; i++) {
-    g.fillStyle = `rgba(0,0,0,${0.25 + rnd() * 0.5})`
-    g.fillRect(rnd() * w, rnd() * h, 1.5, 1.5)
-  }
-  g.globalCompositeOperation = 'destination-over'
-  g.fillStyle = '#252a27'
-  g.fillRect(0, 0, w, h)
-  g.globalCompositeOperation = 'source-over'
+  g.restore()
 }
 
 export const chalkTexture = () =>

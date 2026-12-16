@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { timeState, shadowState, lerp, smooth } from './state'
 import { LAYOUT } from './layout'
 import { WINDOW } from './Room'
+import { OfficeTrack } from './objects/OfficeTrack'
 
 const DAY_BG = new THREE.Color('#e6d6b8')
 const NIGHT_BG = new THREE.Color('#0d0a08')
@@ -135,6 +136,7 @@ export function Lighting({ low }) {
       <hemisphereLight ref={hemi} args={['#fff4e5', '#8a6a4a', 1.0]} />
       <ambientLight ref={ambient} color="#ffe9c8" intensity={0.35} />
       <pointLight ref={practical} distance={5} decay={2} />
+      <OfficeTrack />
 
       <primitive object={sunTarget} />
       {/* soft afternoon light raking across the cream armchair, as in the

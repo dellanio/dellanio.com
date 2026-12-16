@@ -98,7 +98,8 @@ function Trim({ length, y, ...props }) {
 function Baseboard({ length, ...props }) {
   return (
     <group {...props}>
-      <Box size={[length, 0.09, 0.025]} position={[0, 0.045, 0.0125]} color="#2b4a47" shadows={false} mat={{ roughness: 0.4 }} />
+      {/* The narrow top edge otherwise produces a subpixel sun glint along the wall. */}
+      <Box size={[length, 0.09, 0.025]} position={[0, 0.045, 0.0125]} color="#2b4a47" shadows={false} mat={{ roughness: 1 }} />
     </group>
   )
 }
@@ -186,12 +187,12 @@ function Floor() {
   )
 }
 
-// Plain warm ceiling: the photos show its edge across the top of the frame.
+// Cover the camera side of the set as well when the visitor looks up.
 function Ceiling() {
-  const { half, left, right, height } = ROOM
+  const { half, front, left, right, height } = ROOM
   return (
-    <mesh rotation={[Math.PI / 2, 0, 0]} position={[(right + left) / 2, height, 0]}>
-      <planeGeometry args={[right - left, half * 2]} />
+    <mesh rotation={[Math.PI / 2, 0, 0]} position={[(right + left) / 2, height, (front - half) / 2]}>
+      <planeGeometry args={[right - left + 0.04, front + half + 0.04]} />
       <meshStandardMaterial color="#cbb894" roughness={0.95} />
     </mesh>
   )
