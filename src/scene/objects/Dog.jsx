@@ -1,6 +1,7 @@
 ﻿import React, { Suspense, useMemo, useLayoutEffect, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { useGLTF } from '@react-three/drei'
+import { useCursor, useGLTF } from '@react-three/drei'
+import { pool } from '../../game/store'
 import { MODELS, DRACO } from '../Model'
 import { invalidateStaticShadows, timeState } from '../state'
 import { Morph } from '../primitives'
@@ -12,6 +13,16 @@ function SleepingDog() {
   const { dog, pose } = useMemo(() => rigCaramelo(scene.getObjectByName('dog_body')), [scene])
   const elapsed = useRef(-8)
   const direction = useRef(1)
+  const [hovered, setHovered] = React.useState(false)
+  useCursor(hovered, 'var(--cursor-hover)', '')
+
+  function wakeUp(event) {
+    if (timeState.t !== 1 || pool.playing || event.delta > 4) return
+    event.stopPropagation()
+    // Skip the sleep timer without restarting a look already in progress.
+    if (elapsed.current < 0) elapsed.current = 0
+  }
+
   useLayoutEffect(() => {
     invalidateStaticShadows()
     return () => {
@@ -39,7 +50,14 @@ function SleepingDog() {
       elapsed.current = -(35 + 35 * Math.random())
     }
   })
-  return <primitive object={dog} />
+  return (
+    <primitive
+      object={dog}
+      onClick={wakeUp}
+      onPointerOver={() => setHovered(timeState.t === 1 && !pool.playing)}
+      onPointerOut={() => setHovered(false)}
+    />
+  )
 }
 
 export function Dog() {
