@@ -41,7 +41,7 @@ function lines(g, path, color, width = 2.3) {
   g.stroke(new Path2D(path))
 }
 
-// Shared with the Mac mini and mouse.
+// Shared with the Mac Studio and mouse.
 export function appleMark(g) {
   g.fillStyle = '#1c1c1e'
   g.fill(new Path2D('M50 34 C40 26 18 26 12 46 C5 66 15 94 30 102 C40 107 44 98 50 98 C56 102 62 107 70 102 C80 96 86 86 89 78 C78 72 74 56 86 48 C80 36 66 28 50 34'))

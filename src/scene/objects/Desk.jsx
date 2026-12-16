@@ -1,8 +1,8 @@
-import React, { useMemo } from 'react'
+import React from 'react'
 import * as THREE from 'three'
-import { Box, Cyl, Panel, Morph, Hotspot, PhaseLight } from '../primitives'
+import { Box, Cyl, Morph, Hotspot, PhaseLight } from '../primitives'
 import { LAYOUT } from '../layout'
-import { cvTexture } from '../textures'
+import { StudioComputer } from './StudioComputer'
 import { appleMark } from '../macDesktop'
 import { Model } from '../Model'
 import { DeskLamp } from './CoffeeCorner'
@@ -13,17 +13,6 @@ import { DeskMat, Coaster, UnderDesk } from './DeskFinishes'
 
 const WOOD = '#6b4226'
 const METAL = '#2b2b2b'
-
-function Monitor() {
-  return (
-    <group position={[0, 0.795, -0.3]}>
-      <Box size={[0.34, 0.02, 0.22]} position={[0, 0.01, 0]} color="#d8d8d8" mat={{ metalness: 0.6, roughness: 0.3 }} />
-      <Box size={[0.07, 0.36, 0.05]} position={[0, 0.19, -0.02]} color="#d8d8d8" mat={{ metalness: 0.6, roughness: 0.3 }} />
-      <Box radius={0.016} size={[1.04, 0.64, 0.035]} position={[0, 0.6, 0]} color="#e8e8e8" mat={{ metalness: 0.3, roughness: 0.4 }} />
-      <Panel size={[0.98, 0.575]} map={cvTexture()} lit position={[0, 0.61, 0.019]} />
-    </group>
-  )
-}
 
 // Glazed ceramic mug: lathe-turned body with a real wall and rounded lip,
 // coffee inside and a C handle (a half torus) meeting the side.
@@ -69,6 +58,7 @@ function DeskTop() {
 function Clutter() {
   return (
     <group position={[0, 0.795, 0]}>
+      <StudioComputer logo={appleLogoTexture()} />
       <DeskMat>
         <DeskPeripherals logo={appleLogoTexture()} />
         <Box radius={0.006} size={[0.3, 0.025, 0.22]} position={[-0.32, 0.013, 0.38]} rotation={[0, 0.15, 0]} color="#1f1f1f" />
@@ -84,22 +74,21 @@ function Clutter() {
   )
 }
 
-const DESK_SCREENS = { screen: cvTexture() }
+// Keep the original oak top and trestles. Suppress the baked-in monitor
+// on the cloned desk only, including its invisible pointer targets.
+function omitDisplay(mesh) {
+  mesh.visible = false
+  mesh.raycast = () => null
+}
+const DESK_MESHES = {
+  aluminium: omitDisplay, monitor_back: omitDisplay, monitor_bezel: omitDisplay, screen: omitDisplay,
+}
 
 export function Desk() {
   return (
     <Morph phase="day" {...LAYOUT.desk}>
       <Hotspot id="curriculo" label="Currículo" marker={[0, 1.65, -0.3]}>
-        <Model
-          name="desk"
-          screens={DESK_SCREENS}
-          fallback={
-            <>
-              <DeskTop />
-              <Monitor />
-            </>
-          }
-        />
+        <Model name="desk" meshes={DESK_MESHES} fallback={<DeskTop />} />
         <Clutter />
         <UnderDesk />
         <PhaseLight slot={0} phase="day" position={[0, 1.21, -0.06]} color="#b5deff" intensity={0.13} distance={1.1} />
@@ -141,10 +130,6 @@ export function DeskLampOnDesk() {
   )
 }
 
-// Mac mini (2024) to the left of the monitor: a 12.7 cm square of brushed
-// aluminium, 5 cm tall, rounded corners, the dark Apple logo on top, two USB-C
-// ports, the headphone jack and the power light at the front, a dark rubber
-// foot, and its cable looping off the back towards the monitor.
 let appleLogo
 function appleLogoTexture() {
   if (appleLogo) return appleLogo
@@ -156,56 +141,6 @@ function appleLogoTexture() {
   appleLogo = new THREE.CanvasTexture(c)
   appleLogo.colorSpace = THREE.SRGBColorSpace
   return appleLogo
-}
-
-const MAC = 0.127
-const MAC_H = 0.05
-// cool silver: a fully metallic finish mirrored the warm room and read as bronze
-const ALU = { color: '#e4e6ea', metalness: 0.45, roughness: 0.36 }
-
-function MacMini(props) {
-  const cable = useMemo(() => {
-    // out of the back, a short loop, then along the desk behind it to the monitor's foot
-    const curve = new THREE.CatmullRomCurve3([
-      [0.035, 0.02, -MAC / 2],
-      [0.045, 0.034, -MAC / 2 - 0.028],
-      [0.085, 0.018, -MAC / 2 - 0.05],
-      [0.17, 0.004, -MAC / 2 - 0.055],
-      [0.28, 0.004, -MAC / 2 - 0.045],
-      [0.36, 0.004, -MAC / 2 - 0.04],
-    ].map((p) => new THREE.Vector3(...p)))
-    return new THREE.TubeGeometry(curve, 60, 0.0032, 8, false)
-  }, [])
-  return (
-    <group {...props}>
-      {/* dark rubber foot, slightly inset */}
-      <Box radius={0.01} size={[MAC - 0.012, 0.004, MAC - 0.012]} position={[0, 0.002, 0]} color="#1a1a1a" mat={{ roughness: 0.8 }} />
-      <Box radius={0.012} size={[MAC, MAC_H - 0.003, MAC]} position={[0, 0.003 + (MAC_H - 0.003) / 2, 0]} color={ALU.color} mat={ALU} />
-      <mesh position={[0, MAC_H + 0.0005, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[0.022, 0.0242]} />
-        <meshStandardMaterial map={appleLogoTexture()} transparent roughness={0.25} metalness={0.3} />
-      </mesh>
-      {/* front: two USB-C, the headphone jack, the power light */}
-      {[-0.03, -0.017].map((x) => (
-        <Box key={x} radius={0.0012} size={[0.009, 0.0032, 0.001]} position={[x, 0.016, MAC / 2 + 0.0002]} color="#141414" />
-      ))}
-      <Cyl r={0.0018} h={0.001} seg={12} color="#141414" position={[-0.003, 0.016, MAC / 2 + 0.0002]} rotation={[Math.PI / 2, 0, 0]} />
-      <Cyl r={0.0011} h={0.001} seg={10} color="#ffffff" position={[0.05, 0.016, MAC / 2 + 0.0002]} rotation={[Math.PI / 2, 0, 0]} mat={{ emissive: '#ffffff', emissiveIntensity: 1.2 }} />
-      <mesh geometry={cable} castShadow>
-        <meshStandardMaterial color="#141414" roughness={0.55} />
-      </mesh>
-    </group>
-  )
-}
-
-// Its own group, like the lamp, so the desk's non-uniform scale doesn't squash it.
-export function DeskMacMini() {
-  const [sx, sy, sz] = LAYOUT.desk.scale
-  return (
-    <Morph phase="day" delay={0.06} position={LAYOUT.desk.position} rotation={LAYOUT.desk.rotation}>
-      <MacMini position={[-0.42 * sx, 0.795 * sy, -0.24 * sz]} rotation={[0, 0.06, 0]} />
-    </Morph>
-  )
 }
 
 export function OfficeChair() {

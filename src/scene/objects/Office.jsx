@@ -2,7 +2,7 @@ import React from 'react'
 import { Morph } from '../primitives'
 import { LAYOUT } from '../layout'
 import { Model } from '../Model'
-import { Desk, DeskLampOnDesk, DeskMacMini, OfficeChair, Rug } from './Desk'
+import { Desk, DeskLampOnDesk, OfficeChair, Rug } from './Desk'
 import { DeskFlags } from './Flags'
 import { PortfolioBoard } from './PortfolioBoard'
 import { Sideboard } from './Sideboard'
@@ -44,7 +44,6 @@ export default function Office() {
       <Sunbeam />
       <Desk />
       <DeskLampOnDesk />
-      <DeskMacMini />
       <DeskFlags />
       <WalkingCockatiel />
       <OfficeChair />

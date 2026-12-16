@@ -456,7 +456,7 @@ export function signTexture(text, { bg, fg, border, font = 'bold 120px Georgia, 
   )
 }
 
-// The display and the GLB copy share this canvas, including language updates.
+// The Studio Display uses the live desktop canvas, including language updates.
 export const cvTexture = () =>
   cached('cv', () => setupDesktop(canvasTexture(2048, 1120)))
 
