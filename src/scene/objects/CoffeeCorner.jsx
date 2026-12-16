@@ -88,7 +88,7 @@ export function DeskLamp(props) {
   return (
     <group {...props}>
       <Model name="deskLamp" />
-      <PhaseLight phase="day" position={[0.39, 0.2, 0]} color="#ffcf8a" intensity={0.5} distance={1.4} decay={2} />
+      <PhaseLight slot={1} phase="day" position={[0.39, 0.2, 0]} color="#ffcf8a" intensity={0.5} distance={1.4} decay={2} />
     </group>
   )
 }

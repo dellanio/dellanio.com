@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useLayoutEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { createPortal, useFrame, useThree } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
 import { Html, RoundedBox } from '@react-three/drei'
 import { timeState, smooth } from './state'
 import { useLang } from '../i18n'
@@ -56,29 +56,34 @@ export function Panel({ size, map, lit = false, ...props }) {
   )
 }
 
-// A point light belonging to a day- or night-only object. It lives at the scene
-// root and is never hidden: three.js compiles each shader for the number of
-// visible lights, so a light vanishing with its object would make every
-// material recompile at the day/night switch (a multi-second freeze). It
-// follows an anchor placed where the light sits and fades with its phase.
-export function PhaseLight({ phase, position = [0, 0, 0], intensity = 1, ...props }) {
+// Office lights fade out before bar lights turn on, so they can share slots.
+// Keeping four lights mounted prevents recompiling every PBR shader on toggle.
+const LightSlots = createContext(null)
+export function PracticalLights({ children }) {
+  const [lights] = useState(() => Array.from({ length: 4 }, () => new THREE.PointLight(0xffffff, 0)))
+  useFrame(() => { for (const light of lights) light.intensity = 0 }, -1)
+  return (
+    <LightSlots.Provider value={lights}>
+      {lights.map(light => <primitive key={light.uuid} object={light} />)}
+      {children}
+    </LightSlots.Provider>
+  )
+}
+
+export function PhaseLight({ phase, slot, position, intensity, color, distance, decay = 2 }) {
   const anchor = useRef()
-  const light = useRef()
-  const { scene } = useThree()
-  const world = useRef(new THREE.Vector3())
+  const light = useContext(LightSlots)[slot]
   useFrame(() => {
-    anchor.current.getWorldPosition(world.current)
-    light.current.position.copy(world.current)
     const t = timeState.t
     const k = phase === 'day' ? 1 - Math.min(1, t * 2) : Math.max(0, t * 2 - 1)
-    light.current.intensity = intensity * k
+    if (k === 0) return
+    anchor.current.getWorldPosition(light.position)
+    light.color.set(color)
+    light.distance = distance
+    light.decay = decay
+    light.intensity = intensity * k
   })
-  return (
-    <>
-      <object3D ref={anchor} position={position} />
-      {createPortal(<pointLight ref={light} intensity={0} {...props} />, scene)}
-    </>
-  )
+  return <object3D ref={anchor} position={position} />
 }
 
 // Grows/shrinks its children with the day/night transition.
@@ -94,7 +99,7 @@ export function Morph({ phase, delay = 0, scale = 1, children, ...props }) {
   })
   return (
     // noMerge: an enclosing <Merge> must not bake this group, it scales on its own
-    <group ref={ref} userData={{ noMerge: true }} {...props}>
+    <group ref={ref} userData={{ noMerge: true, morph: true }} {...props}>
       <Merge>{children}</Merge>
     </group>
   )

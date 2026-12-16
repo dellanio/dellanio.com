@@ -29,7 +29,7 @@ function SnackCase(props) {
       <Box size={[0.87, 0.012, 0.026]} position={[0, 0.345, 0.16]} shadows={false}>
         <meshBasicMaterial color={[5, 2.25, 0.54]} />
       </Box>
-      <PhaseLight phase="night" position={[0, 0.31, 0.11]} color="#ffac45" intensity={0.73} distance={1.55} />
+      <PhaseLight slot={0} phase="night" position={[0, 0.31, 0.11]} color="#ffac45" intensity={0.73} distance={1.55} />
     </group>
   )
 }
@@ -235,7 +235,7 @@ export function BeerFridge() {
       ))}
       <FridgeBottles rows={FRIDGE_ROWS} scale={BOTTLE_SCALE} />
       {/* faint cold-white light inside */}
-      <PhaseLight phase="night" position={[0, 0.67, 0.5]} color="#92ceff" intensity={1.85} distance={2.65} decay={2} />
+      <PhaseLight slot={1} phase="night" position={[0, 0.67, 0.5]} color="#92ceff" intensity={1.85} distance={2.65} decay={2} />
       {/* frosted door glass */}
       <mesh position={[0, 0.84, 0.305]} renderOrder={3}>
         <planeGeometry args={[0.62, 1.36]} />

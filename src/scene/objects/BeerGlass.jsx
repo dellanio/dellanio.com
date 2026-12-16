@@ -57,7 +57,7 @@ const glass = new THREE.ShaderMaterial({
     varying float vHeight;
     float strip(float delta, float width){
       // Broaden subpixel glints without adding energy as the camera recedes.
-      float span = max(width, 0.48 * fwidth(delta));
+      float span = max(width, 0.62 * fwidth(delta));
       float x = delta / span;
       return (width / span) / (1. + x*x);
     }
@@ -73,11 +73,11 @@ const glass = new THREE.ShaderMaterial({
       float cool = strip(r.z + 0.12, 0.054) * smoothstep(0.15, 0.9, r.x)
                  * (1. - 0.54*smoothstep(52.,99.,vHeight));
       float glint = warm + cool;
-      vec3 tint = mix(vec3(0.025,0.035,0.045), vec3(0.44,0.48,0.49), f);
-      tint += vec3(1.45,1.12,0.74)*warm + vec3(0.7,1.24,1.68)*cool;
-      tint += vec3(0.52,0.48,0.4)*rim + vec3(0.16,0.115,0.052)*base;
-      float alpha = 0.08 + 0.48*f + 0.43*rim + 0.24*base + 0.61*glint;
-      gl_FragColor = vec4(tint, min(alpha, 0.94));
+      vec3 tint = mix(vec3(0.025,0.035,0.045), vec3(0.35,0.37,0.36), f);
+      tint += vec3(1.18,0.94,0.65)*warm + vec3(0.59,1.01,1.32)*cool;
+      tint += vec3(0.38,0.34,0.28)*rim + vec3(0.14,0.1,0.05)*base;
+      float alpha = 0.08 + 0.4*f + 0.34*rim + 0.22*base + 0.54*glint;
+      gl_FragColor = vec4(tint, min(alpha, 0.83));
       #include <tonemapping_fragment>
       #include <colorspace_fragment>
     }`,
@@ -132,7 +132,7 @@ function pour(fill) {
   for (let i = 0; i < uv.count; i++) {
     const j = i % profile.length
     const a = uv.getX(i) * Math.PI * 2
-    const gain = j < 7 ? 0.7 + 0.22 * Math.cos(10*a) + 0.16 * Math.sin(a) : 0.64 + 0.09 * Math.sin(a)
+    const gain = j < 7 ? 0.7 + 0.18 * Math.cos(10*a) + 0.16 * Math.sin(a) : 0.55 + 0.08 * Math.sin(a)
     tint.push(...colors[j].clone().multiplyScalar(gain).toArray())
     uv.setY(i, j < 7 ? 0.73 * profile[j][1] / level : 0.75 + (j - 7) / 28)
   }

@@ -1,0 +1,85 @@
+/* This screen is outside React so it can paint before the Three.js bundle. */
+#arrival {
+  position: fixed;
+  inset: 0;
+  z-index: 29;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 43%, #23252b, #121417 48%, #0d0d0f 88%);
+  color: #fff4e1;
+  font: 500 14px/1.4 'Space Grotesk', 'Segoe UI', sans-serif;
+  text-align: center;
+  transition: opacity 360ms ease;
+}
+#texto:target ~ #arrival, body.text-mode #arrival { display: none }
+#arrival.departing { opacity: 0; pointer-events: none }
+.arrival-content { transform: translateY(-3vh) }
+.arrival-skyline {
+  position: relative;
+  width: min(420px, 86vw, 84vh);
+  margin: auto;
+}
+.arrival-skyline img { display: block; width: 100%; height: auto }
+.arrival-diamond {
+  position: absolute;
+  left: 47%;
+  top: 9%;
+  width: 6%;
+  aspect-ratio: 3 / 4;
+  filter: drop-shadow(0 0 10px #339aff99);
+  animation: levitate 2.3s ease-in-out infinite alternate;
+}
+.arrival-diamond::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  background: conic-gradient(#55bdff 25%, #2362cc 25% 50%, #2f91f5 50% 75%, #acf1ff 75%);
+}
+.arrival-brand {
+  margin: clamp(8px, 2.3vh, 24px) 0 clamp(18px, 3.5vh, 34px);
+  font: 600 clamp(26px, 4.2vw, 38px)/1.2 'Oxanium', 'Segoe UI', sans-serif;
+  letter-spacing: .13em;
+  padding-left: .13em;
+}
+.arrival-brand span { color: #55b7ff }
+.arrival-track {
+  height: 3px;
+  width: min(220px, 58vw);
+  margin: 0 auto 14px;
+  border-radius: 3px;
+  background: #ffffff1c;
+  overflow: hidden;
+}
+.arrival-track::before {
+  content: '';
+  display: block;
+  width: 48%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, #307ff5, #84dcff, transparent);
+  animation: sweep 1.25s ease-in-out infinite alternate;
+}
+#arrival [role=status] { color: #c0c5cc; letter-spacing: .025em }
+#arrival a {
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  padding: 12px 18px;
+  color: #b8bcc2;
+  text-underline-offset: 4px;
+  text-decoration-color: #ffffff4d;
+  font-size: 13px;
+}
+#arrival a:hover, #arrival a:focus-visible { color: #fff }
+@keyframes levitate { from { transform: translateY(3px) } to { transform: translateY(-6px) } }
+@keyframes sweep { from { transform: translateX(-10%) } to { transform: translateX(118%) } }
+@media (max-height: 480px) {
+  .arrival-skyline { width: min(47vh, 62vw) }
+  .arrival-brand { font-size: 23px; margin: 6px 0 12px }
+  .arrival-track { margin-bottom: 8px }
+  #arrival a { bottom: 2px }
+}
+@media (prefers-reduced-motion: reduce) {
+  #arrival { transition: none }
+  .arrival-diamond, .arrival-track::before { animation: none }
+  .arrival-track::before { margin: auto }
+}

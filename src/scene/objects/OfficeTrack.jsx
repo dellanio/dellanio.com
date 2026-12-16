@@ -137,6 +137,7 @@ export function OfficeTrack() {
     return light
   }), [])
   const lastBake = useRef(-1)
+  const lastBakeTime = useRef(0)
   useEffect(() => () => lights.forEach(light => light.dispose()), [lights])
   useFrame(() => {
     const t = timeState.t
@@ -145,13 +146,20 @@ export function OfficeTrack() {
     fixture.current.scale.setScalar(Math.max(0.0001, scale))
     // Keep the light count fixed for shader caching. Only bake the static
     // shadows in the office, after returning or when a GLB has arrived.
-    const bake = t === 0 && lastBake.current !== shadowState.revision
+    // Coalesce bursts of GLB mounts. Each rebake redraws all four maps.
+    const now = performance.now()
+    const bake = t === 0 && lastBake.current !== shadowState.revision &&
+      (lastBake.current === -1 || now - lastBakeTime.current > 180)
     lights.forEach((light, i) => {
       light.position.copy(origin).addScaledVector(heads[i].mouth, scale)
       light.intensity = heads[i].power * (1 - smooth(t / 0.22))
       if (bake) light.shadow.needsUpdate = true
     })
-    lastBake.current = t === 0 ? shadowState.revision : -1
+    if (t !== 0) lastBake.current = -1
+    if (bake) {
+      lastBake.current = shadowState.revision
+      lastBakeTime.current = now
+    }
   })
 
   return (

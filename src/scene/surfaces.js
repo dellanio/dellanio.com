@@ -3,19 +3,18 @@ import * as THREE from 'three'
 // Pack height in red and perceptual roughness in green (Three's map channels).
 // Linear data, with the same UV scale as the corresponding colour artwork.
 function surface(size, repeat, sample) {
-  const data = new Uint8Array(size * size * 4)
+  const data = new Uint8Array(size * size * 2)
   let seed = 13457
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       seed = (Math.imul(1664525, seed) + 1013904223) >>> 0
       const [height, roughness] = sample(x, y, seed / 4294967296 - 0.5)
-      const i = 4 * (y * size + x)
+      const i = 2 * (y * size + x)
       data[i] = height * 255
       data[i + 1] = roughness * 255
-      data[i + 3] = 255
     }
   }
-  const map = new THREE.DataTexture(data, size, size)
+  const map = new THREE.DataTexture(data, size, size, THREE.RGFormat)
   map.wrapS = map.wrapT = THREE.RepeatWrapping
   map.magFilter = THREE.LinearFilter
   map.minFilter = THREE.LinearMipmapLinearFilter

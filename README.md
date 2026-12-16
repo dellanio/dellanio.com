@@ -51,8 +51,8 @@ As **bandeirinhas** sobre a mesa trocam o idioma do site entre **português** (p
 O mesmo cômodo, à noite: azulejos antigos, mesas amarelas com cerveja, freezer gelando, cachorro
 dormindo no chão e o cardápio de serviços no quadro de giz.
 
-- **TV**: já fica ligada, sem som, passando vídeos de futebol sorteados. Clique nela para dar
-  foco: entra o som da TV e o rádio faz uma pausa.
+- **TV de tubo** exibe uma partida de futebol animada localmente. Clique para ver de perto.
+  O rádio continua tocando durante a partida.
 - **Rádio**: sintoniza uma emissora de forró ao entrar no boteco, com volume baixo, controle de
   volume e notinhas musicais subindo. Em celulares, o navegador exige um toque antes de liberar
   o som, e o rádio começa nesse primeiro toque.
@@ -124,7 +124,7 @@ Os arquivos de créditos e atribuição da trilha sonora são preservados, inclu
 | Pós-processamento | N8AO (oclusão ambiente), bloom, tone mapping e vinheta |
 | Build | Vite 5 |
 | Áudio | Web Audio API (sinuca) e um `<audio>` para o rádio |
-| Vídeo | YouTube IFrame API sobre a tela da TV |
+| TV de tubo | CanvasTexture animada sobre uma malha curva |
 
 Algumas decisões que valem registrar:
 
@@ -155,12 +155,8 @@ Tudo é gerado por [`seo.js`](seo.js) a partir de `src/content.js`.
 
 ### Fontes de dados em tempo de build
 
-Dois plugins do Vite (em [`vite.config.js`](vite.config.js)) buscam dados quando o servidor sobe ou
-o site é construído, sem expor chaves no navegador. Se a busca falhar, usam a última lista boa:
-
-- **Artigos do Medium**: lidos do feed RSS e guardados em `src/medium-posts.json`.
-- **Vídeos de futebol da TV**: lidos dos feeds públicos de canais do YouTube que permitem
-  incorporar o vídeo, guardados em `src/football-videos.json`. A lista só se renova a cada build.
+O plugin do Vite (em [`vite.config.js`](vite.config.js)) busca os artigos do Medium pelo RSS
+ao iniciar o servidor ou construir o site. Se a busca falhar, usa a lista de `src/medium-posts.json`.
 
 ## Como rodar
 

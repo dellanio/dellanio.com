@@ -97,14 +97,20 @@ function Gltf({ url, screens, materials, meshes, ...props }) {
 export function Model({ name, fallback = null, ...props }) {
   return (
     <group userData={{ noMerge: true }}>
-      <Suspense fallback={fallback}>
+      <Suspense fallback={fallback && <group userData={{ temporary: true }}>{fallback}</group>}>
         <Gltf url={MODELS[name]} {...props} />
       </Suspense>
     </group>
   )
 }
 
-// Only what the two rooms actually show is fetched up front.
-const PRELOAD = ['plantTall', 'plantWide', 'succulent', 'officeChair', 'poolTable', 'barCounter', 'beerFridge',
-  'plasticChair', 'plasticTable', 'bottleShelf', 'snackCase', 'cueRack', 'wallFan', 'jars', 'espresso', 'deskLamp', 'pothos', 'cockatiel', 'dog', 'arcade']
-PRELOAD.forEach((name) => useGLTF.preload(MODELS[name], DRACO))
+const MODELS_BY_ROOM = {
+  day: ['desk', 'sideboard', 'plantTall', 'plantWide', 'officeChair', 'wallFan', 'succulent',
+    'espresso', 'deskLamp', 'pothos', 'cockatiel', 'bookshelf', 'sideTable'],
+  night: ['poolTable', 'barCounter', 'beerFridge', 'plasticChair', 'plasticTable', 'bottleShelf',
+    'snackCase', 'cueRack', 'wallFan', 'jars', 'dog', 'arcade', 'plantWide'],
+}
+
+export function preloadRoom(mode) {
+  for (const name of MODELS_BY_ROOM[mode]) useGLTF.preload(MODELS[name], DRACO)
+}

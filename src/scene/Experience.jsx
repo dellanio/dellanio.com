@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
-import { CameraControls, useProgress } from '@react-three/drei'
+import { CameraControls } from '@react-three/drei'
 import * as THREE from 'three'
 import { Room, ROOM } from './Room'
 import { Lighting } from './Lighting'
 import { Contacts } from './Contacts'
 import { Effects } from './Effects'
-import { SelectContext, QualityContext } from './primitives'
+import { SelectContext, QualityContext, PracticalLights } from './primitives'
 import { Objects } from './objects'
 import { VIEWS } from '../content'
 import { usePool } from '../game/store'
@@ -30,45 +30,7 @@ function fitToAspect(view, aspect) {
   return { pos, target }
 }
 
-// The scene the visitor isn't looking at is kept invisible, so the browser
-// would only compile its shaders and upload its textures at the moment of the
-// day/night switch: a freeze of several seconds. Once loading settles, show
-// everything for one synchronous pass and prepare it all up front.
-// The compile must target an off-screen render target: the post-processing
-// composer renders the scene into one, and three.js builds a different shader
-// variant for that (linear output, no tone mapping) than for the screen.
-const TEXTURE_SLOTS = ['map', 'normalMap', 'bumpMap', 'roughnessMap', 'metalnessMap', 'emissiveMap', 'alphaMap', 'aoMap']
-function Warmup() {
-  const { gl, scene, camera } = useThree()
-  const { active } = useProgress()
-  useEffect(() => {
-    if (active) return
-    const id = setTimeout(() => {
-      const hidden = []
-      scene.traverse((o) => {
-        if (!o.visible) {
-          hidden.push(o)
-          o.visible = true
-        }
-      })
-      const target = new THREE.WebGLRenderTarget(1, 1)
-      const previous = gl.getRenderTarget()
-      gl.setRenderTarget(target)
-      gl.compile(scene, camera)
-      gl.setRenderTarget(previous)
-      target.dispose()
-      scene.traverse((o) => {
-        if (!o.material) return
-        for (const m of [].concat(o.material)) for (const slot of TEXTURE_SLOTS) if (m[slot]?.image) gl.initTexture(m[slot])
-      })
-      hidden.forEach((o) => (o.visible = false))
-    }, 600)
-    return () => clearTimeout(id)
-  }, [active, gl, scene, camera])
-  return null
-}
-
-export function Experience({ selected, onSelect, low, mode }) {
+export function Experience({ selected, onSelect, low, mode, preparing }) {
   const controls = useRef()
   // while a match is on, pointer drags aim the cue instead of orbiting the camera
   const { playing } = usePool()
@@ -159,10 +121,11 @@ export function Experience({ selected, onSelect, low, mode }) {
           ref={controls}
           smoothTime={0.6}
         />
-        <Warmup />
         <Lighting low={low} />
         <Room />
-        <Objects tvOn={mode === 'night'} tvFocused={selected === 'tv'} />
+        <PracticalLights>
+          <Objects mode={mode} preparing={preparing} />
+        </PracticalLights>
         <Contacts low={low} />
         <Effects low={low} />
       </SelectContext.Provider>

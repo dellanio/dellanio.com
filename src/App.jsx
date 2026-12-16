@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { SRGBColorSpace, PCFSoftShadowMap } from 'three'
 import { Canvas } from '@react-three/fiber'
 import { PerformanceMonitor } from '@react-three/drei'
+import { prepareRoom } from './scene/objects'
+import { loadingStage, revealScene } from './loading'
 import { Experience } from './scene/Experience'
 import { timeState, autoMode } from './scene/state'
 import { CAMERAS } from './scene/layout'
@@ -28,6 +30,8 @@ function initialMode() {
 export default function App() {
   const [mode, setMode] = useState(() => {
     const m = initialMode()
+    loadingStage(m)
+    prepareRoom(m)
     timeState.t = timeState.target = m === 'night' ? 1 : 0
     return m
   })
@@ -58,6 +62,7 @@ export default function App() {
   const firstMode = useRef(true)
   useEffect(() => {
     switchedAt.current = performance.now()
+    if (!firstMode.current) prepareRoom(mode)
     timeState.target = mode === 'night' ? 1 : 0
     if (frozenT !== null) timeState.t = timeState.target = frozenT
     if (!firstMode.current) setSelected(null)
@@ -114,11 +119,22 @@ export default function App() {
   // The arcade works the same way: the camera faces its screen, then the game
   // menu opens over the scene.
   const [arcade, setArcade] = useState(false)
+  // A direct arcade link pauses the canvas before its first frame.
+  useEffect(() => {
+    if (arcade) revealScene()
+  }, [arcade])
   useEffect(() => {
     if (selected !== 'fliperama') return setArcade(false)
     const id = setTimeout(() => setArcade(true), 750)
     return () => clearTimeout(id)
   }, [selected])
+
+  const [preparing, setPreparing] = useState(false)
+  const prepareSwitch = useCallback(() => {
+    if (preparing || navigator.connection?.saveData) return
+    prepareRoom(mode === 'day' ? 'night' : 'day')
+    setPreparing(true)
+  }, [mode, preparing])
 
   const toggle = useCallback(() => {
     setManual(true)
@@ -139,14 +155,14 @@ export default function App() {
       >
         {/* drop to low quality if the frame rate keeps sagging */}
         <PerformanceMonitor onDecline={onDecline} bounds={() => [57, 80]} />
-        <Experience selected={selected} onSelect={setSelected} low={low} mode={mode} />
+        <Experience selected={selected} onSelect={setSelected} low={low} mode={mode} preparing={preparing} />
       </Canvas>
       {playing ? (
         <PoolGame onExit={exitGame} />
       ) : arcade ? (
         <ArcadeMenu onExit={exitGame} />
       ) : (
-        <Hud mode={mode} selected={selected} onSelect={setSelected} onToggle={toggle} />
+        <Hud mode={mode} selected={selected} onSelect={setSelected} onToggle={toggle} onPrepareSwitch={prepareSwitch} />
       )}
     </>
   )

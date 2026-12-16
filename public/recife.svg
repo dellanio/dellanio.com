@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 420 204">
+  <defs>
+    <linearGradient id="glass" x2="0" y2="1">
+      <stop stop-color="#fff1a9"/><stop offset="1" stop-color="#ed9752"/>
+    </linearGradient>
+    <linearGradient id="water" x2="0" y2="1">
+      <stop stop-color="#fabb81" stop-opacity=".68"/><stop offset="1" stop-color="#e58c54" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="shade">
+      <stop stop-color="#152236" stop-opacity=".05"/><stop offset=".8" stop-color="#152236" stop-opacity=".12"/><stop offset="1" stop-color="#152236" stop-opacity=".38"/>
+    </linearGradient>
+    <g id="arch">
+      <path d="M0 24V7a7 7 0 0 1 14 0v17" fill="#ffebbd"/>
+      <path d="M2 24V7a5 5 0 0 1 10 0v17" fill="#253642"/>
+      <path d="M3 8V7a4 4 0 0 1 8 0v1M3 10h3v12H3zm5 0h3v12H8z" fill="url(#glass)"/>
+      <path d="M-1 8h16M-1 24h16" stroke="#ffebbd" stroke-width="1.6"/>
+    </g>
+    <g id="floor">
+      <use xlink:href="#arch" x="6"/><use xlink:href="#arch" x="25"/><use xlink:href="#arch" x="44"/>
+      <path d="M3 18h58v7H3zM6 18v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7m5-7v7" stroke="#342c2a" fill="none" stroke-width="1.4"/>
+      <path d="M1 26h62" stroke="#ffe7b8" stroke-width="2.5"/>
+    </g>
+    <g id="door">
+      <path d="M0 31V9a9 9 0 0 1 18 0v22" fill="#ffe6b4"/>
+      <path d="M2 31V9a7 7 0 0 1 14 0v22" fill="#253742"/>
+      <path d="M4 8a5 5 0 0 1 10 0" fill="url(#glass)"/>
+      <path d="M4 12h4v17H4zm6 0h4v17h-4z" fill="#40615f"/>
+    </g>
+    <g id="house">
+      <path d="M0 0h64v76H0z" fill="currentColor"/>
+      <path d="M0 2h64v5H0zm0 38h64v3H0z" fill="#261927" opacity=".25"/>
+      <path d="M-1 1h66M1 38h62M2 6v69M62 6v69" stroke="#efce98" stroke-width="2.5"/>
+      <use xlink:href="#floor" y="7"/>
+      <use xlink:href="#door" x="4" y="45"/><use xlink:href="#door" x="23" y="45"/><use xlink:href="#door" x="42" y="45"/>
+      <path d="M0 0h64v76H0z" fill="url(#shade)"/>
+    </g>
+    <g id="gable">
+      <path d="M0 0v-6h9q11 0 15-10h16q4 10 15 10h9v6" fill="currentColor" stroke="#ffe6b4" stroke-width="2"/>
+      <circle cx="32" cy="-7" r="3.5" fill="#563836" stroke="#ffe6b4" stroke-width="2"/>
+    </g>
+    <path id="spark" d="M0-5 1-1 5 0 1 1 0 5-1 1-5 0-1-1Z" fill="#ffeac2"/>
+  </defs>
+  <g fill="#ffdfac">
+    <circle cx="57" cy="66" r="1.2"/><circle cx="135" cy="39" r="1.1"/><circle cx="180" cy="28" r="1"/>
+    <circle cx="244" cy="52" r="1.2"/><circle cx="330" cy="67" r="1"/><circle cx="283" cy="24" r="1.3"/>
+  </g>
+  <use xlink:href="#spark" x="94" y="53"/><use xlink:href="#spark" x="261" y="38"/><use xlink:href="#spark" x="362" y="79"/>
+  <path d="M317 31a12 12 0 0 0 12 18 13 13 0 1 1-12-18" fill="#ffe5aa"/>
+  <path d="M21 165v-37h17v-11h19v48zm341 0v-49h13v10h18v12h9v27z" fill="#454246"/>
+  <g color="#438783" transform="translate(46 94) scale(1 .94)">
+    <use xlink:href="#house"/><use xlink:href="#gable"/>
+  </g>
+  <g color="#d9854c" transform="translate(110 77) scale(1.06 1.16)">
+    <use xlink:href="#house"/>
+    <path d="M0 0v-7h64v7M6-3h52" fill="#ac5d3e" stroke="#f8d39c" stroke-width="2"/>
+  </g>
+  <g color="#409eac" transform="translate(178 89)">
+    <use xlink:href="#house"/><use xlink:href="#gable"/>
+    <path d="M32-21v-6m-3 3h6" stroke="#f4ca86" stroke-width="2"/>
+  </g>
+  <g color="#c95b48" transform="translate(242 89) scale(1.06 1)">
+    <path fill="currentColor" d="M0-34h64V1H0z"/>
+    <use xlink:href="#floor" y="-30"/>
+    <path d="M-1-34h66M0-38h64" stroke="#f7d5a4" stroke-width="2.5"/>
+    <use xlink:href="#house"/>
+  </g>
+  <g color="#d8a551" transform="translate(310 94) scale(1 .94)">
+    <use xlink:href="#house"/><use xlink:href="#gable"/>
+  </g>
+  <path d="M14 165H406M48 170h324" stroke="#a88665" stroke-width="2" stroke-linecap="round"/>
+  <path d="M41 175h51m8 0h41m18 0h92m9 0h111M77 180h33m16 0h62m45 0h70m28 0h31M109 185h39m21 0h73m43 0h35m-177 6h33m16 0h18m12 0h63m-107 6h65" fill="none" stroke="url(#water)" stroke-width="2" stroke-linecap="round"/>
+</svg>

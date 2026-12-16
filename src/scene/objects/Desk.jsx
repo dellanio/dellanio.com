@@ -8,6 +8,7 @@ import { Model } from '../Model'
 import { DeskLamp } from './CoffeeCorner'
 import { DeskPeripherals } from './DeskPeripherals'
 import { PencilCup } from './PencilCup'
+import { DeskBooks } from './DeskBooks'
 
 const WOOD = '#6b4226'
 const METAL = '#2b2b2b'
@@ -73,9 +74,7 @@ function Clutter() {
       <Box radius={0.006} size={[0.3, 0.025, 0.22]} position={[-0.32, 0.013, 0.38]} rotation={[0, 0.15, 0]} color="#1f1f1f" />
       <Cyl r={0.006} h={0.16} color="#c0a060" position={[-0.3, 0.032, 0.37]} rotation={[0, 0, Math.PI / 2]} />
       <PencilCup position={[0.75, 0, -0.25]} />
-      {/* stacked books */}
-      <Box radius={0.008} size={[0.32, 0.035, 0.24]} position={[0.85, 0.018, 0.25]} color="#f2c14e" />
-      <Box radius={0.008} size={[0.3, 0.035, 0.22]} position={[0.85, 0.053, 0.25]} rotation={[0, 0.1, 0]} color="#5fa8d3" />
+      <DeskBooks />
       {/* small succulent (Poly Haven) */}
       <Model name="succulent" position={[1.08, 0, -0.38]} scale={0.9} />
 
@@ -100,7 +99,7 @@ export function Desk() {
           }
         />
         <Clutter />
-        <PhaseLight phase="day" position={[0, 1.21, -0.06]} color="#b5deff" intensity={0.13} distance={1.1} />
+        <PhaseLight slot={0} phase="day" position={[0, 1.21, -0.06]} color="#b5deff" intensity={0.13} distance={1.1} />
       </Hotspot>
     </Morph>
   )

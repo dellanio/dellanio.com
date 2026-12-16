@@ -3,7 +3,7 @@ import { CONTENT, NAV, UI } from './content'
 import { useLang } from './i18n'
 import { useRadio, toggleRadio, setRadioVolume } from './radio'
 
-export function Hud({ mode, selected, onSelect, onToggle }) {
+export function Hud({ mode, selected, onSelect, onToggle, onPrepareSwitch }) {
   // the pool table opens the game instead of a text panel
   const lang = useLang()
   const ui = UI[lang]
@@ -18,7 +18,7 @@ export function Hud({ mode, selected, onSelect, onToggle }) {
 
       {mode === 'night' && <RadioControl ui={ui.radio} />}
 
-      <button className="toggle" onClick={onToggle} aria-label={ui.toggle}>
+      <button className="toggle" onPointerEnter={onPrepareSwitch} onFocus={onPrepareSwitch} onClick={onToggle} aria-label={ui.toggle}>
         <span className={mode === 'day' ? 'on' : ''}>☀️ {ui.office}</span>
         <span className={mode === 'night' ? 'on' : ''}>🍺 {ui.bar}</span>
       </button>

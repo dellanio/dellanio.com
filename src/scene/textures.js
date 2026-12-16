@@ -831,38 +831,6 @@ export function crateLabel(text, color) {
   )
 }
 
-export const soccerTexture = () =>
-  cached('soccer', () =>
-    canvasTexture(640, 400, (g, w, h) => {
-      for (let i = 0; i < 10; i++) {
-        g.fillStyle = i % 2 ? '#2f8f3e' : '#37a148'
-        g.fillRect((i * w) / 10, 0, w / 10, h)
-      }
-      g.strokeStyle = 'rgba(255,255,255,0.85)'
-      g.lineWidth = 4
-      g.strokeRect(20, 30, w - 40, h - 60)
-      g.beginPath()
-      g.moveTo(w / 2, 30)
-      g.lineTo(w / 2, h - 30)
-      g.stroke()
-      g.beginPath()
-      g.arc(w / 2, h / 2, 50, 0, Math.PI * 2)
-      g.stroke()
-      const rnd = seeded(9)
-      for (let i = 0; i < 16; i++) {
-        g.fillStyle = i < 8 ? '#e63946' : '#f1faee'
-        g.beginPath()
-        g.arc(60 + rnd() * (w - 120), 60 + rnd() * (h - 120), 7, 0, Math.PI * 2)
-        g.fill()
-      }
-      g.fillStyle = 'rgba(0,0,0,0.6)'
-      g.fillRect(16, 8, 190, 34)
-      g.fillStyle = '#fff'
-      g.font = 'bold 22px Segoe UI, sans-serif'
-      g.fillText('SPT 2 x 1 NAU', 26, 33)
-    }),
-  )
-
 // Varnished wood for the window shutters and frame: warm brown with long grain
 // streaks, darker figure lines and a little sheen variation.
 export const woodTexture = () =>

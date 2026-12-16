@@ -55,8 +55,6 @@ export function Calendar() {
   )
 }
 
-export { Pegboard } from './Pegboard'
-
 export function DaySign() {
   return (
     <Morph phase="day" delay={0.14} {...LAYOUT.daySign}>

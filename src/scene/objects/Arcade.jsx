@@ -148,7 +148,7 @@ export function Arcade() {
       <Hotspot id="fliperama" label="Fliperama" marker={[0, 2.0, 0.2]}>
         <Model name="arcade" materials={cabinet} />
         <ArcadeScreen />
-        <PhaseLight phase="night" position={[0, 1.24, 0.48]} color="#629aff" intensity={1.18} distance={2.75} />
+        <PhaseLight slot={3} phase="night" position={[0, 1.24, 0.48]} color="#629aff" intensity={1.18} distance={2.75} />
       </Hotspot>
     </Morph>
   )

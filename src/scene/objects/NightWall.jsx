@@ -1,29 +1,10 @@
 import * as THREE from 'three'
 import React, { useLayoutEffect, useRef } from 'react'
-import { Box, Cyl, Panel, Morph, Hotspot, PhaseLight } from '../primitives'
+import { Box, Cyl, Panel, Morph, Hotspot } from '../primitives'
 import { LAYOUT } from '../layout'
-import { signTexture, soccerTexture, posterTexture, paintedWoodTexture, paintedWoodBump } from '../textures'
+import { signTexture, posterTexture, paintedWoodTexture, paintedWoodBump } from '../textures'
 import { Model } from '../Model'
 import { BeerGlass } from './BeerGlass'
-import { TvVideo } from './TvVideo'
-
-
-// Wide TV hanging from the ceiling on two rods, turned towards the room (as in the photo).
-export function Tv({ on, focused }) {
-  return (
-    <Morph phase="night" delay={0.06} {...LAYOUT.tv}>
-      <Hotspot id="tv" label="Demos & vídeos" marker={[0, 0.5, 0.2]}>
-        <Box radius={0.03} size={[0.92, 0.6, 0.22]} color="#141414" mat={{ roughness: 0.45 }} />
-        <Panel size={[0.82, 0.5]} map={soccerTexture()} lit position={[0, 0.01, 0.112]} />
-        {on && <TvVideo size={[0.82, 0.5]} position={[0, 0.01, 0.114]} focused={focused} />}
-        <Box size={[0.5, 0.03, 0.12]} position={[0, 0.315, -0.02]} color="#1c1c1c" />
-        <Box size={[0.03, 0.55, 0.03]} position={[-0.22, 0.6, -0.02]} color="#1c1c1c" />
-        <Box size={[0.03, 0.55, 0.03]} position={[0.22, 0.6, -0.02]} color="#1c1c1c" />
-        <PhaseLight phase="night" position={[0, 0.1, -0.42]} color="#56ee99" intensity={2.3} distance={4.2} />
-      </Hotspot>
-    </Morph>
-  )
-}
 
 // Calendar poster with a photo, where the window is by day.
 export function NightPoster() {
