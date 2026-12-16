@@ -1,8 +1,6 @@
-import React, { useRef } from 'react'
+import React from 'react'
 import * as THREE from 'three'
-import { useFrame } from '@react-three/fiber'
-import { Box, Cyl, Merge, PhaseLight } from '../primitives'
-import { smooth, timeState } from '../state'
+import { Box, Cyl, Morph, PhaseLight } from '../primitives'
 import { canvasMap, reflections } from './sideboardFinish'
 
 // Round the falloff around all four corners so no rectangular cutoff is
@@ -54,46 +52,28 @@ const neck = new THREE.CatmullRomCurve3([
   [0, 1, 0], [0, 1.26, 0], [0.008, 1.37, 0.025], [0.04, 1.43, 0.12], [0.071, 1.45, 0.216],
 ].map(p => new THREE.Vector3(...p)))
 
-const lampBase = new THREE.Vector3(-1.24, 0, -1.52)
-const barBase = new THREE.Vector3(-0.24, 0, -2.55)
-const lampMouth = [0.114, 1.274, 0.322]
-const nightYaw = -1.54
-export const nightLampPosition = new THREE.Vector3(...lampMouth)
-  .applyAxisAngle(new THREE.Vector3(0, 1, 0), nightYaw).add(barBase)
-
 export function ReadingLamp() {
-  const bulb = useRef()
-  const swivel = useRef()
-  useFrame(() => {
-    // Move with the lounge swap so the shade clears the bar's glassware.
-    const t = smooth((timeState.t - 0.24) / 0.52)
-    swivel.current.position.lerpVectors(lampBase, barBase, t)
-    swivel.current.rotation.y = nightYaw * t
-    bulb.current.color.setRGB(2.6 + timeState.t, 1.82 + timeState.t * 0.5, 0.86)
-  })
   return (
-    <group position={lampBase} ref={swivel}>
-      <Merge>
-        <Cyl r={0.127} rTop={0.115} h={0.026} position-y={0.013} color="#292828" mat={enamel} />
-        <Cyl r={0.012} h={1.02} position-y={0.53} color="#292828" mat={enamel} />
-        <Cyl r={0.019} h={0.065} position-y={1.02} color="#dfad65" mat={brass} />
-        <mesh castShadow receiveShadow>
-          <tubeGeometry args={[neck, 18, 0.011, 10]} />
-          <meshStandardMaterial color="#dfad65" {...brass} />
+    <Morph phase="day" delay={0.03} position={[-1.24, 0, -1.52]}>
+      <Cyl r={0.127} rTop={0.115} h={0.026} position-y={0.013} color="#292828" mat={enamel} />
+      <Cyl r={0.012} h={1.02} position-y={0.53} color="#292828" mat={enamel} />
+      <Cyl r={0.019} h={0.065} position-y={1.02} color="#dfad65" mat={brass} />
+      <mesh castShadow receiveShadow>
+        <tubeGeometry args={[neck, 18, 0.011, 10]} />
+        <meshStandardMaterial color="#dfad65" {...brass} />
+      </mesh>
+      <group position={[0.071, 1.45, 0.216]} rotation={[-0.57, 0, 0.22]}>
+        <Cyl r={0.037} h={0.082} position-y={-0.014} color="#dfad65" mat={brass} />
+        <Cyl r={0.114} rTop={0.05} h={0.137} position-y={-0.119} color="#292828" mat={enamel} seg={36} />
+        <Cyl r={0.114} h={0.005} position-y={-0.189} color="#dfad65" mat={brass} seg={36} />
+        <Cyl r={0.05} h={0.006} position-y={-0.048} color="#ffeecb" castShadow={false}
+          mat={{ emissive: '#ffc779', emissiveIntensity: 1.35 }} />
+        <mesh position-y={-0.192} rotation-x={Math.PI / 2}>
+          <circleGeometry args={[0.105, 36]} />
+          <meshBasicMaterial color={[2.6, 1.82, 0.86]} toneMapped={false} />
         </mesh>
-        <group position={[0.071, 1.45, 0.216]} rotation={[-0.57, 0, 0.22]}>
-          <Cyl r={0.037} h={0.082} position-y={-0.014} color="#dfad65" mat={brass} />
-          <Cyl r={0.114} rTop={0.05} h={0.137} position-y={-0.119} color="#292828" mat={enamel} seg={36} />
-          <Cyl r={0.114} h={0.005} position-y={-0.189} color="#dfad65" mat={brass} seg={36} />
-          <Cyl r={0.05} h={0.006} position-y={-0.048} color="#ffeecb" castShadow={false}
-            mat={{ emissive: '#ffc779', emissiveIntensity: 1.35 }} />
-          <mesh position-y={-0.192} rotation-x={Math.PI / 2}>
-            <circleGeometry args={[0.105, 36]} />
-            <meshBasicMaterial ref={bulb} toneMapped={false} />
-          </mesh>
-        </group>
-      </Merge>
-      <PhaseLight slot={2} phase="day" position={lampMouth} color="#ffca80" distance={1.55} intensity={0.69} />
-    </group>
+      </group>
+      <PhaseLight slot={2} phase="day" position={[0.114, 1.274, 0.322]} color="#ffca80" distance={1.55} intensity={0.69} />
+    </Morph>
   )
 }

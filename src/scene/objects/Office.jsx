@@ -15,6 +15,7 @@ import { Sunbeam } from './Sunbeam'
 import { WalkingCockatiel } from './Cockatiel'
 import { WallDetails } from './WallDetails'
 import { StudioFan } from './StudioFan'
+import { ReadingLamp } from './AccentLights'
 
 export default function Office() {
   return (
@@ -54,6 +55,7 @@ export default function Office() {
       <Pegboard />
       <DaySign />
       <Lounge />
+      <ReadingLamp />
     </>
   )
 }

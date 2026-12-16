@@ -6,7 +6,6 @@ import { timeState, shadowState, lerp, smooth } from './state'
 import { LAYOUT } from './layout'
 import { WINDOW } from './Room'
 import { OfficeTrack } from './objects/OfficeTrack'
-import { nightLampPosition } from './objects/AccentLights'
 
 const DAY_BG = new THREE.Color('#e6d6b8')
 const NIGHT_BG = new THREE.Color('#0d0a08')
@@ -85,19 +84,7 @@ export function Lighting({ low }) {
       lamp.intensity = 1.05 * night
     }
     windowSun.current.intensity = 5.6 * day
-    const reading = armchairGlow.current
-    if (t < 0.5) {
-      reading.position.set(ARMCHAIR[0] + 1.9, 2.1, ARMCHAIR[2] + 0.15)
-      armchairTarget.position.set(...ARMCHAIR)
-      reading.angle = 0.55
-      reading.intensity = 21 * day
-    } else {
-      // At night reuse the reading corner's existing spot over the near table.
-      reading.position.copy(nightLampPosition)
-      armchairTarget.position.set(-1.66, 0.65, -2)
-      reading.angle = 0.96
-      reading.intensity = 2.1 * night
-    }
+    armchairGlow.current.intensity = 21 * day
     hemi.current.intensity = lerp(0.29, 0.72, 1 - t)
     hemi.current.color.lerpColors(DAY_HEMI_SKY, NIGHT_HEMI_SKY, t)
     ambient.current.intensity = lerp(0.068, 0.15, 1 - t)

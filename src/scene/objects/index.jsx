@@ -2,7 +2,6 @@ import React, { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } f
 import { useThree } from '@react-three/fiber'
 import { compileRoom } from '../compileRoom'
 import { WallFan } from './LeftWall'
-import { ReadingLamp } from './AccentLights'
 import { preloadRoom } from '../Model'
 
 const load = { day: () => import('./Office'), night: () => import('./Boteco') }
@@ -36,7 +35,6 @@ export function Objects({ mode, preparing }) {
   return (
     <>
       <WallFan />
-      <ReadingLamp />
       <Initial />
       {(visited || mode !== first) && <Suspense fallback={null}><NextRoom Room={Other} /></Suspense>}
     </>
