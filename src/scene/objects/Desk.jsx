@@ -9,6 +9,7 @@ import { DeskLamp } from './CoffeeCorner'
 import { DeskPeripherals } from './DeskPeripherals'
 import { PencilCup } from './PencilCup'
 import { DeskBooks } from './DeskBooks'
+import { DeskMat, Coaster, UnderDesk } from './DeskFinishes'
 
 const WOOD = '#6b4226'
 const METAL = '#2b2b2b'
@@ -68,11 +69,12 @@ function DeskTop() {
 function Clutter() {
   return (
     <group position={[0, 0.795, 0]}>
-      <DeskPeripherals logo={appleLogoTexture()} />
-      <Mug position={[-0.62, 0, 0.18]} rotation={[0, -0.88, 0]} />
-      {/* notebook with pen */}
-      <Box radius={0.006} size={[0.3, 0.025, 0.22]} position={[-0.32, 0.013, 0.38]} rotation={[0, 0.15, 0]} color="#1f1f1f" />
-      <Cyl r={0.006} h={0.16} color="#c0a060" position={[-0.3, 0.032, 0.37]} rotation={[0, 0, Math.PI / 2]} />
+      <DeskMat>
+        <DeskPeripherals logo={appleLogoTexture()} />
+        <Box radius={0.006} size={[0.3, 0.025, 0.22]} position={[-0.32, 0.013, 0.38]} rotation={[0, 0.15, 0]} color="#1f1f1f" />
+        <Cyl r={0.006} h={0.16} color="#c0a060" position={[-0.3, 0.032, 0.37]} rotation={[0, 0, Math.PI / 2]} />
+      </DeskMat>
+      <Coaster><Mug rotation={[0, -0.88, 0]} /></Coaster>
       <PencilCup position={[0.75, 0, -0.25]} />
       <DeskBooks />
       {/* small succulent (Poly Haven) */}
@@ -99,6 +101,7 @@ export function Desk() {
           }
         />
         <Clutter />
+        <UnderDesk />
         <PhaseLight slot={0} phase="day" position={[0, 1.21, -0.06]} color="#b5deff" intensity={0.13} distance={1.1} />
       </Hotspot>
     </Morph>

@@ -1,4 +1,5 @@
 import React from 'react'
+import { Throw } from './Throw'
 import * as THREE from 'three'
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { woodTexture } from '../textures'
@@ -140,6 +141,7 @@ const walnut = new THREE.MeshStandardMaterial({ map: woodTexture(), roughness: 0
 export function Armchair(props) {
   return (
     <group name="Armchair" {...props}>
+      <Throw />
       <mesh name="Upholstery" geometry={upholstery} material={linen} castShadow receiveShadow />
       <mesh geometry={piping} castShadow receiveShadow>
         <meshStandardMaterial color="#cdb898" roughness={0.93} />

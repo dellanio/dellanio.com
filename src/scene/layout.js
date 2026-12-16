@@ -50,7 +50,7 @@ export const LAYOUT = {
   // The concept's perspective is not physically consistent; its camera is a
   // least-squares fit to the wall lines (a long lens from further back) and
   // every piece below was cast back from its pixel through that camera.
-  dayFan: { position: [-1.19, 2.64, -4.5], scale: 1.5 },
+  dayFan: { position: [-1.19, 2.64, -4.5] },
   dayCalendar: { position: [-1.13, 1.77, -4.49] },
   desk: { position: [0.18, 0, 3.0], rotation: [0, 0.478, 0], scale: [0.92, 0.86, 1.05] },
   chair: { position: [0.32, 0, 3.75], rotation: [0, 0.478, 0], scale: 0.88 },

@@ -1,6 +1,8 @@
 import React from 'react'
+import * as THREE from 'three'
+import { woodTexture } from '../textures'
 import { Model } from '../Model'
-import { Box, Cyl, Morph } from '../primitives'
+import { Box, Cyl, Morph, PhaseLight } from '../primitives'
 import { LAYOUT } from '../layout'
 import { Espresso } from './CoffeeCorner'
 import { ControllerDock } from './ControllerDock'
@@ -62,13 +64,45 @@ export function Camera(props) {
   )
 }
 
-// Phone + tablet mockups on stands.
+// Recessed cone, rubber surround and convex dust cap, shared by both drivers.
+const cone = new THREE.LatheGeometry([
+  [0, 0.17], [0.14, 0.14], [0.29, 0.02], [0.38, 0.02], [0.76, 0.19],
+  [0.81, 0.26], [0.87, 0.28], [0.94, 0.21], [1, 0.2], [1, 0],
+].map(p => new THREE.Vector2(...p)), 28).rotateX(Math.PI / 2)
+
+function Speaker(props) {
+  return (
+    <group {...props}>
+      <Box radius={0.009} size={[0.176, 0.303, 0.119]} position-y={0.155}
+        mat={{ map: woodTexture(), color: '#ffdbaf', roughness: 0.41 }} />
+      <Box radius={0.005} size={[0.15, 0.288, 0.014]} position={[0, 0.155, 0.061]} color="#8c8880" />
+      <Box size={[0.15, 0.006, 0.106]} position-y={0.003} color="#252423" />
+      {[[0.11, 0.063], [0.236, 0.035]].map(([y, r]) => (
+        <group key={y} position={[0, y, 0.068]} scale={r}>
+          <mesh geometry={cone} castShadow receiveShadow>
+            <meshStandardMaterial color="#44413c" roughness={0.53} side={THREE.DoubleSide} />
+          </mesh>
+          <mesh position-z={0.18} receiveShadow>
+            <torusGeometry args={[1, 0.031, 5, 32]} />
+            <meshStandardMaterial color="#cfaf83" metalness={0.62} roughness={0.37} />
+          </mesh>
+        </group>
+      ))}
+      <Box size={[0.033, 0.006, 0.001]} position={[0, 0.025, 0.069]} color="#cfaf83" />
+    </group>
+  )
+}
+
 export function Sideboard() {
   return (
     <Morph phase="day" delay={0.04} position={LAYOUT.sideboard.position} rotation={LAYOUT.sideboard.rotation}>
       <Model name="sideboard" scale={LAYOUT.sideboard.modelScale} fallback={<Body />} />
       <group position={[0, 0.76, 0]}>
+        <PhaseLight phase="day" slot={3} color="#ffdbab" position={[0.48, 0.83, 1.35]} distance={3.7} intensity={1.65} />
         <BridgeModel position={[-1.85, 0, 0]} />
+        {/* Shallow cabinets fit the clear front strip beside the bridge. */}
+        <Speaker position={[-2.14, 0, 0.195]} />
+        <Speaker position={[2.16, 0, -0.104]} rotation-y={0.24} />
         <Espresso position={[-1.12, 0, 0.02]} />
         <CapsuleBox position={[-0.62, 0, 0.0]} rotation={[0, 0.08, 0]} />
           <Microduck position={[-0.1, 0, 0.02]} rotation={[0, 0.25, 0]} />

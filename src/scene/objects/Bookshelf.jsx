@@ -1,6 +1,8 @@
 import React, { useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { Box, Ball, Cyl, Morph, Hotspot } from '../primitives'
+import { Box, Ball, Morph, Hotspot } from '../primitives'
+import { Backlight } from './AccentLights'
+import { Pothos } from './Pothos'
 import { LAYOUT } from '../layout'
 import { Model } from '../Model'
 import { ShelfBooks } from './Books'
@@ -46,27 +48,14 @@ export function Cockatiel(props) {
   )
 }
 
-function SmallPlant(props) {
-  return (
-    <group {...props}>
-      <Cyl r={0.05} rTop={0.06} h={0.1} color="#c8643c" position={[0, 0.05, 0]} />
-      {Array.from({ length: 7 }, (_, i) => (
-        <mesh key={i} position={[Math.cos(i) * 0.04, 0.16, Math.sin(i) * 0.04]} rotation={[Math.cos(i) * 0.5, i, Math.sin(i) * 0.5]} castShadow>
-          <coneGeometry args={[0.025, 0.16, 4]} />
-          <meshStandardMaterial color="#4f8a4a" flatShading />
-        </mesh>
-      ))}
-    </group>
-  )
-}
-
 export function Bookshelf() {
   return (
     <Morph phase="day" delay={0.12} {...LAYOUT.bookshelf}>
+      <Backlight fixture="books" />
       <Hotspot id="sobre" label="Sobre" marker={[0, 3.05, 0.1]}>
         <Model name="bookshelf" materials={HIDE_MODEL_BOOKS} fallback={<BookshelfFallback />} />
         <ShelfBooks />
-        <SmallPlant position={[0.42, 2.57, 0.02]} />
+        <Pothos position={[0.42, 2.57, 0.02]} />
       </Hotspot>
     </Morph>
   )

@@ -7,8 +7,9 @@ import { ROOM } from '../Room'
 import { shadowState, smooth, timeState } from '../state'
 import { canvasMap, reflections } from './sideboardFinish'
 
-// Keep the rail centred laterally, 40 cm toward the window from room centre.
-const origin = new THREE.Vector3(0, ROOM.height, -0.4)
+// Two ceiling drops bring the heads just into the existing office sightline.
+const drop = 0.424
+const origin = new THREE.Vector3(1.59, ROOM.height - drop, -1.02)
 const railLength = 1.86
 const pivotY = -0.177
 const lip = 0.098
@@ -60,7 +61,7 @@ const bounce = canvasMap(768, 512, g => {
   g.filter = 'blur(5px)'
   g.fillStyle = 'rgba(25,15,7,0.76)'
   g.fillRect(-railLength / 2, -0.037, railLength, 0.085)
-  g.fillRect(-0.084, 0.295, 0.168, 0.14)
+  g.fillRect(-0.084, -0.07, 0.168, 0.14)
 })
 
 function box(w, h, d, x, y, z) {
@@ -79,13 +80,16 @@ function spun(profile) {
   return new THREE.LatheGeometry(profile.map(p => new THREE.Vector2(...p)), 28)
 }
 
-// The upper surfaces of both the rail and the feed box are at local Y = 0.
+// Feed box and suspension plates sit flush against the ceiling.
 const rail = batch([
   box(railLength, 0.031, 0.043, 0, -0.0155, 0),
   ...[-1, 1].map(s => box(railLength - 0.01, 0.007, 0.011, 0, -0.0345, s * 0.015)),
-  box(0.134, 0.036, 0.117, 0, -0.018, 0.365),
-  box(0.012, 0.011, 0.3, 0, -0.006, 0.165),
-  ...[-1, 1].map(s => cylinder(0.006, 0.004, -0.037).translate(s * 0.047, 0, 0.365)),
+  box(0.134, 0.036, 0.117, 0, drop - 0.018, 0),
+  cylinder(0.005, drop, drop / 2),
+  ...[-1, 1].flatMap(s => [
+    cylinder(0.01, drop, drop / 2).translate(s * 0.68, 0, 0),
+    cylinder(0.044, 0.024, drop - 0.012).translate(s * 0.68, 0, 0),
+  ]),
   ...heads.map(({ x }) => box(0.106, 0.031, 0.055, x, -0.05, 0)),
 ])
 
@@ -124,9 +128,9 @@ function Copies({ geometry, material, axis = 'head', castShadow = true }) {
 }
 
 export function OfficeTrack() {
-  const fixture = useRef()
-  const lights = useMemo(() => heads.map(({ aim, angle }) => {
+  const lights = useMemo(() => heads.map(({ aim, angle, mouth }) => {
     const light = new THREE.SpotLight('#ffe5b4', 0, 8, angle, 0.72, 2)
+    light.position.copy(origin).add(mouth)
     light.target.position.set(...aim)
     light.castShadow = true
     light.shadow.mapSize.set(1024, 1024)
@@ -141,21 +145,18 @@ export function OfficeTrack() {
   useEffect(() => () => lights.forEach(light => light.dispose()), [lights])
   useFrame(() => {
     const t = timeState.t
-    const scale = 1 - smooth((t - 0.08) / 0.35)
-    fixture.current.visible = scale > 0.002
-    fixture.current.scale.setScalar(Math.max(0.0001, scale))
-    // Keep the light count fixed for shader caching. Only bake the static
-    // shadows in the office, after returning or when a GLB has arrived.
+    const settled = t === 0 || t === 1
+    const power = 1 - smooth(t * 2) + 0.19 * smooth(t * 2 - 1)
+    bulb.color.setRGB(3.5 + t, 2.88, 1.35)
     // Coalesce bursts of GLB mounts. Each rebake redraws all four maps.
     const now = performance.now()
-    const bake = t === 0 && lastBake.current !== shadowState.revision &&
+    const bake = settled && lastBake.current !== shadowState.revision &&
       (lastBake.current === -1 || now - lastBakeTime.current > 180)
     lights.forEach((light, i) => {
-      light.position.copy(origin).addScaledVector(heads[i].mouth, scale)
-      light.intensity = heads[i].power * (1 - smooth(t / 0.22))
+      light.intensity = heads[i].power * power
       if (bake) light.shadow.needsUpdate = true
     })
-    if (t !== 0) lastBake.current = -1
+    if (!settled) lastBake.current = -1
     if (bake) {
       lastBake.current = shadowState.revision
       lastBakeTime.current = now
@@ -164,8 +165,8 @@ export function OfficeTrack() {
 
   return (
     <>
-      <group ref={fixture} name="OfficeTrack" position={origin}>
-        <mesh position-y={-0.001} rotation-x={Math.PI / 2} raycast={() => null}>
+      <group name="OfficeTrack" position={origin}>
+        <mesh position-y={drop - 0.001} rotation-x={Math.PI / 2} raycast={() => null}>
           <planeGeometry args={[4.8, 3.2]} />
           <meshBasicMaterial map={bounce} transparent depthWrite={false} />
         </mesh>

@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { Model } from '../Model'
 import { FridgeBottles } from './NightWall'
 import { ShelfRadio } from './Radio'
+import { Backlight } from './AccentLights'
 import { Box, Ball, Cyl, Morph, Panel, PhaseLight } from '../primitives'
 import { crateLabel } from '../textures'
 import { LAYOUT } from '../layout'
@@ -110,12 +111,14 @@ export function BottleShelf() {
   return (
     <>
       <Morph phase="night" delay={0.12} {...LAYOUT.bottleShelf}>
+        <Backlight fixture="bottles" />
         <Model name="bottleShelf" fallback={<BottleShelfFallback />} />
         {/* the potted plant at the end of the top shelf, as in the photo */}
         <Model name="plantWide" position={[0.56, 2.57, 0]} scale={0.45} />
         <ShelfRadio />
       </Morph>
       <Morph phase="night" delay={0.14} {...LAYOUT.bottleShelf2}>
+        <Backlight fixture="bottles" />
         <Model name="bottleShelf" />
       </Morph>
     </>

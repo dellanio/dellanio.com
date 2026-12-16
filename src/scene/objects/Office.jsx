@@ -13,11 +13,15 @@ import { Calendar, DaySign } from './LeftWall'
 import { Lounge, Plant, HangingPlant, PlantShelf, PendantLamp } from './Lounge'
 import { Sunbeam } from './Sunbeam'
 import { WalkingCockatiel } from './Cockatiel'
+import { WallDetails } from './WallDetails'
+import { StudioFan } from './StudioFan'
 
 export default function Office() {
   return (
     <>
       <Calendar />
+      <WallDetails />
+      <StudioFan />
       {/* day-only greenery (the boteco photo has just the plant on the bottle shelf) */}
       <Morph phase="day" delay={0.06} {...LAYOUT.plantBig}>
         <Model name="plantTall" scale={1.35} fallback={<Plant scale={1.2} />} />

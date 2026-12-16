@@ -170,6 +170,19 @@ function LeftWall() {
   )
 }
 
+// A stepped cornice following the three plaster walls. The camera side is open.
+function Cornice() {
+  const { left, right, half, height } = ROOM
+  return [[0.022, 0.088], [0.037, 0.073], [0.057, 0.05], [0.083, 0.025]].map(([d, h]) => (
+    <group key={d} position-y={height - h / 2}>
+      <Box shadows={false} size={[right - left, h, d]} position={[(left + right) / 2, 0, -half + d / 2]} color="#fff3db" />
+      {[left + d / 2, right - d / 2].map(x => (
+        <Box key={x} shadows={false} size={[d, h, 2 * half - d]} position={[x, 0, d / 2]} color="#fff3db" />
+      ))}
+    </group>
+  ))
+}
+
 function Floor() {
   // runs out past the front so the day camera, further back, never sees its edge
   const { half, front, left, right } = ROOM
@@ -287,7 +300,8 @@ function WoodFrame({ x0, x1, y0, y1, z }) {
   const cy = (y0 + y1) / 2
   return (
     <group>
-      <Wood size={[w + 0.2, 0.06, 0.32]} position={[cx, y0 - 0.03, z + 0.06]} />
+      <Wood size={[w + 0.22, 0.075, 0.39]} position={[cx, y0 - 0.0375, z + 0.095]} />
+      <Wood size={[w + 0.16, 0.022, 0.18]} position={[cx, y0 - 0.086, z + 0.115]} />
       <Wood size={[w + 0.16, 0.09, 0.22]} position={[cx, y1 + 0.045, z]} />
       <Wood size={[0.08, h, 0.22]} position={[x0 - 0.04, cy, z]} />
       <Wood size={[0.08, h, 0.22]} position={[x1 + 0.04, cy, z]} />
@@ -354,6 +368,7 @@ export function Room() {
       <WallFinish />
       <Floor />
       <Ceiling />
+      <Cornice />
       <BackWall />
       <RightWall />
       <LeftWall />

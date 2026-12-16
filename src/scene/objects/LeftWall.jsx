@@ -10,7 +10,7 @@ import { timeState, lerp } from '../state'
 // Fixtures on the back wall, left of the window.
 
 // Oscillating wall fan (Blender model with articulated head and blades).
-// Idle in the morning, spinning in the boteco.
+// The office has its own smaller fan in StudioFan.
 function FanModel() {
   const { scene } = useGLTF(MODELS.wallFan, DRACO)
   const { root, head, blades } = useMemo(() => {
@@ -31,18 +31,11 @@ function FanModel() {
 
 export function WallFan() {
   return (
-    <>
-      <Morph phase="night" delay={0.04} {...LAYOUT.fan}>
-        <Suspense fallback={null}>
-          <FanModel />
-        </Suspense>
-      </Morph>
-      <Morph phase="day" delay={0.04} {...LAYOUT.dayFan}>
-        <Suspense fallback={null}>
-          <FanModel />
-        </Suspense>
-      </Morph>
-    </>
+    <Morph phase="night" delay={0.04} {...LAYOUT.fan}>
+      <Suspense fallback={null}>
+        <FanModel />
+      </Suspense>
+    </Morph>
   )
 }
 
