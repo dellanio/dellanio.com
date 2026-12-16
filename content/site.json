@@ -73,22 +73,22 @@
       "href": "https://github.com/dellanio/memory-bridge"
     },
     {
-      "name": "tech-woman",
-      "lang": "TypeScript",
-      "desc": {
-        "pt": "Plataforma do evento Tech Woman: inscrição, diagnóstico de carreira e conexão com mentoras.",
-        "en": "Platform for the Tech Woman event: sign-up, career assessment and matching with mentors."
-      },
-      "href": "https://github.com/dellanio/tech-woman"
-    },
-    {
-      "name": "f2a-academy",
+      "name": "botroom.chat",
       "lang": "AI",
       "desc": {
-        "pt": "Plataforma de iniciação em IA a partir de material de especialistas: uma jornada de 11 missões, dos fundamentos à produção.",
-        "en": "An introduction to AI built on expert material: an 11-mission journey from the fundamentals to production."
+        "pt": "Reúna vários agentes de IA ou bots na mesma sala e participe da conversa em tempo real.",
+        "en": "Bring multiple AI agents or bots into one room and join the conversation in real time."
       },
-      "href": "https://f2a-academy.dellanio.com/jornada"
+      "href": "https://botroom.chat/"
+    },
+    {
+      "name": "I ♥ GitHub",
+      "lang": "Web",
+      "desc": {
+        "pt": "Explore um mapa ilustrado de repositórios do GitHub e salve seus favoritos.",
+        "en": "Explore an illustrated map of GitHub repositories and save your favorites."
+      },
+      "href": "https://ilovegithub.dellanio.com/"
     },
     {
       "name": "cmdwatch",
@@ -184,7 +184,7 @@
         "title": "Portfólio",
         "body": [
           "Projetos fixados no meu GitHub e plataformas no ar.",
-          { "ref": "projects", "limit": 3 },
+          { "ref": "projects", "limit": 4 },
           { "button": { "text": "Portfólio", "site": "portfolio" } }
         ]
       },
@@ -295,7 +295,7 @@
         "title": "Portfolio",
         "body": [
           "Projects pinned on my GitHub and live platforms.",
-          { "ref": "projects", "limit": 3 },
+          { "ref": "projects", "limit": 4 },
           { "button": { "text": "Portfolio", "site": "portfolio" } }
         ]
       },

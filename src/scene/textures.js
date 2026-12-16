@@ -494,16 +494,15 @@ export const wallSignTexture = () =>
     return translated(tex, drawWallSign)
   })
 
-const LANG_COLORS = { TypeScript: '#3178c6', JavaScript: '#f1e05a', Python: '#3572a5', 'C#': '#178600', AI: '#4fd89a' }
+const LANG_COLORS = { TypeScript: '#3178c6', JavaScript: '#f1e05a', Python: '#3572a5', 'C#': '#178600', AI: '#4fd89a', Web: '#209d94' }
 
 // Real screenshots for some cards: the part of the image (x, y, w, h) shown in
 // the card's picture slot, over a background colour for letterboxed crops.
 const SHOTS = {
-  // portfolio.dellanio.com's own artwork; the wide banners sit on their own dark colour
-  'tech-woman': { src: '/textures/portfolio/tech-woman.webp', crop: [640, 70, 1100, 560], bg: '#1c0b0f' },
+  'botroom.chat': { src: '/textures/portfolio/botroom.webp', crop: [0, 0, 644, 652], bg: '#110e27' },
   'memory-bridge': { src: '/textures/portfolio/memory-bridge.webp', crop: [80, 70, 680, 770], bg: '#1a0b35' },
   cmdwatch: { src: '/textures/portfolio/cmdwatch.webp', crop: [0, 0, 640, 640] },
-  'f2a-academy': { src: '/textures/portfolio/f2a-academy.webp', crop: [14, 22, 610, 618] },
+  'I ♥ GitHub': { src: '/textures/portfolio/ilovegithub.webp', crop: [0, 0, 490, 496], bg: '#f9e9ce' },
 }
 const shotImages = {}
 

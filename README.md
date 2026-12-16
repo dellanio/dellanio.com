@@ -40,7 +40,7 @@ estante com livros e um quadro com os projetos fixados.
 
 | | |
 |---|---|
-| ![Portfólio](docs/portfolio.jpg) | Clique no quadro para ver os projetos: Hermes3D, memory-bridge, tech-woman, f2a-academy, cmdwatch e outros. Cada cartão leva ao repositório ou à plataforma no ar. |
+| ![Portfólio](docs/portfolio.jpg) | Clique no quadro para ver os projetos, entre eles Hermes3D, memory-bridge, [BotRoom](https://botroom.chat/) e [I ♥ GitHub](https://ilovegithub.dellanio.com/). Os links ficam no painel lateral. |
 
 As **bandeirinhas** sobre a mesa trocam o idioma do site entre **português** (padrão) e **inglês**.
 
