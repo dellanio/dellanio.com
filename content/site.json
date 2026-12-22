@@ -160,6 +160,10 @@
       "curriculo": {
         "kicker": "Escritório · Computador",
         "title": "Dellanio Alencar",
+        "intro": [
+          "Lidero equipes de engenharia e iniciativas corporativas voltadas a sistemas críticos. Com experiência em Arquitetura Corporativa e Fábrica de Software, defino padrões técnicos, conduzo modernizações e alinho as decisões de arquitetura à execução.",
+          "Meu foco atual é unir engenharia de software e IA: conectar modelos de linguagem, dados, ferramentas e automação de forma útil, segura e sustentável em produção."
+        ],
         "body": [
           "Engenharia de Software, Arquitetura e Inteligência Artificial aplicada",
           "Sou Dellanio Alencar, profissional de tecnologia com experiência na liderança de engenharia de software, arquitetura corporativa e desenvolvimento de soluções para bancos, hospitais, operadoras de saúde e sistemas de gestão financeira e contábil.",
@@ -271,6 +275,10 @@
       "curriculo": {
         "kicker": "Office · Computer",
         "title": "Dellanio Alencar",
+        "intro": [
+          "I lead engineering teams and enterprise initiatives centered on critical systems. Through Corporate Architecture and Software Factory leadership, I set technical standards, guide modernization efforts, and align architecture decisions with execution across multidisciplinary teams.",
+          "My current focus is putting software engineering and AI together: connecting language models, data, tools, and automation in ways that are useful, safe, and maintainable in production."
+        ],
         "body": [
           "Software Engineering, Architecture and Applied Artificial Intelligence",
           "I'm Dellanio Alencar, a technology professional experienced in leading software engineering, enterprise architecture and the development of solutions for banks, hospitals, health insurers and financial and accounting management systems.",
@@ -450,6 +458,8 @@
       "toggle": "Alternar dia e noite",
       "close": "Fechar",
       "textMode": "Modo texto",
+      "contactCta": "Entrar em contato",
+      "fullResume": "Ler currículo completo",
       "arcade": {
         "title": "Fliperama",
         "back": "← Voltar à lista",
@@ -492,6 +502,8 @@
       "toggle": "Switch day and night",
       "close": "Close",
       "textMode": "Text mode",
+      "contactCta": "Get in touch",
+      "fullResume": "Read the full résumé",
       "arcade": {
         "title": "Arcade",
         "back": "← Back to the list",

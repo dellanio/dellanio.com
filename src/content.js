@@ -50,6 +50,7 @@ export function resolveSection(id, lang, opts) {
   return {
     kicker: raw.kicker,
     title: raw.title,
+    intro: raw.intro, // 3D panel only: the text pages open with the site summary
     body: raw.body.map((block) => resolveBlock(block, lang, opts)),
   }
 }

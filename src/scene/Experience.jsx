@@ -73,7 +73,11 @@ export function Experience({ selected, onSelect, low, mode, preparing }) {
     // with the side panel open, only the area left of it frames the object
     const sheet = size.width <= SHEET_BREAKPOINT
     const freeAspect = sheet || selected === 'sinuca' ? aspect : (size.width - PANEL_WIDTH) / size.height
-    const { pos, target } = fitToAspect(view || home, portraitPool ? 99 : view ? freeAspect : aspect < 0.7 ? aspect * 1.4 : 99)
+    const portraitHome = !view && aspect < 0.7 && home.portrait
+    const { pos, target } = fitToAspect(
+      view || portraitHome || home,
+      portraitPool || portraitHome ? 99 : view ? freeAspect : aspect < 0.7 ? aspect * 1.4 : 99,
+    )
     if (view?.minViewHeight) {
       const minDistance = view.minViewHeight / (2 * Math.tan(THREE.MathUtils.degToRad(fov / 2)))
       if (pos.distanceTo(target) < minDistance) pos.sub(target).setLength(minDistance).add(target)

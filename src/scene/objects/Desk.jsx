@@ -87,7 +87,8 @@ const DESK_MESHES = {
 export function Desk() {
   return (
     <Morph phase="day" {...LAYOUT.desk}>
-      <Hotspot id="curriculo" label="Currículo" marker={[0, 1.65, -0.3]}>
+      {/* the display's top edge is at 1.71: the diamond floats clear of it, even enlarged on hover */}
+      <Hotspot id="curriculo" label="Currículo" marker={[0, 1.88, -0.3]}>
         <Model name="desk" meshes={DESK_MESHES} fallback={<DeskTop />} />
         <Clutter />
         <UnderDesk />

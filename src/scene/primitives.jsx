@@ -255,7 +255,8 @@ export function Hotspot({ id, label, marker = [0, 1, 0], children }) {
     >
       {children}
       {marker && (
-        <mesh ref={diamondRef} position={marker} geometry={diamond()} userData={{ noMerge: true }}>
+        // after the window's view and glass (renderOrder 1 to 3), which would paint over it
+        <mesh ref={diamondRef} position={marker} geometry={diamond()} renderOrder={4} userData={{ noMerge: true }}>
           <meshBasicMaterial vertexColors transparent depthWrite={false} opacity={0.92} toneMapped={false} />
         </mesh>
       )}

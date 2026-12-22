@@ -14,7 +14,11 @@ const day = (x, y, z) => [x + DAY_ORIGIN[0], y + DAY_ORIGIN[1], z + DAY_ORIGIN[2
 
 export const CAMERAS = {
   night: { pos: [-2.84, 2.39, 2.88], target: [0.57, 1.22, -0.58], fov: 37.2 },
-  day: { pos: [-2.17, 1.59, 7.71], target: [-0.23, 1.15, 3.13], fov: 25.6 },
+  day: {
+    pos: [-2.17, 1.59, 7.71], target: [-0.23, 1.15, 3.13], fov: 25.6,
+    // phones held upright: closer and aimed at the desk, so the monitor doesn't shrink away
+    portrait: { pos: [-2.17, 1.85, 8.03], target: [0.05, 1.35, 2.8] },
+  },
 }
 
 export { day as dayPoint }

@@ -1,5 +1,5 @@
 import React from 'react'
-import { CONTENT, NAV, UI } from './content'
+import { CONTENT, LINKS, NAV, UI } from './content'
 import { useLang } from './i18n'
 import { useRadio, toggleRadio, setRadioVolume } from './radio'
 
@@ -42,32 +42,57 @@ export function Hud({ mode, selected, onSelect, onToggle, onPrepareSwitch }) {
           </button>
           <p className="kicker">{panel.kicker}</p>
           <h2>{panel.title}</h2>
-          {panel.body.map((block, i) =>
-            typeof block === 'string' ? (
-              <p key={i}>{block}</p>
-            ) : block.button ? (
-              <a key={i} className="panel-button" href={block.button.href} target="_blank" rel="noreferrer">
-                {block.button.text} ↗
-              </a>
-            ) : (
-              <ul key={i}>
-                {block.map((li, j) => (
-                  <li key={j}>
-                    {typeof li === 'string' ? (
-                      li
-                    ) : (
-                      <a href={li.href} target="_blank" rel="noreferrer">
-                        {li.text}
-                      </a>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            ),
+          {panel.intro ? (
+            <>
+              <div className="panel-intro">
+                <Blocks body={panel.intro} />
+              </div>
+              <div className="panel-actions">
+                <button className="panel-button" onClick={() => onSelect('contato')}>
+                  {ui.contactCta}
+                </button>
+                <a className="panel-button secondary" href={LINKS[lang].linkedin.href} target="_blank" rel="noreferrer">
+                  LinkedIn ↗
+                </a>
+              </div>
+              <details className="panel-more">
+                <summary>{ui.fullResume}</summary>
+                <Blocks body={panel.body} />
+              </details>
+            </>
+          ) : (
+            <Blocks body={panel.body} />
           )}
         </aside>
       )}
     </div>
+  )
+}
+
+// A panel's text: paragraphs, link buttons and lists.
+function Blocks({ body }) {
+  return body.map((block, i) =>
+    typeof block === 'string' ? (
+      <p key={i}>{block}</p>
+    ) : block.button ? (
+      <a key={i} className="panel-button" href={block.button.href} target="_blank" rel="noreferrer">
+        {block.button.text} ↗
+      </a>
+    ) : (
+      <ul key={i}>
+        {block.map((li, j) => (
+          <li key={j}>
+            {typeof li === 'string' ? (
+              li
+            ) : (
+              <a href={li.href} target="_blank" rel="noreferrer">
+                {li.text}
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    ),
   )
 }
 

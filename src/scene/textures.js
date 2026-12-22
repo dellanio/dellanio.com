@@ -648,27 +648,41 @@ export const dashboardTexture = () =>
     }),
   )
 
-export const calendarTexture = () =>
-  cached('calendar', () =>
-    canvasTexture(256, 340, (g, w, h) => {
-      g.fillStyle = '#fbfaf5'
-      g.fillRect(0, 0, w, h)
-      g.fillStyle = '#3f7d3a'
-      g.fillRect(0, 0, w, 120)
-      g.fillStyle = '#fff'
-      g.font = 'bold 30px Segoe UI, sans-serif'
-      g.textAlign = 'center'
-      g.fillText('RECIFE', w / 2, 70)
-      g.fillStyle = '#c8553d'
-      g.font = 'bold 20px Segoe UI, sans-serif'
-      g.fillText('OUTUBRO', w / 2, 150)
-      g.font = '15px Segoe UI, sans-serif'
-      for (let d = 0; d < 31; d++) {
-        g.fillStyle = d % 7 === 0 ? '#c8553d' : '#444'
-        g.fillText(String(d + 1), 30 + (d % 7) * 32, 185 + Math.floor(d / 7) * 30)
-      }
-    }),
-  )
+// The visitor's current month, for the wall calendars: its name and each day's
+// place in the grid (weeks start on Sunday, up to six rows).
+function monthGrid(locale) {
+  const now = new Date()
+  const year = now.getFullYear()
+  const month = now.getMonth()
+  const first = new Date(year, month, 1).getDay()
+  const count = new Date(year, month + 1, 0).getDate()
+  return {
+    name: now.toLocaleDateString(locale, { month: 'long' }).toUpperCase(),
+    days: Array.from({ length: count }, (_, i) => ({ day: i + 1, col: (first + i) % 7, row: Math.floor((first + i) / 7) })),
+  }
+}
+
+function drawCalendar(g, w, h) {
+  const { name, days } = monthGrid(tr('pt-BR', 'en-US'))
+  g.fillStyle = '#fbfaf5'
+  g.fillRect(0, 0, w, h)
+  g.fillStyle = '#3f7d3a'
+  g.fillRect(0, 0, w, 120)
+  g.fillStyle = '#fff'
+  g.font = 'bold 30px Segoe UI, sans-serif'
+  g.textAlign = 'center'
+  g.fillText('RECIFE', w / 2, 70)
+  g.fillStyle = '#c8553d'
+  g.font = 'bold 20px Segoe UI, sans-serif'
+  g.fillText(name, w / 2, 150)
+  g.font = '15px Segoe UI, sans-serif'
+  for (const { day, col, row } of days) {
+    g.fillStyle = col === 0 ? '#c8553d' : '#444'
+    g.fillText(String(day), 32 + col * 32, 183 + row * 28)
+  }
+}
+
+export const calendarTexture = () => cached('calendar', () => translated(canvasTexture(256, 340, drawCalendar), drawCalendar))
 
 const CHALK_FONT = '"Patrick Hand", "Segoe Print", "Comic Sans MS", cursive'
 const ivory = '#fff9e7'
@@ -806,11 +820,12 @@ export const posterTexture = () =>
       g.fillStyle = '#b3201c'
       g.font = 'bold 34px Segoe UI, sans-serif'
       g.textAlign = 'center'
-      g.fillText('OUTUBRO', w / 2, 380)
+      const { name, days } = monthGrid('pt-BR')
+      g.fillText(name, w / 2, 380)
       g.font = '24px Segoe UI, sans-serif'
-      for (let d = 0; d < 31; d++) {
-        g.fillStyle = d % 7 === 0 ? '#b3201c' : '#333'
-        g.fillText(String(d + 1), 60 + (d % 7) * 65, 430 + Math.floor(d / 7) * 50)
+      for (const { day, col, row } of days) {
+        g.fillStyle = col === 0 ? '#b3201c' : '#333'
+        g.fillText(String(day), 61 + col * 65, 428 + row * 45)
       }
     }),
   )
