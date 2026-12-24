@@ -32,7 +32,7 @@ const PARTS = {
   tower0: plain(0.85, { tower: [3.2, 3.0, 0.62, 0.44] }), tower1: plain(0.85, { tower: [4.4, 2.95, 0.72, 0.5] }),
   tower2: plain(0.8, { tower: [2.6, 3.05, 0.5, 0.42] }), tower3: plain(0.85, { tower: [3.6, 3.1, 0.88, 0.4] }), far_bank: plain(0.95),
 }
-const HOUSES = { casa5: [-20.3, 0, 20.3, 14.5], casa6: [0, 0, 17.5, 14.5] } // what each wear map covers
+const HOUSES = { casa5: [-20.3, 0, 20.3, 14.5], casa6: [0, 0, 17.5, 14.5], casa7: [17.5, 0, 9.2, 14.5] } // what each wear map covers
 const SHADOWLESS = /^(tower|far_bank|glass|curtain|dark|hall|walk|road|earth|bank|drain|pebble)/
 
 function make(model, name, assets) {

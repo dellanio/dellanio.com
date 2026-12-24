@@ -1,7 +1,7 @@
 """Draws the street's surfaces: limewashed stucco, painted wood, clay tiles, concrete, asphalt, trodden earth, the
 river wall, and what the weather has done to each façade.
 
-    python src/street/bake/maps.py [stucco|wood|tile|concrete|asphalt|earth|bank|sky|ripples|casa5|casa6 ...]
+    python src/street/bake/maps.py [stucco|wood|tile|concrete|asphalt|earth|bank|sky|ripples|casa5|casa6|casa7 ...]
 
 Each surface is a pair in src/street/maps, as in the office (src/scene/render/bake/surfaces.py): <name>.webp holds the
 colour (for stucco and wood a grey around 0.8 that tints the paint) and <name>_relief.jpg slope and roughness.
@@ -317,7 +317,7 @@ def ripples():
 
 
 DRAW = {f.__name__: f for f in (stucco, wood, tile, concrete, asphalt, earth, bank, sky, ripples)}
-HOUSES = {'casa5': 0.75, 'casa6': 0.35}  # the red one had been painted not long before the photograph
+HOUSES = {'casa5': 0.75, 'casa6': 0.35, 'casa7': 0.45}  # the red one had been painted not long before the photograph
 
 if __name__ == '__main__':
     for name in sys.argv[1:] or [*DRAW, *HOUSES]:

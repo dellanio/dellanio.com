@@ -1,6 +1,7 @@
 # Rua da Aurora: de onde vem cada coisa
 
-Amostra da etapa 1: casas 5 (o palácio creme) e 6 (a vermelha), rua, beira do rio, água e amanhecer.
+Etapa 1 (amostra aprovada): casas 5 (o palácio creme) e 6 (a vermelha), rua, beira do rio, água e amanhecer.
+Etapa 2, em andamento: as outras dez casas. Pronta: 7 (a azul).
 A página é `rua.html` e só existe no servidor local (`npm run dev`); não entra em `npm run build`.
 
 ## Fotos consultadas
@@ -31,11 +32,20 @@ A posição e a altura dos 75 prédios do fundo (`bake/predios.csv`) e a largura
 Larguras, alturas, número e posição de janelas, portas, colunas e sacadas das casas 5 e 6 (erro de uns 0,3 m na
 altura). `python -I src/street/bake/confere.py` confere o arquivo final contra essas medidas.
 
+**Casa 7**: medida na foto 46 numa cópia de 2576 pixels de largura (uns 27 por metro), porque a Wikimedia recusou o
+original a esta máquina. A escala vem das alturas já conhecidas da casa 6. O que a foto corrigiu no volume antigo: três
+sacadas separadas, e não uma corrida; uma porta só, a da direita; a pilastra da esquerda é da casa 6. Na foto a frente
+tem uns 8,5 m e na base da Prefeitura 9,2 m: ficou 9,2 m, com janelas e molduras no tamanho da foto e a parede entre
+elas uns 8% mais larga.
+
 ## O que foi deduzido, porque nenhuma foto mostra bem
 
 - **Casa 6**: o desenho dos anéis no alto da grade da sacada; o corredor atrás do portão; a divisão exata dos vidros.
 - **Casa 5**: a marcenaria do térreo; o miolo do brasão e das guirlandas; as volutas dos consoles; a inclinação dos
   telhados atrás do frontão e da platibanda.
+- **Casa 7**: o desenho do relevo nos frisos sobre os vãos (a foto só mostra uma palma no meio e ramos brancos sobre
+  fundo azul) e do ornamento comprido da platibanda; as pétalas da flor do medalhão são oito por aproximação; o desenho
+  das barras da sacada; a soleira e o rodapé, escondidos por carros; o interior atrás da porta; o telhado, que não se vê.
 - **Rua**: altura e fiação dos postes, tampas e remendos do asfalto, a grama em cada ponto da beira.
 - **Luz**: o sol a 13° de altura e 38° para o norte é uma manhã possível de abril ou agosto, escolhida porque dá
   relevo às fachadas. O céu é calculado, não é fotografia.
@@ -44,16 +54,17 @@ altura). `python -I src/street/bake/confere.py` confere o arquivo final contra e
 
 ## O que ainda é volume simples
 
-As outras dez casas têm só largura, altura, cor e número de vãos aproximados; os prédios do fundo são blocos com
+As casas 1 a 4 e 8 a 12 têm só largura, altura, cor e número de vãos aproximados; os prédios do fundo são blocos com
 janelas desenhadas. A Ponte Princesa Isabel está no lugar, mas o número de arcos, a altura e os postes dela não foram
-conferidos. Ficaram de fora: pessoas, carros, a placa da agência na casa 6 e o abrigo de ônibus.
+conferidos. Ficaram de fora: pessoas, carros, o abrigo de ônibus, a placa da agência na casa 6 e, na casa 7, o letreiro,
+a faixa e a luminária da porta.
 
 ## Como refazer
 
 ```
 sh src/street/bake/run.sh sky.py  <pasta>/blender/aurora/sky.exr --width 3072 --seconds 60
 sh src/street/bake/run.sh sky.py  <pasta>/blender/aurora/window.exr --window --width 4096 --samples 400 --seconds 420
-sh src/street/bake/run.sh houses.py casa5 casa6 --relief      # e de novo sem --relief para gravar os modelos
+sh src/street/bake/run.sh houses.py casa5 casa6 casa7 --relief # e de novo sem --relief para gravar os modelos
 sh src/street/bake/run.sh ground.py rua                         # um de cada vez: ver abaixo
 sh src/street/bake/run.sh ground.py vizinhas
 python src/street/bake/maps.py                                 # texturas, desgaste, céu e ondas
@@ -89,9 +100,9 @@ extensões instaladas no perfil normal (ele as repõe na próxima abertura).
 4. `bake/maps.py`: idade da pintura em `HOUSES`, para o desgaste.
 5. `assets.js` (modelo e desgaste), `materials.js` (`HOUSES`: x, base, largura e a mesma altura do relevo; `PARTS`, se
    houver peça nova) e `Street.jsx` (lista de modelos em `build`).
-6. `bake/confere.py`: as medidas esperadas, tiradas da foto e não do script.
+6. `bake/confere.py`: as medidas esperadas em `PHOTO`, tiradas da foto e não do script.
 
-## O que as fotos mostram das outras dez casas
+## O que as fotos mostram das casas que faltam
 
 Leitura feita nas fotos acima. Larguras, alturas e cores estão na tabela do desenho da cena. O número de andares e de
 vãos em `ROW` foi aproximado e em alguns casos discorda desta lista: **confira na foto antes de modelar.**
@@ -102,7 +113,6 @@ vãos em `ROW` foi aproximado e em alguns casos discorda desta lista: **confira 
 | 2 | reboco envelhecido; três vãos por andar, com arco abatido nos dois andares de cima; sacada de ferro comprida no primeiro; porta larga de enrolar e porta estreita no térreo; telhado alto e íngreme atrás |
 | 3 | a mais alta das quatro: quatro andares, três vãos entre pilastras, coroas em relevo sob as janelas do alto, sacadas pequenas e frontão curvo com volutas |
 | 4 | três andares, cinco vãos por andar com moldura branca em curva e contracurva, sacadas de ferro corridas nos dois andares de cima, platibanda de balaústres com frontão pequeno e redondo no meio |
-| 7 | dois andares, três vãos por andar, molduras brancas, platibanda com medalhão em arco no centro |
 | 8 | dois andares, três vãos por andar, parede toda de azulejo miúdo, platibanda lisa |
 | 9 | dois andares, quatro vãos por andar, sacadas de ferro individuais, platibanda com duas volutas no meio, telhado aparente |
 | 10 | três andares, três vãos em arco por andar, com bandeira de vidro; telhado íngreme atrás |

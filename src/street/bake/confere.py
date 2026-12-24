@@ -1,6 +1,6 @@
 """Checks the finished houses against the measurements in the design document.
 
-    python -I src/street/bake/confere.py [casa5] [casa6]
+    python -I src/street/bake/confere.py [casa5] [casa6] [casa7 ...]
 
 Sizes come from the exported file; openings and columns are counted on the façade's relief as a ray sees it
 (houses.py --relief), not on what the script meant to build.
@@ -43,7 +43,55 @@ def runs(name, y, test, narrowest, bridge=0.12):
     return [(x0 + a / m, x0 + b / m) for a, b in out if (b - a) / m >= narrowest]
 
 
+# What the photographs show of the houses modelled after the first two, read off photo 46 (see ../NOTAS.md): metres, with x
+# from the house's left corner. The photo gives where an opening lies as a share of the façade; the width is the city's.
+#   rows   height, centres of the openings there, their width, and True where one looks through a door, metres deep
+#   edges  x, a height inside the opening, and its foot and top; behind a balcony the foot that shows is the handrail
+PHOTO = {
+    'casa7': dict(width=9.2, top=11.86, rows=[(6.4, (1.34, 4.33, 7.30), 1.24, False), (1.5, (1.34, 4.33), 1.24, False), (1.5, (7.30,), 1.1, True)],
+                  edges=[(4.33, 6.4, 5.72, 7.71), (1.34, 1.5, 0.69, 2.78), (7.30, 1.5, 0.08, 2.78)], vertices=25_000, weight=450),
+}
+
+
+def edges(name, x, y):
+    """Foot and top of the opening around the point (x, y) of the façade."""
+    d = np.load(WORK / f'{name}_relief.npz')
+    x0, _, x1, top = d['rect']
+    h, w = d['depth'].shape
+    on = d['depth'][:, int(x / (x1 - x0) * w)] < -0.025
+    i = j = int((1 - y / top) * h)
+    while i and on[i - 1]:
+        i -= 1
+    while j < h - 1 and on[j + 1]:
+        j += 1
+    return (1 - (j + 1) / h) * top, (1 - i / h) * top
+
+
+def check_photo(name):
+    want, (parts, size) = PHOTO[name], model(name)
+    x0 = float(np.load(WORK / f'{name}_relief.npz')['rect'][0])
+    size += (HERE.parent / 'maps' / f'{name}_wear.webp').stat().st_size
+    vertices, width, top = sum(p[2] for p in parts.values()), parts['wall'][1][0] - parts['wall'][0][0], max(p[1][1] for p in parts.values())
+    row = [('largura', f'{width:.2f}', f"{want['width']} ± 0,05", abs(width - want['width']) <= 0.05), ('ponto mais alto', f'{top:.2f}', f"{want['top']} ± 0,1", abs(top - want['top']) <= 0.1)]
+    for y, centres, wide, deep in want['rows']:
+        got = runs(name, y, (lambda d: d < -1.4) if deep else (lambda d: (d < -0.025) & (d > -1.4)), 0.7, 0.05)
+        at = [(a + b) / 2 - x0 for a, b in got]
+        fits = len(at) == len(centres) and all(abs(a - b) <= 0.12 for a, b in zip(at, centres)) and all(abs(b - a - wide) <= 0.12 for a, b in got)
+        row.append((f'{"portas" if deep else "janelas"} a {y} m do chão', ' '.join(f'{a:.2f}' for a in at) + ' largura ' + ' '.join(f'{b - a:.2f}' for a, b in got), f'{" ".join(f"{c:.2f}" for c in centres)} largura {wide}', fits))
+    for x, y, foot, head in want['edges']:
+        a, b = edges(name, x, y)
+        row.append((f'vão em x = {x}: pé e topo', f'{a:.2f} e {b:.2f}', f'{foot} e {head} ± 0,1', abs(a - foot) <= 0.1 and abs(b - head) <= 0.1))
+    row.append(('vértices', vertices, f"até {want['vertices']}", vertices <= want['vertices']))
+    row.append(('modelo e desgaste em KB', size // 1024, f"até {want['weight']}", size // 1024 <= want['weight']))
+    print(name)
+    for what, got, expected, ok in row:
+        print(f'  {"certo " if ok else "ERRADO"} {what}: {got} (esperado {expected})')
+    return all(r[3] for r in row)
+
+
 def check(name):
+    if name in PHOTO:
+        return check_photo(name)
     parts, size = model(name)
     vertices = sum(p[2] for p in parts.values())
     width = parts['wall'][1][0] - parts['wall'][0][0]
@@ -84,5 +132,5 @@ def check(name):
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
-    done = [check(n) for n in sys.argv[1:] or ['casa5', 'casa6']]
+    done = [check(n) for n in sys.argv[1:] or ['casa5', 'casa6', *PHOTO]]
     sys.exit(0 if all(done) else 1)

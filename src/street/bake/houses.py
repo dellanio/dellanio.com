@@ -1,6 +1,6 @@
 """The houses of Rua da Aurora, piece by piece, measured on free photographs (see ../NOTAS.md).
 
-    sh src/street/bake/run.sh houses.py casa6 [casa5 ...] [--view folder] [--relief] [--draft] [--samples 1024]
+    sh src/street/bake/run.sh houses.py casa6 [casa7 ...] [--view folder] [--relief] [--draft] [--samples 1024]
 
 Writes src/street/models/<house>.glb. --draft skips the light and the file; --view renders the façade from the front;
 --relief measures how far everything stands out, for maps.py.
@@ -690,14 +690,190 @@ def crest():
     return k
 
 
+# ---------------------------------------------------------------------------------------------------------------
+def hollow(k, mat, lo, hi, cell=0.5):
+    """The inside of a box open towards the river: what is seen through an open door or window."""
+    box = Kit()
+    box.block(mat, lo, hi, skip='z+', cell=cell)
+    for v, f, _ in box.parts.values():
+        k.add(mat, np.vstack(v), [t[::-1] for t in f])
+
+
+def petal(k, mat, at, angle, start, end, wide, thick=0.45):
+    """A flat leaf lying on the wall, pointing away from `at`."""
+    d = np.array([math.cos(angle), math.sin(angle), 0.0])
+    f = points([0, 0.25, 0.6, 0.85, 1])
+    k.tube(mat, [np.array(at) + d * (start + (end - start) * q) for q in f], wide * points([0.35, 0.8, 1, 0.72, 0.12]), 6, squash=(1, thick))
+
+
+def scroll(k, mat, cx, cy, half, z, tall):
+    """Low stucco relief in a frieze `tall` high: a palmette in the middle and a stem that dips and curls up to each side."""
+    for q in (-68, -34, 0, 34, 68):
+        petal(k, mat, (cx, cy - tall * 0.42, z), math.radians(90 + q), 0.02, tall * (0.88 - 0.0022 * abs(q)), 0.034)
+    for s in (-1, 1):
+        stem = [(0.1, 0.1), (0.24, 0.12), (0.4, -0.08), (0.58, -0.28), (0.76, -0.3), (0.89, -0.14), (0.9, 0.1), (0.82, 0.18), (0.76, 0.06)]
+        k.tube(mat, [(cx + s * half * x, cy + tall * y, z) for x, y in stem], np.linspace(0.034, 0.021, len(stem)), 4, squash=(1, 0.6))
+        for x, y, turn, long in ((0.4, -0.06, 62, 0.42), (0.58, -0.26, 74, 0.5), (0.26, 0.08, -60, 0.4)):
+            petal(k, mat, (cx + s * half * x, cy + tall * y, z), math.radians(turn if s > 0 else 180 - turn), 0, tall * long, 0.032)
+
+
+def surround(k, mat, c, op, half, jamb, ear, foot, y0, y1, frieze, hood=0.09, z=0.055, ground='wall'):
+    """Flat stucco surround: jambs from `foot`, from y0 a head that curves out to `ear`, a sunk frieze with a relief and a
+    cornice in two steps. `op` is the outline of the opening; `frieze` the bottom and top of the panel."""
+    side = points([(jamb, y0), (jamb + 0.015, y0 + 0.1), (ear - 0.02, y0 + 0.2), (ear, y0 + 0.3), (ear, y1)])
+    head = np.vstack([[(c - jamb, y0), (c - half, y0)], op[1:-1], [(c + half, y0)], side * [1, 1] + [c, 0], (side * [-1, 1] + [c, 0])[:0:-1]])
+    a, b = c - ear + 0.11, c + ear - 0.11
+    k.wall(mat, head, [rect(a, frieze[0], b, frieze[1])], z=z, cell=0.35)
+    k.reveal(mat, head, z, 0, closed=True)
+    panel(k, ground, a, frieze[0], b, frieze[1], z, sink=0.03, edge=0.012)
+    scroll(k, mat, c, (frieze[0] + frieze[1]) / 2, (b - a) / 2 - 0.05, z - 0.026, frieze[1] - frieze[0])
+    for s in (-1, 1):
+        x0, x1 = sorted((c + s * half, c + s * jamb))
+        k.block(mat, (x0, foot, 0), (x1, y0, z), skip='z- y+', cell=0.5)
+    k.mould(mat, op, [(0, 0), (0, z + 0.02), (0.03, z + 0.03), (0.055, z + 0.02), (0.06, z)], caps=False)
+    k.mould(mat, [(c - ear - hood * 0.4, y1), (c + ear + hood * 0.4, y1)], [(0, 0), (0, z + 0.015), (0.04, z + 0.045), (0.09, z + 0.06), (0.09, 0)], cell=0.6)
+    k.mould(mat, [(c - ear - hood, y1 + 0.09), (c + ear + hood, y1 + 0.09)], [(0, 0), (0, z + 0.08), (0.03, z + 0.12), (0.08, z + 0.14), (0.105, z + 0.11), (0.105, 0)], cell=0.6)
+    return [head, [(c - jamb, foot), (c - jamb, y0)], [(c + jamb, foot), (c + jamb, y0)]]
+
+
+def casa7():
+    """The blue one: three windows with a balcony each, white surrounds with a blue frieze, an arched crest with a flower."""
+    k = Kit()
+    W, face, mid, step = 9.2, 8.55, 4.275, 2.95  # the pilaster at the right is its own; the one at the left belongs to casa6
+    trim, sash = 'trim', 'shutter'
+    bays = [mid - step, mid, mid + step]
+    holes, lines = [], []
+    sides = lambda c, a, b: [sorted((c + s * a, c + s * b)) for s in (-1, 1)]
+
+    # --- upper floor
+    half, floor, lintel = 0.62, 4.78, 7.71
+    for i, c in enumerate(bays):
+        op = opening(c, floor, lintel, half, 0)
+        holes.append(op)
+        k.reveal(trim, op, 0.055, -0.2)
+        lines += surround(k, trim, c, op, half, 0.84, 0.91, floor, 7.03, 8.22, (7.93, 8.15))
+        z = -0.1
+        panes = [(rect(x0, 7.3, x1, 7.65), 'glass') for x0, x1 in sides(c, 0.085, 0.55)]
+        panes += [(rect(x0, 5.7, x1, 6.97), 'glass' if (i, s) == (1, 0) else 'curtain_pale') for s, (x0, x1) in enumerate(sides(c, 0.1, 0.52))]
+        low = [rect(x0, 4.92, x1, 5.57) for x0, x1 in sides(c, 0.1, 0.52)]
+        k.wall(sash, op, [p for p, _ in panes] + low, z=z, cell=0.5)
+        for p, m in panes:
+            k.reveal(sash, p[::-1], z, z - 0.04, closed=True, cell=0.6)
+            k.wall(m, p, z=z - 0.04, cell=0.5)
+        for p in low:
+            panel(k, sash, *p[0], *p[2], z)
+        for p, _ in panes[2:]:  # glazing bars: two panes across, three up
+            x = (p[0, 0] + p[1, 0]) / 2
+            k.block(sash, (x - 0.011, 5.7, z - 0.04), (x + 0.011, 6.97, z - 0.012), skip='z- y- y+', cell=2)
+            for y in (6.12, 6.55):
+                k.block(sash, (p[0, 0], y - 0.011, z - 0.04), (p[1, 0], y + 0.011, z - 0.013), skip='z- x- x+', cell=2)
+        k.block(sash, (c - half, 7.06, z), (c + half, 7.25, z + 0.05), cell=0.7)
+        k.block(sash, (c - 0.06, floor, z), (c + 0.06, 7.06, z + 0.03), cell=0.9)
+
+        # its balcony: a thin slab on a moulding, white iron
+        a, b = c - 1.12, c + 1.12
+        k.mould(trim, [(a, 4.63), (b, 4.63)], [(0, 0), (0, 0.52), (0.03, 0.56), (0.05, 0.6), (0.12, 0.6), (0.15, 0.57), (0.15, 0)], cell=0.5)
+        k.mould(trim, [(a + 0.13, 4.42), (b - 0.13, 4.42)], [(0, 0), (0, 0.06), (0.05, 0.1), (0.1, 0.2), (0.15, 0.36), (0.21, 0.42), (0.21, 0)], cell=0.5)
+        lines += [[(a + 0.13, 4.42), (b - 0.13, 4.42)]]
+        railing(k, 'iron', a + 0.04, b - 0.04, floor, floor + 0.94, 0.53, rings=False, rail='rail')
+    for a, b in ((0, bays[0] - 1.12), (bays[0] + 1.12, bays[1] - 1.12), (bays[1] + 1.12, bays[2] - 1.12), (bays[2] + 1.12, face)):  # a string course joins the slabs
+        k.mould(trim, [(a, 4.65), (b, 4.65)], [(0, 0), (0, 0.05), (0.03, 0.07), (0.1, 0.07), (0.12, 0.05), (0.12, 0)], cell=0.6, caps=False)
+
+    # --- ground floor: two barred windows and, at the right, the door
+    half, sill, spring, rise = 0.62, 0.69, 2.61, 0.17
+    for c in bays[:2]:
+        op, top = opening(c, sill, spring, half, rise, 10), over(c, spring, half, rise)
+        holes.append(op)
+        k.reveal(trim, op, 0.055, -0.2)
+        lines += surround(k, trim, c, op, half, 0.86, 0.94, sill, 2.05, 3.28, (3.03, 3.22))
+        k.block(trim, (c - 0.88, 0.53, 0), (c + 0.88, 0.69, 0.1), cell=0.5)
+        k.block(trim, (c - half, 0.62, -0.2), (c + half, 0.69, 0.06), cell=0.5)
+        z = -0.1  # two panes over the transom; one leaf shut, the other open on the dark room
+        fan = [under(lambda x: top(x) - 0.06, x0, x1, 2.24) for x0, x1 in sides(c, 0.085, 0.55)]
+        leaf, low, gap = rect(c - 0.53, 1.66, c - 0.27, 2.0), rect(c - 0.53, 0.82, c - 0.27, 1.54), rect(c - 0.17, 0.73, c + 0.58, 2.06)
+        k.wall(sash, op, fan + [leaf, low, gap], z=z, cell=0.45)
+        for p, m in ((fan[0], 'glass'), (fan[1], 'glass'), (leaf, 'glass')):
+            k.reveal(sash, p[::-1], z, z - 0.04, closed=True, cell=0.6)
+            k.wall(m, p, z=z - 0.04, cell=0.5)
+        panel(k, sash, *low[0], *low[2], z)
+        k.reveal(sash, gap[::-1], z, z - 0.05, closed=True, cell=0.6)
+        k.block(sash, (c - half, 2.06, z), (c + half, 2.17, z + 0.04), cell=0.7)
+        hollow(k, 'dark', (c - half, 0.67, -1.25), (c + half, 2.8, z - 0.045), cell=0.8)
+        for i in range(1, 10):
+            x = c + (i - 5) * 0.124
+            k.tube('rail', [(x, sill - 0.01, -0.035), (x, top(x) + 0.01, -0.035)], 0.0115, 4, turn=math.pi / 4)
+
+    c, spring, rise = bays[2], 2.61, 0.17
+    op, top = opening(c, 0.0, spring, half, rise, 10), over(c, spring, half, rise)
+    holes.append(op)
+    k.reveal('crest', op, 0.08, -0.42)
+    lines += surround(k, trim, c, op, half, 0.92, 0.99, 0.0, 2.05, 3.28, (3.03, 3.22), hood=0.12)
+    k.mould('crest', op, [(0, 0), (0, 0.08), (0.02, 0.09), (0.17, 0.09), (0.19, 0.075), (0.19, 0)], caps=False)  # its own frame of bare stone
+    z = -0.24
+    fan = under(lambda x: top(x) - 0.07, c - 0.52, c + 0.52, 2.41, 8)
+    k.wall(sash, np.vstack([[(c - half, 2.3)], op[1:-1], [(c + half, 2.3)]]), [fan], z=z, cell=0.5)
+    k.reveal(sash, fan[::-1], z, z - 0.04, closed=True)
+    k.wall('glass', fan, z=z - 0.04, cell=0.5)
+    k.block(sash, (c - half, 2.14, z - 0.06), (c + half, 2.35, z + 0.04), skip='', cell=0.7)
+    hollow(k, 'hall', (c - 0.8, 0.06, -3.4), (c + 0.8, 2.95, -0.42), cell=0.5)
+    k.wall('dark', rect(c - 0.45, 0.06, c + 0.45, 2.3), z=-3.38, cell=0.8)
+    k.block('stone', (c - 0.8, -0.2, -0.6), (c + 0.8, 0.08, 0.1), skip='z- x- x+ y-', cell=0.4)
+    for s in (-1, 1):  # leaves folded back against the sides
+        x0, x1 = sorted((c + s * 0.61, c + s * 0.565))
+        k.block(sash, (x0, 0.09, -1.02), (x1, 2.14, -0.44), skip='y-', cell=0.6)
+        x0, x1 = sorted((c + s * 0.565, c + s * 0.55))
+        for a, b in ((0.22, 0.95), (1.08, 2.02)):
+            k.block(sash, (x0, a, -0.94), (x1, b, -0.52), skip='', cell=0.6)
+
+    # --- crest line: an arch between two piers, panels at the sides
+    r, centre = 1.14, 10.505
+    crown = arc(mid, centre, r + 0.1, 162, 18, 20)
+    outline = np.vstack([[(0, 0), (W, 0), (W, 10.86), (mid + 1.4, 10.86)], crown[::-1], [(mid - 1.4, 10.86), (0, 10.86)]])
+    k.wall('wall', outline, holes, cell=0.27, lines=lines + [[(face, 0.05), (face, 8.95)], [(0.1, 4.65), (face, 4.65)], [(0.1, 4.77), (face, 4.77)], [(0.1, 8.95), (W - 0.1, 8.95)], [(0.1, 9.3), (W - 0.1, 9.3)], [(0.1, 9.46), (W - 0.1, 9.46)], [(0.1, 9.82), (W - 0.1, 9.82)], [(0.1, 10.12), (face, 10.12)]])
+    k.block(trim, (face, 0, 0), (W, 8.95, 0.07), skip='z- y- y+', cell=0.3)
+    k.mould(trim, [(0, 8.95), (W, 8.95)], [(0, 0), (0, 0.09), (0.12, 0.09), (0.12, 0.115), (0.27, 0.115), (0.3, 0.15), (0.35, 0.15), (0.35, 0)])
+    k.mould(trim, [(0, 9.46), (W, 9.46)], [(0, 0), (0, 0.08), (0.05, 0.11), (0.09, 0.18), (0.12, 0.29), (0.14, 0.38), (0.21, 0.39), (0.23, 0.43), (0.3, 0.46), (0.33, 0.46), (0.36, 0)])
+    k.block(trim, (0, 9.8, 0), (face, 10.12, 0.06), skip='z- y-', cell=0.4)
+    for x0, x1 in ((0, 0.17), (mid - 1.43, mid - 1.18), (mid + 1.18, mid + 1.43)):
+        k.block(trim, (x0, 9.8, 0), (x1, 10.74, 0.09), skip='z- y- y+', cell=0.5)
+    for s in (-1, 1):
+        x = mid + s * 1.305
+        k.block(trim, (x - 0.165, 10.65, 0), (x + 0.165, 10.75, 0.12), cell=0.5)
+    cap = [(0, 0), (0, 0.06), (0.03, 0.1), (0.13, 0.12), (0.18, 0.08), (0.18, -0.3)]
+    k.mould(trim, [(0, 10.72), (mid - 1.27, 10.72)], cap)
+    k.mould(trim, [(mid + 1.27, 10.72), (face, 10.72)], cap)
+    k.mould(trim, arc(mid, centre, r, 170, 10, 26), [(0, 0), (0, 0.035), (0.075, 0.045), (0.085, 0.09), (0.18, 0.1), (0.215, 0.07), (0.215, -0.3)], cell=1)
+    k.block(trim, (face, 9.8, -0.34), (W, 10.93, 0.1), skip='y-', cell=0.5)  # the pier over the pilaster
+    k.block(trim, (face - 0.04, 10.9, -0.38), (W, 11.02, 0.14), skip='', cell=0.5)
+    for x in ((0.17 + mid - 1.43) / 2, (face + mid + 1.43) / 2):  # in each panel a long ornament, thicker in the middle
+        k.raised('crest', points([(x - 0.84, 10.41), (x - 0.66, 10.34), (x + 0.66, 10.34), (x + 0.84, 10.41), (x + 0.66, 10.48), (x - 0.66, 10.48)]), 0, 0.025, cell=0.5)
+        k.ball('crest', (x, 10.41, 0.02), (0.2, 0.145, 0.045), 12, 6)
+        for s in (-1, 1):
+            for q, w, h in ((0.33, 0.17, 0.115), (0.59, 0.14, 0.09)):
+                k.ball('crest', (x + s * q, 10.41, 0.022), (w, h, 0.034), 8, 4)
+    ring = arc(mid, 10.9, 0.36, 360, 0, 28)[:-1]
+    k.mould(trim, ring, [(0, 0.02), (0, 0.06), (0.04, 0.075), (0.06, 0.055), (0.08, 0.085), (0.12, 0.085), (0.14, 0.05), (0.14, 0)], closed=True, cell=1)
+    k.wall('crest', ring[::-1], z=0.022, cell=0.25)
+    k.ball(trim, (mid, 10.9, 0.03), (0.065, 0.065, 0.045), 10, 5)
+    for q in range(8):
+        petal(k, trim, (mid, 10.9, 0.03), math.radians(90 + 45 * q), 0.07, 0.34, 0.075, 0.5)
+
+    # --- body; the roof stays below the parapet and nobody sees it
+    k.block('wall_side', (0, 0, -14), (W, 10.4, -0.02), skip='y- y+ z+', cell=2.5)
+    k.block('mortar', (0, 10.0, -14), (W, 10.1, -0.02), skip='y- z+ x- x+', cell=3)
+    return k
+
+
 COLOURS = {
     'casa5': {'wall': '#CCC7BA', 'trim': '#E2DBCC', 'wall_side': '#b9a988', 'wood': '#56423F', 'glass': '#15181b', 'balustrade': '#5E443C', 'scroll': '#CDB79A', 'salmon': '#D2B3A2', 'stone': '#8d857a',
               'cement': '#8E877D', 'tile': '#9A5F45', 'mortar': '#A79E92', 'crest': '#B9A68C', 'crest_blue': '#3D5478', 'crest_red': '#8C5A48', 'crest_green': '#6F7D4E'},
     'casa6': {'wall': '#8F3A45', 'trim': '#E9E1D3', 'wall_side': '#8a7f74', 'shutter': '#E5E0C8', 'curtain': '#CFC8AE', 'curtain_pale': '#D5D8D6', 'glass': '#15181b', 'iron': '#76746e',
               'rail': '#C9C4B8', 'hall': '#B9AF98', 'dark': '#171412', 'stone': '#8d857a', 'tile': '#AB7254', 'mortar': '#B8B0A4'},
+    'casa7': {'wall': '#7B9ABA', 'trim': '#E6E1D6', 'wall_side': '#9b9184', 'shutter': '#E4E0D4', 'curtain_pale': '#C9CCC8', 'glass': '#15181b', 'iron': '#C4C5C0', 'rail': '#D2D1CA',
+              'hall': '#9C9385', 'dark': '#171412', 'stone': '#8d857a', 'mortar': '#8f877b', 'crest': '#D6C3B2'},
 }
 # builder, place on the street, width, and the height its relief and wear are drawn to (the same as in ../materials.js)
-HOUSES = {'casa5': (casa5, -20.3, 20.3, 14.5), 'casa6': (casa6, 0.0, 17.5, 14.5)}
+HOUSES = {'casa5': (casa5, -20.3, 20.3, 14.5), 'casa6': (casa6, 0.0, 17.5, 14.5), 'casa7': (casa7, 17.5, 9.2, 14.5)}
 
 
 def main(argv):
@@ -717,7 +893,8 @@ def main(argv):
         if folder:
             front(name, folder, lo, hi)
         if '--relief' in argv:
-            relief(name, x, x + width, top)
+            # some 110 pixels a metre, so that every wear map has the same grain; the two wide ones were drawn to 2048
+            relief(name, x, x + width, top, 2048 if width > 17 else round(width * 111 / 16) * 16)
         if '--draft' not in argv:
             samples = int(argv[argv.index('--samples') + 1]) if '--samples' in argv else 1024
             finish(ob, MODELS / f'{name}.glb', samples, WORK / 'sky.exr', skip=(name,))

@@ -5,6 +5,7 @@ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
 const MODELS = {
   casa5: new URL('./models/casa5.glb', import.meta.url).href,
   casa6: new URL('./models/casa6.glb', import.meta.url).href,
+  casa7: new URL('./models/casa7.glb', import.meta.url).href,
   rua: new URL('./models/rua.glb', import.meta.url).href,
   vizinhas: new URL('./models/vizinhas.glb', import.meta.url).href,
 }
@@ -20,6 +21,7 @@ const PAIRS = {
 const SINGLE = {
   casa5_wear: new URL('./maps/casa5_wear.webp', import.meta.url).href,
   casa6_wear: new URL('./maps/casa6_wear.webp', import.meta.url).href,
+  casa7_wear: new URL('./maps/casa7_wear.webp', import.meta.url).href,
   sky: new URL('./maps/sky.webp', import.meta.url).href,
   window: new URL('./maps/window.webp', import.meta.url).href,
   ripples: new URL('./maps/ripples.webp', import.meta.url).href,

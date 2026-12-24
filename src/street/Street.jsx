@@ -27,7 +27,7 @@ const SHADOW = { x: 74, y: 21, near: 1, far: 260 } // half width and height of t
 
 function build(assets, tier, gl) {
   const root = new THREE.Group()
-  for (const name of ['casa5', 'casa6', 'rua', 'vizinhas']) root.add(dress(assets.scenes[name], name, assets))
+  for (const name of ['casa5', 'casa6', 'casa7', 'rua', 'vizinhas']) root.add(dress(assets.scenes[name], name, assets))
   const plants = buildPlants(tier)
   const water = buildWater(assets, tier !== 'low'), sky = buildSky(assets)
   const sun = new THREE.DirectionalLight(new THREE.Color().setRGB(1, sunLight.y / sunLight.x, sunLight.z / sunLight.x), sunLight.x)
