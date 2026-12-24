@@ -267,7 +267,7 @@ def main(argv):
         print(f'{name}: {np.round(lo, 1)} to {np.round(hi, 1)}, {verts} vertices, {tris} triangles')
         ob = k.to_object(name, paints[name])
         if '--draft' not in argv:
-            finish(ob, MODELS / f'{name}.glb', samples, WORK / 'sky.exr', skip=('ground', 'river') if name == 'rua' else ('casa4', 'casa7'))
+            finish(ob, MODELS / f'{name}.glb', samples, WORK / 'sky.exr', skip=('ground', 'river') if name == 'rua' else tuple(f'casa{n}' for n in ROW))
 
 
 if __name__ == '__main__':

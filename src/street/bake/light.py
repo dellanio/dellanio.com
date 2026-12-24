@@ -143,6 +143,14 @@ def dawn(path):
     return bg
 
 
+# the whole row as plain volumes: from x to x, height of the walls (not of roofs set back from them), paint
+ROW = {
+    'casa1': (-57.5, -49.3, 12.6, '#D3A798'), 'casa2': (-49.3, -41.6, 16.6, '#B3ABA2'), 'casa3': (-41.6, -33.4, 16.4, '#C0C4B9'), 'casa4': (-33.4, -20.3, 13.6, '#C0D9E0'),
+    'casa5': (-20.3, 0.0, 10.4, '#CCC7BA'), 'casa6': (0.0, 17.5, 10.7, '#8F3A45'), 'casa7': (17.5, 26.7, 10.9, '#7B9ABA'), 'casa8': (26.7, 34.3, 10.9, '#B5B9C4'),
+    'casa9': (34.3, 44.0, 10.6, '#C1A9AC'), 'casa10': (44.0, 52.1, 14.6, '#D2BE6A'), 'casa11': (52.1, 59.8, 15.0, '#C3D8B8'), 'casa12': (59.8, 85.1, 17.4, '#A6BCC2'),
+}
+
+
 def surroundings(skip=()):
     """Plain volumes that shade the piece being lit and throw light back at it."""
     from kit import Kit
@@ -152,10 +160,10 @@ def surroundings(skip=()):
         k.block('road', (-90, -0.3, 3.2), (90, -0.12, 16.2), skip='y- z- z+', cell=99)
         k.block('earth', (-90, -2, 16.2), (90, 0.0, 22), skip='y- z-', cell=99)
     k.block('river', (-200, -3, 22.6), (200, -1.5, 142), skip='y- z- z+ x- x+', cell=999)
-    for name, x0, x1, h, colour in (('casa4', -33.4, -20.32, 15.5, 'blue'), ('casa7', 17.52, 26.7, 11, 'blue'), ('casa5', -20.3, 0, 10.4, 'pale'), ('casa6', 0, 17.5, 10.7, 'red')):
+    for name, (x0, x1, h, _) in ROW.items():
         if name not in skip:
-            k.block(colour, (x0, 0, -14), (x1, h, 0), skip='y- z-', cell=99)
-    return k.to_object('around', {'walk': '#978D82', 'road': '#5A5957', 'earth': '#947C65', 'river': '#35342e', 'blue': '#A9BFCB', 'pale': '#CCC7BA', 'red': '#8F3A45'})
+            k.block(name, (x0 + 0.02, 0, -14), (x1 - 0.02, h, 0), skip='y- z-', cell=99)
+    return k.to_object('around', {'walk': '#978D82', 'road': '#5A5957', 'earth': '#947C65', 'river': '#35342e', **{name: colour for name, (*_, colour) in ROW.items()}})
 
 
 def bake(ob, kind, passes, samples):

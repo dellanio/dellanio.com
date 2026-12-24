@@ -54,9 +54,13 @@ conferidos. Ficaram de fora: pessoas, carros, a placa da agência na casa 6 e o 
 sh src/street/bake/run.sh sky.py  <pasta>/blender/aurora/sky.exr --width 3072 --seconds 60
 sh src/street/bake/run.sh sky.py  <pasta>/blender/aurora/window.exr --window --width 4096 --samples 400 --seconds 420
 sh src/street/bake/run.sh houses.py casa5 casa6 --relief      # e de novo sem --relief para gravar os modelos
-sh src/street/bake/run.sh ground.py rua vizinhas
+sh src/street/bake/run.sh ground.py rua                         # um de cada vez: ver abaixo
+sh src/street/bake/run.sh ground.py vizinhas
 python src/street/bake/maps.py                                 # texturas, desgaste, céu e ondas
 ```
+
+`rua` e `vizinhas` vão em comandos separados: as cores dos prédios do fundo saem de um sorteio, e pedir os dois juntos
+muda o sorteio e troca as cores já aprovadas.
 
 `run.sh` dá ao Blender uma pasta de usuário só destes scripts. Sem isso, o Blender apaga as bibliotecas Python das
 extensões instaladas no perfil normal (ele as repõe na próxima abertura).
@@ -78,10 +82,10 @@ extensões instaladas no perfil normal (ele as repõe na próxima abertura).
 ## Como acrescentar uma casa
 
 1. `bake/houses.py`: uma função `casaN()` com as peças do `Kit`, com `x = 0` no canto esquerdo e a parede em `z = 0`; as
-   tintas em `COLOURS`; lugar e largura em `HOUSES`. A altura gravada no relevo é fixa em 14,5 m (`relief(...)`, em
-   `main`): as casas mais altas precisam da sua.
+   tintas em `COLOURS`; lugar e largura em `HOUSES`. O último número de `HOUSES` é a altura gravada no
+   relevo, igual à de `materials.js`: 14,5 m nas casas baixas, mais nas altas.
 2. `bake/ground.py`: tirar a casa de `ROW` (o volume simples) e refazer `vizinhas`. O começo de cada casa em `x` está lá.
-3. `bake/light.py`: incluir o volume dela em `surroundings`, para fazer sombra e rebater luz nas vizinhas.
+3. `bake/light.py`: acertar altura e cor dela em `ROW`, o volume que faz sombra e rebate luz nas vizinhas.
 4. `bake/maps.py`: idade da pintura em `HOUSES`, para o desgaste.
 5. `assets.js` (modelo e desgaste), `materials.js` (`HOUSES`: x, base, largura e a mesma altura do relevo; `PARTS`, se
    houver peça nova) e `Street.jsx` (lista de modelos em `build`).

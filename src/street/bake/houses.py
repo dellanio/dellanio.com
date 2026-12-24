@@ -696,7 +696,8 @@ COLOURS = {
     'casa6': {'wall': '#8F3A45', 'trim': '#E9E1D3', 'wall_side': '#8a7f74', 'shutter': '#E5E0C8', 'curtain': '#CFC8AE', 'curtain_pale': '#D5D8D6', 'glass': '#15181b', 'iron': '#76746e',
               'rail': '#C9C4B8', 'hall': '#B9AF98', 'dark': '#171412', 'stone': '#8d857a', 'tile': '#AB7254', 'mortar': '#B8B0A4'},
 }
-HOUSES = {'casa5': (casa5, -20.3, 20.3), 'casa6': (casa6, 0.0, 17.5)}  # builder, place on the street, width
+# builder, place on the street, width, and the height its relief and wear are drawn to (the same as in ../materials.js)
+HOUSES = {'casa5': (casa5, -20.3, 20.3, 14.5), 'casa6': (casa6, 0.0, 17.5, 14.5)}
 
 
 def main(argv):
@@ -704,7 +705,7 @@ def main(argv):
     folder = argv[argv.index('--view') + 1] if '--view' in argv else None
     from light import WORK, fresh, front, finish, relief
     for name in names:
-        build, x, width = HOUSES[name]
+        build, x, width, top = HOUSES[name]
         fresh()
         k = Kit()
         k.join(build(), (x, 0, 0))
@@ -716,7 +717,7 @@ def main(argv):
         if folder:
             front(name, folder, lo, hi)
         if '--relief' in argv:
-            relief(name, x, x + width, 14.5)
+            relief(name, x, x + width, top)
         if '--draft' not in argv:
             samples = int(argv[argv.index('--samples') + 1]) if '--samples' in argv else 1024
             finish(ob, MODELS / f'{name}.glb', samples, WORK / 'sky.exr', skip=(name,))
