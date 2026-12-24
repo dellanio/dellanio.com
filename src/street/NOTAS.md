@@ -1,7 +1,7 @@
 # Rua da Aurora: de onde vem cada coisa
 
 Etapa 1 (amostra aprovada): casas 5 (o palácio creme) e 6 (a vermelha), rua, beira do rio, água e amanhecer.
-Etapa 2, em andamento: as outras dez casas. Prontas: 3 (a de quatro andares), 4 (a azul bem clara), 7 (a azul), 8 (a de azulejo), 9 (a rosa), 10 (a amarela),
+Etapa 2, em andamento: as outras dez casas. Prontas: 2 (a de reboco gasto), 3 (a de quatro andares), 4 (a azul bem clara), 7 (a azul), 8 (a de azulejo), 9 (a rosa), 10 (a amarela),
 11 (a menta) e 12 (o prédio público azul).
 A página é `rua.html` e só existe no servidor local (`npm run dev`); não entra em `npm run build`.
 
@@ -75,6 +75,10 @@ relevo, com o alto escurecido pelo tempo. Na foto a frente tem uns 7,4 m e na ba
 janelas no tamanho da foto e pilastras uns 10% mais largas. O topo do frontão ficou a 20,3 m, como nas duas fotos; a
 Prefeitura registra 18,9 m, que é a altura dos postes das pontas.
 
+**Casa 2**: três andares; em cima, janelas de guilhotina de vidros miúdos; no térreo, um portão largo de enrolar, aberto nas
+duas fotos, e uma porta estreita. A cumeeira fica a uns 12 m da fachada e a 19 m do chão: a perspectiva da foto 5 e a
+Prefeitura (19,1 m) concordam.
+
 ## O que foi deduzido, porque nenhuma foto mostra bem
 
 - **Casa 6**: o desenho dos anéis no alto da grade da sacada; o corredor atrás do portão; a divisão exata dos vidros.
@@ -99,6 +103,8 @@ Prefeitura registra 18,9 m, que é a altura dos postes das pontas.
 - **Casa 3**: o miolo dos relevos (a roseta das pilastras, a guirlanda sob as janelas do alto, o brasão do frontão e a
   concha sob as sacadas), onde as fotos só mostram o contorno; o ferro da sacada de baixo; as almofadas das portas; a
   primeira janela do térreo, tapada por um painel pintado em 2022, que ficou de fora.
+- **Casa 2**: o interior do portão; a divisão dos vidros das portas da sacada, escuras nas duas fotos; os anéis da grade; onde
+  cai cada mancha do reboco.
 - **Rua**: altura e fiação dos postes, tampas e remendos do asfalto, a grama em cada ponto da beira.
 - **Luz**: o sol a 13° de altura e 38° para o norte é uma manhã possível de abril ou agosto, escolhida porque dá
   relevo às fachadas. O céu é calculado, não é fotografia.
@@ -107,12 +113,13 @@ Prefeitura registra 18,9 m, que é a altura dos postes das pontas.
 
 ## O que ainda é volume simples
 
-As casas 1 e 2 têm só largura, altura, cor e número de vãos aproximados; os prédios do fundo são blocos com
+A casa 1 tem só largura, altura, cor e número de vãos aproximados; os prédios do fundo são blocos com
 janelas desenhadas. A Ponte Princesa Isabel está no lugar, mas o número de arcos, a altura e os postes dela não foram
 conferidos. Ficaram de fora: pessoas, carros, o abrigo de ônibus, a placa da agência na casa 6 e, na casa 7, o letreiro,
 a faixa e a luminária da porta; na casa 8, a plaquinha ao lado da porta e o painel pintado que a cobre; na
 casa 9, a placa de pedra com letras, as duas luminárias e um cartaz; na casa 11, o letreiro, o brasão e os cartazes ao lado da entrada; na casa 12, o
-letreiro do alto e os dois emblemas da quina; na casa 4, o letreiro e a construção branca que aparece atrás do telhado.
+letreiro do alto e os dois emblemas da quina; na casa 4, o letreiro e a construção branca que aparece atrás do telhado; na
+casa 2, os letreiros.
 
 ## Como refazer
 
@@ -165,4 +172,3 @@ vãos em `ROW` foi aproximado e em alguns casos discorda desta lista: **confira 
 | Casa | O que se vê |
 |---|---|
 | 1 | esquina modernizada: andar de cima pêssego com duas janelas quadradas de moldura branca; abaixo, grade branca de faixas e pilares com janelas de venezianas; portas de enrolar na rua; cornija branca simples |
-| 2 | reboco envelhecido; três vãos por andar, com arco abatido nos dois andares de cima; sacada de ferro comprida no primeiro; porta larga de enrolar e porta estreita no térreo; telhado alto e íngreme atrás |

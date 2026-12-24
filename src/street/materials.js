@@ -36,7 +36,7 @@ const PARTS = {
 }
 const HOUSES = { casa5: [-20.3, 0, 20.3, 14.5], casa6: [0, 0, 17.5, 14.5], casa7: [17.5, 0, 9.2, 14.5],
   casa8: [26.7, 0, 7.6, 14.5], casa9: [34.3, 0, 9.7, 14.5], casa10: [44.0, 0, 8.1, 15.5], casa11: [52.1, 0, 7.7, 15.5],
-  casa12: [59.8, 0, 25.3, 18.5], casa4: [-33.4, 0, 13.1, 15.5], casa3: [-41.6, 0, 8.2, 20.5] } // what each wear map covers
+  casa12: [59.8, 0, 25.3, 18.5], casa4: [-33.4, 0, 13.1, 15.5], casa3: [-41.6, 0, 8.2, 20.5], casa2: [-49.3, 0, 7.7, 14.5] } // what each wear map covers
 const SHADOWLESS = /^(tower|far_bank|glass|curtain|dark|hall|walk|road|earth|bank|drain|pebble)/
 
 function make(model, name, assets) {

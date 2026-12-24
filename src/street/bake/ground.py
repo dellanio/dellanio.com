@@ -205,10 +205,9 @@ def bridge(x=115.0, wide=16.0, spans=7):
 #        x      width top   floors bays  extras; heights and widths measured, see the design document
 ROW = {
     1: (-57.5, 8.2, 12.6, 3, 2, {}),
-    2: (-49.3, 7.7, 16.6, 4, 3, dict(balcony=(1,))),
 }
-PLAIN = {'wall1': '#D3A798', 'wall2': '#B3ABA2', 
-         'sash1': '#d8d2c4', 'sash2': '#6b5a50', 
+PLAIN = {'wall1': '#D3A798', 'sash1': '#d8d2c4', 
+         
          'frame': '#E2DBCC', 'glass': '#15181b', 'iron': '#4d4a46', 'side': '#9b9184', 'tile': '#AB7254', 'mortar': '#8f877b',
          'tower0': '#b9b2a4', 'tower1': '#a38f63', 'tower2': '#c9c4b8', 'tower3': '#8f979c', 'far_bank': '#6e6354', 'bridge': '#b3a896', 'globe': '#ece8dd'}
 GROUND = {'walk': '#978D82', 'road': '#5A5957', 'stone': '#8b8378', 'earth': '#947C65', 'coping': '#7a6b58', 'bank': '#7D7062', 'drain': '#1c1916', 'pebble': '#5c5145', 'block': '#9a9184', 'post': '#7d8386', 'globe': '#ece8dd',

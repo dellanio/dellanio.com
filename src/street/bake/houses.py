@@ -1835,6 +1835,75 @@ def casa3():
     return k
 
 
+def casa2():
+    """The worn one: bare stained plaster, sash windows, a long iron balcony, a wide workshop door and a tall roof behind."""
+    k = Kit()
+    W = 7.7
+    sash, grey = 'shutter', 'trim2'
+    bays = [1.4, 3.88, 6.38]
+    holes, half, rise = [], 0.59, 0.17
+    sides = lambda c, a, b: [sorted((c + s * a, c + s * b)) for s in (-1, 1)]
+
+    # --- top floor: sash windows of small panes, set almost flush in the plaster
+    for c in bays:
+        op, top = opening(c, 9.86, 11.66, half, rise, 10), over(c, 11.66, half, rise)
+        holes.append(op)
+        k.reveal('wall', op[[*range(len(op)), 0]], 0, -0.16)
+        z, lid = -0.1, lambda x: top(x) - 0.07
+        fill(k, sash, op, [(under(lid, c - 0.52, c + 0.52, 9.94, 8), 'glass')], z=z)
+        for x in (-0.26, 0, 0.26):
+            k.block(sash, (c + x - 0.014, 9.94, z - 0.04), (c + x + 0.014, lid(c + x), z - 0.01), skip='z- y- y+', cell=2)
+        for y, h in ((10.36, 0.014), (10.8, 0.035), (11.14, 0.014), (11.48, 0.014)):
+            k.block(sash, (c - 0.52, y - h, z - 0.04), (c + 0.52, y + h, z - (0.011 if h < 0.03 else -0.015)), skip='z- x- x+', cell=2)
+
+    # --- first floor: French windows deep in the wall, and the balcony
+    for c in bays:
+        op, top = opening(c, 4.55, 7.13, half, rise, 10), over(c, 7.13, half, rise)
+        holes.append(op)
+        z = -0.3
+        k.reveal('wall', op, 0, z - 0.05)
+        fan = [(under(lambda x: top(x) - 0.08, x0, x1, 6.72), 'glass') for x0, x1 in sides(c, 0.05, 0.5)]
+        leaf = [(rect(x0, 5.42, x1, 6.5), 'glass') for x0, x1 in sides(c, 0.08, 0.5)]
+        fill(k, sash, op, fan + leaf, [rect(x0, 4.7, x1, 5.28) for x0, x1 in sides(c, 0.08, 0.5)], z)
+        for p, _ in leaf:
+            glazing(k, sash, p, 1, 3, z)
+        k.block(sash, (c - half, 6.56, z), (c + half, 6.67, z + 0.05), cell=0.7)
+        k.block(sash, (c - 0.03, 4.55, z), (c + 0.03, 6.56, z + 0.025), cell=0.9)
+    k.mould(grey, [(0.06, 4.3), (W - 0.06, 4.3)], [(0, 0), (0, 0.58), (0.03, 0.62), (0.2, 0.62), (0.25, 0.58), (0.25, 0)], cell=0.5)
+    k.mould(grey, [(0.2, 4.02), (W - 0.2, 4.02)], [(0, 0), (0, 0.08), (0.08, 0.14), (0.18, 0.34), (0.24, 0.44), (0.29, 0.46), (0.29, 0)], cell=0.6)
+    railing(k, 'iron', 0.12, W - 0.12, 4.55, 5.5, 0.55, gap=0.125, bar=0.0095)
+
+    # --- ground floor: the workshop stands open, its shutter rolled up; at the right a narrow door
+    wide = rect(0.5, 0, 4.78, 3.0)[[0, 3, 2, 1]]
+    holes.append(wide)
+    k.reveal('wall', wide, 0, -0.4)
+    k.block(grey, (0.5, 2.72, -0.42), (4.78, 3.0, -0.16), skip='z- y+ x- x+', cell=0.6)
+    hollow(k, 'hall', (0.3, 0.02, -7.5), (4.98, 3.3, -0.4), cell=0.8)
+    k.wall('dark', rect(0.9, 0.02, 2.3, 2.3), z=-7.48, cell=0.9)
+    c, z = 6.28, -0.26
+    op, top = opening(c, 0, 2.36, 0.57, 0.14, 8), over(c, 2.36, 0.57, 0.14)
+    holes.append(op)
+    k.reveal('wall', op, 0, z - 0.05)
+    fan = [(under(lambda x: top(x) - 0.07, x0, x1, 2.12), 'glass') for x0, x1 in sides(c, 0.05, 0.49)]
+    fill(k, sash, op, fan, [rect(x0, a, x1, b) for x0, x1 in sides(c, 0.08, 0.49) for a, b in ((0.2, 0.9), (1.05, 1.92))], z)
+    k.block(sash, (c - 0.57, 1.98, z), (c + 0.57, 2.08, z + 0.05), cell=0.7)
+    k.block(sash, (c - 0.03, 0.05, z), (c + 0.03, 1.98, z + 0.025), cell=0.9)
+    k.block('stone', (c - 0.65, -0.2, -0.3), (c + 0.65, 0.06, 0.06), skip='z- x- x+ y-', cell=0.4)
+
+    # --- the plaster, with a greyer band at the foot, and a plain strip down the left edge
+    backing(k, W, 14.1, holes)
+    k.wall('wall', rect(0, 0, W, 14.14), holes, cell=0.36, lines=[[(0.2, 4.02), (W - 0.2, 4.02)], [(0.0, 1.6), (0.5, 1.6)], [(4.78, 1.6), (5.7, 1.6)], [(6.86, 1.6), (W, 1.6)]])
+    for a, b in ((0.0, 0.48), (4.8, 5.69), (6.87, W)):
+        k.wall('wall2', rect(a, 0, b, 1.6), z=0.015, cell=0.4)
+    k.block('trim', (0, 4.6, 0), (0.33, 14.14, 0.03), skip='z- y- y+ x-', cell=0.5)
+    k.block(grey, (0, 14.12, -0.35), (W, 14.26, 0.07), skip='x- x+', cell=0.6)
+
+    # --- a deep house: the ridge is twelve metres back
+    ridged(k, 0, W, (14.2, -0.4), (18.95, -12.0), (14.2, -23.6), 13.9)
+    k.block('wall_side', (0, 0, -23.9), (W, 14.0, -0.1), skip='y- y+ z+', cell=3)
+    return k
+
+
 COLOURS = {
     'casa5': {'wall': '#CCC7BA', 'trim': '#E2DBCC', 'wall_side': '#b9a988', 'wood': '#56423F', 'glass': '#15181b', 'balustrade': '#5E443C', 'scroll': '#CDB79A', 'salmon': '#D2B3A2', 'stone': '#8d857a',
               'cement': '#8E877D', 'tile': '#9A5F45', 'mortar': '#A79E92', 'crest': '#B9A68C', 'crest_blue': '#3D5478', 'crest_red': '#8C5A48', 'crest_green': '#6F7D4E'},
@@ -1856,11 +1925,13 @@ COLOURS = {
               'dark': '#171412', 'stone': '#8d857a', 'mortar': '#8f877b', 'tile': '#AB7254'},
     'casa3': {'wall': '#C0C4B9', 'trim': '#CCCEC4', 'cement': '#8F8E87', 'wall_side': '#8f8a80', 'shutter': '#C6C4B4', 'glass': '#15181b', 'iron': '#55565A', 'rail': '#5F6064', 'dark': '#171412',
               'stone': '#8d857a', 'mortar': '#8f877b'},
+    'casa2': {'wall': '#B3ABA2', 'wall2': '#9DA0A1', 'trim': '#B4B2AE', 'trim2': '#7E7973', 'wall_side': '#9b9184', 'shutter': '#6B5A50', 'glass': '#15181b', 'iron': '#4A3F3C', 'rail': '#50443F',
+              'hall': '#85827B', 'dark': '#171412', 'stone': '#8d857a', 'tile': '#AB7254'},
 }
 # builder, place on the street, width, and the height its relief and wear are drawn to (the same as in ../materials.js)
 HOUSES = {'casa5': (casa5, -20.3, 20.3, 14.5), 'casa6': (casa6, 0.0, 17.5, 14.5), 'casa7': (casa7, 17.5, 9.2, 14.5), 'casa8': (casa8, 26.7, 7.6, 14.5), 'casa9': (casa9, 34.3, 9.7, 14.5),
           'casa10': (casa10, 44.0, 8.1, 15.5), 'casa11': (casa11, 52.1, 7.7, 15.5), 'casa12': (casa12, 59.8, 25.3, 18.5),
-          'casa4': (casa4, -33.4, 13.1, 15.5), 'casa3': (casa3, -41.6, 8.2, 20.5)}
+          'casa4': (casa4, -33.4, 13.1, 15.5), 'casa3': (casa3, -41.6, 8.2, 20.5), 'casa2': (casa2, -49.3, 7.7, 14.5)}
 
 
 def main(argv):

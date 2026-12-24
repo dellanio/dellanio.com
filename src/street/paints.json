@@ -154,6 +154,21 @@
   "stone": "#8d857a",
   "mortar": "#8f877b"
  },
+ "casa2": {
+  "wall": "#B3ABA2",
+  "wall2": "#9DA0A1",
+  "trim": "#B4B2AE",
+  "trim2": "#7E7973",
+  "wall_side": "#9b9184",
+  "shutter": "#6B5A50",
+  "glass": "#15181b",
+  "iron": "#4A3F3C",
+  "rail": "#50443F",
+  "hall": "#85827B",
+  "dark": "#171412",
+  "stone": "#8d857a",
+  "tile": "#AB7254"
+ },
  "rua": {
   "walk": "#978D82",
   "road": "#5A5957",
@@ -174,9 +189,7 @@
  },
  "vizinhas": {
   "wall1": "#D3A798",
-  "wall2": "#B3ABA2",
   "sash1": "#d8d2c4",
-  "sash2": "#6b5a50",
   "frame": "#E2DBCC",
   "glass": "#15181b",
   "iron": "#4d4a46",
