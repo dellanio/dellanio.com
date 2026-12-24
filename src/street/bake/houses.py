@@ -979,6 +979,7 @@ def casa7():
     r, centre = 1.14, 10.505
     crown = arc(mid, centre, r + 0.1, 162, 18, 20)
     outline = np.vstack([[(0, 0), (W, 0), (W, 10.86), (mid + 1.4, 10.86)], crown[::-1], [(mid - 1.4, 10.86), (0, 10.86)]])
+    backing(k, W, 10.8, holes)
     k.wall('wall', outline, holes, cell=0.27, lines=lines + [[(face, 0.05), (face, 8.95)], [(0.1, 4.65), (face, 4.65)], [(0.1, 4.77), (face, 4.77)], [(0.1, 8.95), (W - 0.1, 8.95)], [(0.1, 9.3), (W - 0.1, 9.3)], [(0.1, 9.46), (W - 0.1, 9.46)], [(0.1, 9.82), (W - 0.1, 9.82)], [(0.1, 10.12), (face, 10.12)]])
     k.block(trim, (face, 0, 0), (W, 8.95, 0.07), skip='z- y- y+', cell=0.3)
     k.block(trim, (face - 0.02, 8.83, 0), (W, 8.95, 0.1), skip='z- y+', cell=0.5)
@@ -1107,6 +1108,7 @@ def casa8():
 
     # --- the wall, its pilaster, the cornice and the plain parapet
     lines += [[(0.0, 4.65), (face, 4.65)], [(0.0, 4.77), (face, 4.77)]]
+    backing(k, W, 10.8, holes)
     k.wall('azulejo', rect(0, 0, face, 9.14), holes, cell=0.27, lines=lines)
     k.block(trim, (face, 0, -0.02), (W, 9.14, 0.07), skip='z- y- y+', cell=0.3)
     k.block(trim, (face - 0.02, 8.95, 0), (W, 9.14, 0.1), skip='z- y+', cell=0.5)
@@ -1193,6 +1195,7 @@ def casa9():
             k.block(sash, (c - 0.03, 0.07, z), (c + 0.03, 1.95, z + 0.02), cell=0.9)
 
     # --- the wall and its cornice, all across
+    backing(k, W, 10.9, holes)
     k.wall('wall', rect(0, 0, W, 9.0), holes, cell=0.27, lines=lines)
     k.mould(trim, [(0, 8.96), (W, 8.96)], [(0, 0), (0, 0.04), (0.02, 0.055), (0.24, 0.055), (0.25, 0.08), (0.29, 0.1), (0.33, 0.1), (0.34, 0.06)], cell=0.4, caps=False)
     k.block(trim, (0, 9.28, 0), (W, 9.64, 0.06), skip='z- y- y+ x- x+', cell=0.4)
@@ -1406,6 +1409,7 @@ def casa11():
         k.block(trim, (c - 0.7, 10.29, -0.2), (c + 0.7, foot + 0.01, 0.09), cell=0.5)
 
     # --- wall and crown; the white strip beside house 12 stops half way down
+    backing(k, W, 14.8, holes)
     k.wall('wall', rect(0, 0, W, 13.26), holes, cell=0.3, lines=lines)
     k.block(trim, (7.33, 7.75, 0), (W, 13.24, 0.06), skip='z- y+', cell=0.4)
     tall_crown(k, W, ((2.05, 2.47), (4.64, 5.05), (7.25, W)), ((0, 2.05), (2.47, 4.64), (5.05, 7.25)))
@@ -1476,6 +1480,7 @@ def casa12():
         k.block('trim4', (a, 0, 0), (b, 1.32, 0.38), skip='z- y-', cell=0.4)
 
     # --- the wall, the grey attic and its band
+    backing(k, W, 17.8, holes + high)
     k.wall('wall', rect(0, 0, W, attic + 0.02), holes, cell=0.36, lines=lines)
     k.wall('wall2', rect(0, attic, W, 16.08), high, cell=0.4)
     k.block('wall2', (0, 16.04, -0.3), (W + 0.025, 17.9, 0.06), skip='z- x+', cell=0.45)
@@ -1579,9 +1584,9 @@ def casa4():
     k.mould(trim, [(0.3, 3.98), (12.4, 3.98)], [(0, 0), (0, 0.07), (0.05, 0.16), (0.11, 0.36), (0.16, 0.48), (0.19, 0.5), (0.19, 0)], cell=0.6)
     lines += [[(0.3, 3.98), (12.4, 3.98)], [(0.27, 8.53), (12.55, 8.53)]]
 
-    # --- ground floor: three windows, and two doors in the third and fourth bays
+    # --- ground floor: four windows, and the door in the middle
     for i, c in enumerate(bays):
-        door = i in (2, 3)
+        door = i == 2
         foot = 0.0 if door else 0.62
         op, top = dressed(c, foot, 2.31, 0.0 if door else 0.44)
         fan = [(under(lambda x: top(x) - 0.09, x0, x1, 1.92), 'glass') for x0, x1 in sides(c, 0.06, 0.53)]
@@ -1600,7 +1605,8 @@ def casa4():
         k.block(sash, (c - 0.03, foot, z), (c + 0.03, 1.78, z + 0.025), cell=0.9)
 
     # --- wall, corner strips and cornice
-    k.wall('wall', rect(0, 0, W, 13.1), holes, cell=0.32, lines=lines)
+    backing(k, W, 13.6, holes)
+    k.wall('wall', rect(0, 0, W, 13.1), holes, cell=0.36, lines=lines)
     k.block(trim, (0, 0, 0), (0.27, 12.66, 0.06), skip='z- y- y+ x-', cell=0.4)
     for x0, x1 in ((12.55, 12.72), (12.93, W)):  # the one at the right has a sunk stripe
         k.block(trim, (x0, 0, 0), (x1, 12.66, 0.06), skip='z- y- y+', cell=0.4)
@@ -1629,11 +1635,11 @@ def casa4():
     k.raised(trim, ring, 0.02, 0.05, cell=0.5)
     k.ball(trim, (mid, 15.05, 0.05), (0.11, 0.14, 0.04), 10, 5)
     k.lathe(trim, [(0.12, 15.55), (0.13, 15.66), (0.07, 15.72), (0.05, 15.82), (0.0, 16.02)], (mid, 0, -0.08), 10)
-    for x in (0.25, W - 0.28):  # a small pedestal at each end
-        k.block(trim, (x - 0.25, 14.54, -0.32), (x + 0.25, 14.64, 0.13), skip='y-', cell=0.6)
-        k.block('wall', (x - 0.2, 14.64, -0.27), (x + 0.2, 15.02, 0.08), skip='y- y+', cell=0.6)
-        k.block(trim, (x - 0.27, 15.02, -0.34), (x + 0.27, 15.12, 0.15), skip='', cell=0.6)
-        k.lathe(trim, [(0.17, 15.12), (0.2, 15.2), (0.14, 15.32), (0.06, 15.4), (0.0, 15.44)], (x, 0, -0.1), 10)
+    x = W - 0.4  # a small pedestal with an urn, at this end only
+    k.block(trim, (x - 0.36, 14.54, -0.34), (x + 0.36, 14.68, 0.14), skip='y-', cell=0.6)
+    k.block('wall', (x - 0.24, 14.68, -0.27), (x + 0.24, 14.98, 0.08), skip='y- y+', cell=0.6)
+    k.block(trim, (x - 0.29, 14.98, -0.32), (x + 0.29, 15.07, 0.13), skip='', cell=0.6)
+    k.lathe(trim, [(0.1, 15.07), (0.17, 15.16), (0.18, 15.24), (0.09, 15.34), (0.05, 15.42), (0.0, 15.5)], (x, 0, -0.1), 10)
 
     # --- roof and body
     ridged(k, 0, W, (13.75, -0.75), (16.0, -4.1), (13.6, -7.6), 13.2)
@@ -1693,13 +1699,15 @@ def casa3():
         else:
             k.block(trim, (c - 0.6, 0.92, -0.2), (c + 0.6, 1.0, 0.045), skip='z- x- x+', cell=0.5)
         # the console that carries the balcony springs from the crown of the arch
-        k.mould(trim, [(c - 0.16, 3.02), (c + 0.16, 3.02)], [(0, 0), (0, 0.12), (0.12, 0.17), (0.32, 0.18), (0.52, 0.24), (0.72, 0.4), (0.88, 0.62), (0.98, 0.74), (1.08, 0.76), (1.12, 0)], cell=1)
+        for s in (-1, 1):  # two ribs with a groove between them
+            k.mould(trim, [(c + s * 0.11 - 0.065, 3.02), (c + s * 0.11 + 0.065, 3.02)], [(0, 0), (0, 0.12), (0.12, 0.17), (0.32, 0.18), (0.52, 0.24), (0.72, 0.4), (0.88, 0.62), (0.98, 0.74), (1.08, 0.76), (1.12, 0)], cell=1)
+        k.mould(trim, [(c - 0.05, 3.04), (c + 0.05, 3.04)], [(0, 0), (0, 0.09), (0.3, 0.14), (0.5, 0.2), (0.7, 0.36), (0.86, 0.58), (0.96, 0.7), (1.08, 0.72), (1.1, 0)], cell=1, caps=False)
     for a, b in ((0.0, bays[1] + 0.98), (bays[1] + 0.98, W)):
         k.block(trim, (a, 0.8, 0), (b if a == 0 else bays[2] - 0.61, 0.93, 0.08), skip='z- x- x+', cell=0.5)
     k.block(trim, (bays[2] + 0.61, 0.8, 0), (W, 0.93, 0.08), skip='z- x- x+', cell=0.5)
     k.mould(trim, [(0, 3.5), (W, 3.5)], [(0, 0), (0, 0.06), (0.04, 0.1), (0.13, 0.12), (0.17, 0.08), (0.17, 0)], cell=0.5, caps=False)
 
-    # --- the long balcony: a slab, a parapet with iron between its posts, a broken pediment in the middle
+    # --- the long balcony: a slab, a parapet with iron between its posts, a low curved gable in the middle
     k.mould(grey, [(0.0, 4.12), (W, 4.12)], [(0, 0), (0, 0.62), (0.06, 0.68), (0.12, 0.74), (0.2, 0.76), (0.26, 0.82), (0.36, 0.84), (0.39, 0.8), (0.39, 0)], cell=0.5)
     front = (0.62, 0.76)
     for x0, x1, y0, y1 in ((0.0, W, 4.5, 4.58), (0.0, W, 5.02, 5.15), (0.0, 0.5, 4.58, 5.02), (W - 0.5, W, 4.58, 5.02), (mid - 0.32, mid + 0.32, 4.58, 5.02)):
@@ -1711,14 +1719,14 @@ def casa3():
         for i in range(1, n):
             x = x0 + (x1 - x0) * i / n
             k.tube('iron', [(x, 4.58, 0.69), (x, 5.02, 0.69)], 0.012, 4)
-    for s in (-1, 1):
-        wing = points([(0.12, 4.98), (0.3, 5.06), (0.62, 4.86), (1.0, 4.66), (1.0, 4.58), (0.6, 4.7)])
-        w = wing * [s, 1] + [mid, 0]
-        shift = Kit()
-        shift.raised(trim, w if s < 0 else w[::-1], 0, 0.07, cell=0.5)
-        k.join(shift, (0, 0, front[1]))
+    half = points([(1.5, 4.5), (1.48, 4.56), (1.1, 4.62), (0.72, 4.76), (0.4, 4.97), (0.16, 5.13), (0, 5.19)])
+    gable = np.vstack([half, half[-2::-1] * [-1, 1]]) + [mid, 0]
+    ahead = Kit()
+    ahead.raised(trim, gable, -0.1, 0.03, cell=0.4)
+    ahead.mould(trim, gable[1:-1][::-1], [(-0.06, 0.02), (-0.055, 0.06), (0.0, 0.07), (0.02, 0.05), (0.02, -0.1)], cell=0.5)
+    k.join(ahead, (0, 0, front[1]))
     for q in (-60, -30, 0, 30, 60):
-        petal(k, trim, (mid, 4.6, front[1] + 0.03), math.radians(90 + q), 0.03, 0.36, 0.06)
+        petal(k, trim, (mid, 4.62, front[1] + 0.05), math.radians(90 + q), 0.03, 0.3, 0.05)
 
     # --- first, second and third floors
     for c, kinds in zip(bays, (('open', 'panes', 'solid'), ('panes', 'solid', 'solid'), ('panes', 'panes', 'open'))):
@@ -1728,14 +1736,11 @@ def casa3():
     for c, kinds in zip(bays, (('open', 'open', 'open'), ('open', 'open', 'open'), ('open', 'panes', 'open'))):
         window(c, 13.84, 15.22, 15.85, 0.5, *kinds)
     for c in bays:
-        # a small shell over the first floor, and the carved foot of the balcony above it
-        for q in (-70, -35, 0, 35, 70):
-            petal(k, trim, (c, 7.78, 0.01), math.radians(90 + q), 0.02, 0.2, 0.035)
-        k.mould(grey, [(c - 0.62, 8.3), (c + 0.62, 8.3)], [(0, 0), (0, 0.06), (0.1, 0.1), (0.24, 0.18), (0.38, 0.32), (0.5, 0.42), (0.56, 0.44), (0.56, 0)], cell=0.5)
-        for s in (-1, 1):
-            k.mould(grey, [(c + s * 0.42 - 0.1, 8.1), (c + s * 0.42 + 0.1, 8.1)], [(0, 0), (0, 0.1), (0.1, 0.17), (0.26, 0.19), (0.42, 0.28), (0.6, 0.46), (0.72, 0.5), (0.72, 0)], cell=1)
-        for q in (-50, -25, 0, 25, 50):
-            petal(k, grey, (c, 8.72, 0.38), math.radians(270 + q), 0.02, 0.44, 0.07)
+        # a thin garland over the first floor, and three curled consoles under the balcony above it
+        t = np.linspace(-1, 1, 7)
+        k.tube(trim, np.column_stack([c + 0.33 * t, np.full(7, 7.78), np.full(7, 0.01)]), 0.02 + 0.03 * (1 - t ** 2), 6)
+        for x in (c - 0.6, c, c + 0.6):
+            k.mould(grey, [(x - 0.09, 8.28), (x + 0.09, 8.28)], [(0, 0), (0, 0.13), (0.06, 0.18), (0.13, 0.17), (0.2, 0.13), (0.27, 0.15), (0.36, 0.26), (0.43, 0.42), (0.49, 0.48), (0.55, 0.48), (0.55, 0)], cell=1)
         k.mould(grey, [(c - 0.92, 8.82), (c + 0.92, 8.82)], [(0, 0), (0, 0.5), (0.03, 0.54), (0.1, 0.55), (0.14, 0.52), (0.14, 0)], cell=0.5)
         railing(k, 'iron', c - 0.88, c + 0.88, 8.96, 9.84, 0.49, gap=0.11, bar=0.009, rings=False)
         # a white tablet with a medallion hung with a garland, under the sill of the top window
@@ -1787,9 +1792,6 @@ def casa3():
     k.block(grey, (0.6, 17.5, -0.35), (W - 0.6, 18.36, 0.05), skip='y-', cell=0.5)
     k.block(grey, (0.55, 18.34, -0.4), (W - 0.55, 18.46, 0.12), skip='', cell=0.6)
     for s in (-1, 1):
-        for i in range(6):
-            x = mid + s * (2.12 + 0.24 * i)
-            k.block(grey, (x - 0.045, 17.6, 0.05), (x + 0.045, 18.28, 0.085), skip='z-', cell=1)
         x0, x1 = sorted((mid + s * mid, mid + s * (mid - 0.6)))
         x = (x0 + x1) / 2
         k.block(grey, (x0, 17.5, -0.45), (x1, 18.74, 0.2), skip='y-', cell=0.45)

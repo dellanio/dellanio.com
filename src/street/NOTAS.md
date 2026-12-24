@@ -18,6 +18,7 @@ antes de ela ir ao ar ([desenho da cena](../../docs/superpowers/specs/2026-12-24
 | 39 | [Rua da Aurora com rio Capibaribe1x](https://commons.wikimedia.org/wiki/File:Rua_da_Aurora_com_rio_Capibaribe1x.jpg) | Hansfotos | CC BY-SA 4.0 | casas 1 a 6 vistas de lado (metade esquerda, y de 7% a 37%); postes, borda do rio, luz |
 | 40 | [RuaAuroraRecife-CCBY](https://commons.wikimedia.org/wiki/File:RuaAuroraRecife-CCBY.jpg) | Pernambucanidade | CC BY 2.0 | a fileira inteira de frente; casas 1 a 5 em x de 3% a 55%, y de 43% a 74% |
 | 12 | [2015-06-15 Rua da Aurora, Recife - Pernambuco](https://commons.wikimedia.org/wiki/File:2015-06-15_Rua_da_Aurora,_Recife_-_Pernambuco.jpg) | guilherme jofili | CC BY 2.0 | luz do começo do dia e reflexo na água |
+| 201 | [Rua da Aurora (2)](https://commons.wikimedia.org/wiki/File:Rua_da_Aurora_(2).jpg) | guilherme jofili | CC BY 2.0 | as casas 2 a 12 de frente, ao amanhecer, em 2015: a mais nítida para o relevo das casas 2, 3 e 4 |
 | 156 | [Ruadaurora](https://commons.wikimedia.org/wiki/File:Ruadaurora.jpg) | Paulo Camelo | CC BY 2.5 | consulta geral |
 
 As imagens geradas por IA serviram só para conversar sobre o clima da cena e não estão no repositório. Onde elas
@@ -64,12 +65,13 @@ ali está uns 55 cm acima da calçada da casa 6; na cena a rua é plana.
 **Casas 1 a 4**: medidas nas fotos 5 e 8, em cópias de 3840 pixels. As duas foram tiradas de lado, então foram antes
 endireitadas por script: a foto 5 pelos pontos já conhecidos das casas 5, 6 e 9 (erro de 1 pixel, uns 6 cm) e a foto 8
 pelas medidas da casa 4 na foto 5. As larguras assim obtidas batem com as da Prefeitura, menos a da casa 3 (ver abaixo).
+A foto 201 chegou depois e serviu de prova: nela o topo da casa 3 dá 20,0 m e o do frontão da casa 5, 14,2 m.
 
 **Casa 4**: três andares e cinco vãos. O relevo é o da foto 8, mais nítida; a pintura é a de 2022, da foto 5: moldura e
-frisos quase na cor da parede e só um filete branco em volta dos vãos. O térreo tem três janelas e duas portas (a
-terceira e a quarta), como em 2022; na foto 8, mais antiga, eram cinco portas e a casa era vermelha.
+frisos quase na cor da parede e só um filete branco em volta dos vãos. O térreo tem quatro janelas e a porta no meio; na
+foto 8, mais antiga, eram cinco portas e a casa era vermelha. Só a ponta direita da platibanda tem pedestal (foto 201).
 
-**Casa 3**: quatro andares, três vãos entre pilastras. As formas são da foto 8 e a cor é a de 2022, uma só para parede e
+**Casa 3**: quatro andares, três vãos entre pilastras. As formas são das fotos 8 e 201 e a cor é a de 2022, uma só para parede e
 relevo, com o alto escurecido pelo tempo. Na foto a frente tem uns 7,4 m e na base da Prefeitura 8,2 m: ficou 8,2 m, com
 janelas no tamanho da foto e pilastras uns 10% mais largas. O topo do frontão ficou a 20,3 m, como nas duas fotos; a
 Prefeitura registra 18,9 m, que é a altura dos postes das pontas.
@@ -100,10 +102,10 @@ pêssego, duas vezes, e mais uma fileira de venezianas. No térreo, duas lojas c
   junto da casa 12, que na foto para no meio da altura; a água do telhado dos fundos.
 - **Casa 12**: o ângulo da quina (45°) e a largura dela, vistos só de lado na foto 5; a porta da quina, escondida por um
   ônibus; o lado que dá para a ponte, liso; quais janelas estão abertas.
-- **Casa 4**: o miolo dos arremates curvos sobre os vãos; o desenho das grades; o pedestal da esquerda na platibanda, igual
-  ao da direita; a posição da cumeeira; quais janelas estão abertas.
+- **Casa 4**: o miolo dos arremates curvos sobre os vãos; o desenho das grades; o vaso do pedestal; a porta do
+  meio, sempre atrás do abrigo de ônibus; a posição da cumeeira; quais janelas estão abertas.
 - **Casa 3**: o miolo dos relevos (a roseta das pilastras, a guirlanda sob as janelas do alto, o brasão do frontão e a
-  concha sob as sacadas), onde as fotos só mostram o contorno; o ferro da sacada de baixo; as almofadas das portas; a
+  concha no meio da sacada de baixo), onde as fotos só mostram o contorno; o ferro da sacada de baixo; as almofadas das portas; a
   primeira janela do térreo, tapada por um painel pintado em 2022, que ficou de fora.
 - **Casa 2**: o interior do portão; a divisão dos vidros das portas da sacada, escuras nas duas fotos; os anéis da grade; onde
   cai cada mancha do reboco.
@@ -117,13 +119,19 @@ pêssego, duas vezes, e mais uma fileira de venezianas. No térreo, duas lojas c
 
 ## O que ainda é volume simples
 
-Os prédios do fundo são blocos com
-janelas desenhadas. A Ponte Princesa Isabel está no lugar, mas o número de arcos, a altura e os postes dela não foram
-conferidos. Ficaram de fora: pessoas, carros, o abrigo de ônibus, a placa da agência na casa 6 e, na casa 7, o letreiro,
-a faixa e a luminária da porta; na casa 8, a plaquinha ao lado da porta e o painel pintado que a cobre; na
-casa 9, a placa de pedra com letras, as duas luminárias e um cartaz; na casa 11, o letreiro, o brasão e os cartazes ao lado da entrada; na casa 12, o
-letreiro do alto e os dois emblemas da quina; na casa 4, o letreiro e a construção branca que aparece atrás do telhado; na
-casa 2, os letreiros; na casa 1, as placas redondas e a pichação das portas.
+Os prédios do fundo são blocos com janelas desenhadas. A Ponte Princesa Isabel está no lugar, mas o número de arcos, a
+altura e os postes dela não foram conferidos.
+
+Ficaram de fora, de propósito: pessoas, carros, o abrigo de ônibus e, em cada casa:
+
+- **1**: as placas redondas das lojas e a pichação das portas.
+- **2, 4 e 11**: letreiros, faixas e o brasão da casa 11. Na 4, também a construção branca atrás do telhado.
+- **3**: o painel pintado que tapa a primeira janela do térreo.
+- **6**: a placa da agência.
+- **7**: o letreiro, a faixa e a luminária da porta.
+- **8**: a plaquinha ao lado da porta e o painel pintado que a cobre.
+- **9**: a placa de pedra com letras, as duas luminárias e um cartaz.
+- **12**: o letreiro do alto e os dois emblemas da quina.
 
 ## Como refazer
 
