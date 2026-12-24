@@ -1,10 +1,9 @@
 import React from 'react'
 import * as THREE from 'three'
-import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { Box, Cyl } from '../primitives'
 import { LAYOUT } from '../layout'
 import { cvTexture } from '../textures'
-import { canvasMap } from './sideboardFinish'
+import { canvasMap, outline, plate } from './sideboardFinish'
 
 // Millimetres in the same frame as the keyboard. Keep the display aligned
 // with the original screen plane and the Mac clear of the bird's path.
@@ -23,25 +22,6 @@ brushed.wrapS = brushed.wrapT = THREE.RepeatWrapping
 const silver = new THREE.MeshStandardMaterial({
   color: '#eff1f4', map: brushed, roughnessMap: brushed, roughness: 0.43, metalness: 0.53,
 })
-
-function outline(w, h, r, path = new THREE.Shape(), cy = 0) {
-  const x = w / 2 - r, y = h / 2 - r
-  path.absarc(x, cy + y, r, 0, Math.PI / 2)
-  path.absarc(-x, cy + y, r, Math.PI / 2, Math.PI)
-  path.absarc(-x, cy - y, r, Math.PI, 1.5 * Math.PI)
-  path.absarc(x, cy - y, r, 1.5 * Math.PI, 2 * Math.PI)
-  path.closePath()
-  return path
-}
-
-// A small machined bevel independent of the much larger corner radius.
-function plate(shape, thickness, bevel = 1) {
-  const geometry = new THREE.ExtrudeGeometry(shape, {
-    depth: thickness - 2 * bevel, bevelThickness: bevel, bevelSize: bevel,
-    bevelSegments: 2, curveSegments: 6,
-  }).translate(0, 0, bevel - thickness / 2)
-  return toCreasedNormals(geometry, Math.PI / 3)
-}
 
 const housing = plate(outline(951, 545, 12), 31, 1.6)
 const glass = plate(outline(950, 544, 12), 3.5, 0.8)
@@ -74,7 +54,8 @@ const shadow = canvasMap(128, 128, g => {
   g.fill()
 })
 
-function Contact({ width, depth, z = 0 }) {
+// The soft dark a thing leaves on the table right under it.
+export function Contact({ width, depth, z = 0 }) {
   return (
     <mesh position={[0, 0.45, z]} rotation-x={-Math.PI / 2} raycast={() => null}>
       <planeGeometry args={[width * 1.2, depth * 1.2]} />

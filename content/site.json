@@ -91,6 +91,15 @@
       "href": "https://ilovegithub.dellanio.com/"
     },
     {
+      "name": "slidezap.com.br",
+      "lang": "Web",
+      "desc": {
+        "pt": "Sua apresentação ao vivo no celular da plateia, que acompanha, reage e vota sem instalar nada.",
+        "en": "Your live talk on the audience's phones: people follow, react and vote with nothing to install."
+      },
+      "href": "https://slidezap.com.br/"
+    },
+    {
       "name": "cmdwatch",
       "lang": "C#",
       "desc": {
@@ -98,15 +107,6 @@
         "en": "Windows monitor for .cmd/.bat scripts: which script opened, who called it and what is running."
       },
       "href": "https://github.com/dellanio/cmdwatch"
-    },
-    {
-      "name": "hermes-headroom-proxy",
-      "lang": "Python",
-      "desc": {
-        "pt": "Ciclo de vida experimental do Hermes Headroom com roteamento opt-in.",
-        "en": "Experimental Hermes Headroom lifecycle with opt-in routing."
-      },
-      "href": "https://github.com/dellanio/hermes-headroom-proxy"
     }
   ],
   "pages": [
@@ -188,7 +188,7 @@
         "title": "Portfólio",
         "body": [
           "Projetos fixados no meu GitHub e plataformas no ar.",
-          { "ref": "projects", "limit": 4 },
+          { "ref": "projects", "limit": 5 },
           { "button": { "text": "Portfólio", "site": "portfolio" } }
         ]
       },
@@ -303,7 +303,7 @@
         "title": "Portfolio",
         "body": [
           "Projects pinned on my GitHub and live platforms.",
-          { "ref": "projects", "limit": 4 },
+          { "ref": "projects", "limit": 5 },
           { "button": { "text": "Portfolio", "site": "portfolio" } }
         ]
       },

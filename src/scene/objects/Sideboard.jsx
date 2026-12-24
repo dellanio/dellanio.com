@@ -4,6 +4,7 @@ import { surfaceMaps } from '../render/surfaces'
 import { Model } from '../Model'
 import { Box, Cyl, Morph, PhaseLight } from '../primitives'
 import { LAYOUT } from '../layout'
+import { Camera } from './Camera'
 import { Espresso } from './CoffeeCorner'
 import { ControllerDock } from './ControllerDock'
 import { CapsuleBox, Tablet } from './Gadgets'
@@ -53,17 +54,6 @@ export function BridgeModel(props) {
   )
 }
 
-export function Camera(props) {
-  return (
-    <group {...props}>
-      <Box radius={0.015} size={[0.22, 0.13, 0.08]} position={[0, 0.065, 0]} color="#1e1e1e" />
-      <Box size={[0.22, 0.04, 0.081]} position={[0, 0.1, 0]} color="#c8c8c8" mat={{ metalness: 0.6, roughness: 0.3 }} />
-      <Cyl r={0.04} h={0.06} color="#111" position={[0, 0.06, 0.065]} rotation={[Math.PI / 2, 0, 0]} />
-      <Cyl r={0.028} h={0.005} color="#5a7aa0" position={[0, 0.06, 0.096]} rotation={[Math.PI / 2, 0, 0]} mat={{ metalness: 0.9, roughness: 0.1 }} />
-    </group>
-  )
-}
-
 // Recessed cone, rubber surround and convex dust cap, shared by both drivers.
 const cone = new THREE.LatheGeometry([
   [0, 0.17], [0.14, 0.14], [0.29, 0.02], [0.38, 0.02], [0.76, 0.19],
@@ -93,6 +83,8 @@ function Speaker(props) {
     </group>
   )
 }
+
+export { Camera }
 
 export function Sideboard() {
   return (

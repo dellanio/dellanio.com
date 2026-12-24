@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 import { setupDesktop } from './macDesktop'
-import { PROJECTS, projectLang } from '../content'
+import { LINKS, PROJECTS, projectLang } from '../content'
 import { getLang, onLang, tr } from '../i18n'
 
 function seeded(seed) {
@@ -216,62 +216,176 @@ function translated(tex, draw) {
   return tex
 }
 
-// Tablet on the sideboard: a dark dashboard with an AI-agent network graph,
-// a usage chart and the contact call to action.
-export const tabletTexture = () => cached('tablet', () => translated(canvasTexture(640, 440, drawTablet), drawTablet))
+// Tablet on the sideboard, open on the contact page: who to talk to on the left,
+// the agents at work and the data they bring on the right.
+const TABLET = [1400, 1050]
+let portrait = null
+export const tabletTexture = () =>
+  cached('tablet', () => {
+    const tex = translated(canvasTexture(...TABLET, drawTablet), drawTablet)
+    const image = new Image()
+    image.onload = () => {
+      portrait = image
+      drawTablet(tex.image.getContext('2d'))
+      tex.needsUpdate = true
+      tex.dispatchEvent({ type: 'repaint' })
+    }
+    image.src = '/textures/dellanio.webp'
+    return tex
+  })
 
-function drawTablet(g, w, h) {
-  const rnd = seeded(13)
-  g.fillStyle = '#0b1220'
+const GITHUB = 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z'
+const HANDSET = 'M5.2 3.6c.3-.3.8-.3 1 .1l1 1.6c.2.3.1.7-.1.9l-.7.7c.5 1.2 1.5 2.2 2.7 2.7l.7-.7c.2-.2.6-.3.9-.1l1.6 1c.4.2.4.7.1 1-.7.9-1.7 1.3-2.8 1C6.7 11 5 9.3 4.2 6.4c-.3-1.1.1-2.1 1-2.8z'
+
+function drawTablet(g) {
+  const [w, h] = TABLET
+  const font = (weight, size) => { g.font = `${weight} ${size}px "Space Grotesk", "Segoe UI", sans-serif` }
+  const text = (string, x, y, colour) => { g.fillStyle = colour; g.fillText(string, x, y) }
+  const card = (x, y, cw, ch, r) => {
+    g.beginPath(); g.roundRect(x, y, cw, ch, r)
+    g.fillStyle = 'rgba(214,232,255,0.075)'; g.fill()
+    g.strokeStyle = 'rgba(214,232,255,0.14)'; g.lineWidth = 2; g.stroke()
+  }
+  g.textAlign = 'left'
+  g.textBaseline = 'alphabetic'
+  const ground = g.createLinearGradient(0, 0, w, h)
+  ground.addColorStop(0, '#0b1a34')
+  ground.addColorStop(0.55, '#0a2140')
+  ground.addColorStop(1, '#0a1226')
+  g.fillStyle = ground
   g.fillRect(0, 0, w, h)
-  g.fillStyle = '#e2e8f0'
-  g.font = '600 22px "Space Grotesk", "Segoe UI", sans-serif'
-  g.fillText(tr('Vamos conversar?', "Let's talk"), 24, 38)
-  g.fillStyle = '#7dd3fc'
-  g.font = '500 14px "Space Grotesk", "Segoe UI", sans-serif'
-  g.fillText(tr('agentes · dados · pessoas', 'agents · data · people'), 24, 60)
-  // network graph
-  const nodes = Array.from({ length: 16 }, (_, i) => {
-    const a = (i / 16) * Math.PI * 2 + rnd() * 0.3
-    const r = i === 0 ? 0 : 60 + rnd() * 70
-    return [200 + Math.cos(a) * r, 250 + Math.sin(a) * r * 0.85]
-  })
-  g.strokeStyle = 'rgba(56,189,248,0.35)'
-  g.lineWidth = 1.5
-  for (let i = 1; i < nodes.length; i++) {
-    g.beginPath()
-    g.moveTo(...nodes[0])
-    g.lineTo(...nodes[i])
-    g.stroke()
-    const j = 1 + Math.floor(rnd() * 15)
-    g.beginPath()
-    g.moveTo(...nodes[i])
-    g.lineTo(...nodes[j])
-    g.stroke()
+  for (const [x, y, r, colour] of [[1230, 60, 620, '40,120,170'], [120, 1000, 560, '28,70,150'], [1300, 1050, 460, '70,60,150']]) {
+    const haze = g.createRadialGradient(x, y, 0, x, y, r)
+    haze.addColorStop(0, `rgba(${colour},0.42)`)
+    haze.addColorStop(1, `rgba(${colour},0)`)
+    g.fillStyle = haze
+    g.fillRect(0, 0, w, h)
   }
-  nodes.forEach(([x, y], i) => {
-    g.fillStyle = i === 0 ? '#38bdf8' : i % 3 ? '#2563eb' : '#a5f3fc'
-    g.beginPath()
-    g.arc(x, y, i === 0 ? 10 : 5, 0, Math.PI * 2)
-    g.fill()
-  })
-  // usage bars and a sparkline
-  g.fillStyle = '#111b2e'
-  g.fillRect(400, 90, 216, 150)
-  g.fillRect(400, 256, 216, 160)
-  for (let i = 0; i < 9; i++) {
-    const bh = 30 + rnd() * 90
-    g.fillStyle = i % 2 ? '#38bdf8' : '#2563eb'
-    g.fillRect(414 + i * 22, 228 - bh, 14, bh)
+
+  // status bar
+  font(600, 27)
+  text('9:41', 70, 58, '#eaf2fb')
+  g.strokeStyle = '#eaf2fb'
+  g.lineWidth = 4
+  g.lineCap = 'round'
+  for (const r of [7, 14, 21]) { g.beginPath(); g.arc(1228, 57, r, -Math.PI * 0.75, -Math.PI * 0.25); g.stroke() }
+  g.lineWidth = 2.5
+  g.beginPath(); g.roundRect(1268, 38, 50, 23, 7); g.stroke()
+  g.fillStyle = '#eaf2fb'
+  g.beginPath(); g.roundRect(1272.5, 42.5, 34, 14, 3.5); g.fill()
+  g.beginPath(); g.roundRect(1321, 45, 4, 9, 2); g.fill()
+
+  // who
+  g.save()
+  g.beginPath(); g.arc(142, 186, 68, 0, 7); g.fillStyle = '#24486f'; g.fill()
+  g.clip()
+  if (portrait) {
+    const crop = Math.min(portrait.width, portrait.height)
+    g.drawImage(portrait, (portrait.width - crop) / 2, (portrait.height - crop) * 0.14, crop, crop, 74, 118, 136, 136)
   }
-  g.strokeStyle = '#7dd3fc'
-  g.lineWidth = 3
-  g.beginPath()
-  for (let i = 0; i <= 10; i++) g.lineTo(412 + i * 19, 380 - (Math.sin(i * 0.8) * 30 + i * 6))
-  g.stroke()
-  g.fillStyle = '#94a3b8'
-  g.font = '500 13px "Space Grotesk", "Segoe UI", sans-serif'
-  g.fillText('LinkedIn · WhatsApp · GitHub', 412, 404)
+  g.restore()
+  g.strokeStyle = 'rgba(234,242,251,0.85)'
+  g.lineWidth = 4
+  g.beginPath(); g.arc(142, 186, 70, 0, 7); g.stroke()
+  font(700, 60)
+  text(tr('Vamos conversar?', "Let's talk"), 244, 186, '#f4f8fd')
+  font(500, 31)
+  text(tr('agentes · dados · pessoas', 'agents · data · people'), 246, 234, '#8ecbf5')
+
+  // where
+  const rows = [['linkedin', '#0a66c2'], ['whatsapp', '#1fae57'], ['github', '#1c2128'], ['medium', '#f2f2ee']]
+  rows.forEach(([key, colour], i) => {
+    const [name, handle = tr('Mande uma mensagem', 'Send a message')] = LINKS[getLang()][key].text.split(' — ')
+    const y = 302 + i * 170
+    card(70, y, 700, 148, 36)
+    g.beginPath(); g.roundRect(98, y + 28, 92, 92, 24); g.fillStyle = colour; g.fill()
+    g.save()
+    g.translate(144, y + 74)
+    g.fillStyle = '#ffffff'
+    g.textAlign = 'center'
+    if (key === 'linkedin') { font(800, 58); g.fillText('in', 0, 20) }
+    else if (key === 'medium') { g.fillStyle = '#17171a'; font(800, 58); g.fillText('M', 0, 21) }
+    else if (key === 'github') { g.scale(3.7, 3.7); g.translate(-8, -8); g.fill(new Path2D(GITHUB)) }
+    else {
+      g.strokeStyle = '#ffffff'; g.lineWidth = 5.5; g.lineJoin = 'round'
+      g.beginPath(); g.arc(1, -1, 27, 2.72, 2.1 + Math.PI * 2); g.lineTo(-28, 28); g.closePath(); g.stroke()
+      g.scale(3.5, 3.5); g.translate(-7.7, -8.1); g.fill(new Path2D(HANDSET))
+    }
+    g.restore()
+    font(600, 38)
+    text(name, 222, y + 68, '#f1f6fc')
+    font(500, 28)
+    text(handle, 222, y + 108, '#a5bcd6')
+    g.strokeStyle = '#7f9bbb'; g.lineWidth = 5; g.lineJoin = 'round'
+    g.beginPath(); g.moveTo(716, y + 58); g.lineTo(732, y + 74); g.lineTo(716, y + 90); g.stroke()
+  })
+
+  // the agents, in rings round the one that directs them
+  card(806, 118, 524, 452, 36)
+  font(600, 30)
+  text(tr('Agentes', 'Agents'), 842, 170, '#f1f6fc')
+  g.fillStyle = '#4ade9c'
+  g.beginPath(); g.arc(1288, 160, 8, 0, 7); g.fill()
+  const rnd = seeded(29)
+  const hub = [1068, 366]
+  const ring = (count, r, turn) => Array.from({ length: count }, (_, i) => {
+    const a = turn + ((i + (rnd() - 0.5) * 0.45) / count) * Math.PI * 2
+    return [hub[0] + Math.cos(a) * r * 1.28, hub[1] + Math.sin(a) * r]
+  })
+  const inner = ring(6, 78, 0.4), outer = ring(13, 150, 0.1)
+  const link = (a, b, alpha) => {
+    g.strokeStyle = `rgba(126,196,246,${alpha})`
+    g.lineWidth = 2.4
+    g.beginPath(); g.moveTo(...a)
+    g.quadraticCurveTo((a[0] + b[0]) / 2 + (b[1] - a[1]) * 0.12, (a[1] + b[1]) / 2 - (b[0] - a[0]) * 0.12, ...b); g.stroke()
+  }
+  for (const p of inner) link(hub, p, 0.6)
+  outer.forEach((p) => {
+    const near = [...inner].sort((a, b) => Math.hypot(a[0] - p[0], a[1] - p[1]) - Math.hypot(b[0] - p[0], b[1] - p[1]))
+    link(near[0], p, 0.42)
+    if (rnd() < 0.45) link(near[1], p, 0.22)
+  })
+  const node = ([x, y], r, colour) => {
+    const glow = g.createRadialGradient(x, y, r * 0.5, x, y, r * 2.8)
+    glow.addColorStop(0, colour + '66')
+    glow.addColorStop(1, colour + '00')
+    g.fillStyle = glow
+    g.beginPath(); g.arc(x, y, r * 2.8, 0, 7); g.fill()
+    g.fillStyle = colour
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fill()
+  }
+  outer.forEach((p, i) => node(p, 7 + rnd() * 3, i % 4 ? '#5aa9ee' : '#7fe0d2'))
+  inner.forEach((p) => node(p, 12, '#a7d6fb'))
+  node(hub, 23, '#ffffff')
+
+  // the data
+  card(806, 604, 524, 376, 36)
+  font(600, 30)
+  text(tr('Dados', 'Data'), 842, 656, '#f1f6fc')
+  const curve = [0.28, 0.4, 0.35, 0.55, 0.5, 0.74, 0.92].map((v, i) => [858 + i * 70, 916 - v * 206])
+  g.strokeStyle = 'rgba(214,232,255,0.12)'
+  g.lineWidth = 2
+  for (const y of [716, 782, 848, 914]) { g.beginPath(); g.moveTo(842, y); g.lineTo(1294, y); g.stroke() }
+  const trace = () => {
+    g.moveTo(...curve[0])
+    for (let i = 1; i < curve.length; i++) {
+      const [a, b] = [curve[i - 1], curve[i]]
+      g.bezierCurveTo(a[0] + 32, a[1], b[0] - 32, b[1], ...b)
+    }
+  }
+  const under = g.createLinearGradient(0, 700, 0, 916)
+  under.addColorStop(0, 'rgba(96,178,242,0.5)')
+  under.addColorStop(1, 'rgba(96,178,242,0)')
+  g.beginPath(); trace(); g.lineTo(1278, 916); g.lineTo(858, 916); g.closePath(); g.fillStyle = under; g.fill()
+  g.beginPath(); trace(); g.strokeStyle = '#8accff'; g.lineWidth = 6; g.stroke()
+  node(curve[6], 10, '#ffffff')
+  font(500, 23)
+  g.textAlign = 'center'
+  const days = tr('S T Q Q S S D', 'M T W T F S S').split(' ')
+  days.forEach((day, i) => text(day, 858 + i * 70, 952, '#8fa9c6'))
+
+  g.fillStyle = 'rgba(234,242,251,0.8)' // home bar
+  g.beginPath(); g.roundRect(545, 1018, 310, 8, 4); g.fill()
 }
 
 // The Studio Display uses the live desktop canvas, including language updates.
@@ -287,6 +401,7 @@ const SHOTS = {
   'memory-bridge': { src: '/textures/portfolio/memory-bridge.webp', crop: [80, 70, 680, 770], bg: '#1a0b35' },
   cmdwatch: { src: '/textures/portfolio/cmdwatch.webp', crop: [0, 0, 640, 640] },
   'I ♥ GitHub': { src: '/textures/portfolio/ilovegithub.webp', crop: [0, 0, 490, 496], bg: '#f9e9ce' },
+  'slidezap.com.br': { src: '/textures/portfolio/slidezap.webp', crop: [0, 0, 517, 517], bg: '#45c4ff' },
 }
 const shotImages = {}
 
@@ -363,7 +478,7 @@ function drawPortfolio(g, w, h) {
       g.textAlign = 'left'
     }
     g.fillStyle = '#2a2a2a'
-    g.font = `bold ${p.name.length > 14 ? 15 : 19}px Segoe UI, sans-serif`
+    g.font = `bold ${p.name.length > 15 ? 15 : 19}px Segoe UI, sans-serif`
     g.fillText(p.name, -cw / 2 + 12, 212)
     g.fillStyle = lc
     g.beginPath()
