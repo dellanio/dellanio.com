@@ -1412,6 +1412,104 @@ def casa11():
     return k
 
 
+def steel(k, c, y0, y1, half, across, up, glass='glass', open_half=False, z=-0.15):
+    """A steel window of the 1940s, thin bars and small panes; with `open_half` its right leaf stands open on a dark room.
+    Returns the outline to leave in the wall."""
+    op = opening(c, y0, y1, half, 0)
+    k.reveal('wall', op[[0, 1, 2, 3, 0]], 0, z - 0.05)
+    if open_half:
+        top = y1 - (y1 - y0) / up
+        left = rect(c - half + 0.045, y0 + 0.045, c - 0.03, y1 - 0.045)
+        fill(k, 'iron', op, [(left, glass), (rect(c + 0.03, top, c + half - 0.045, y1 - 0.045), 'curtain_pale'), (rect(c + 0.03, y0 + 0.045, c + half - 0.045, top - 0.045), None)], z=z)
+        glazing(k, 'iron', left, 1, up, z, half=0.017)
+        hollow(k, 'dark', (c - 0.1, y0, -1.6), (c + half, y1, z - 0.05), cell=0.9)
+    else:
+        pane = rect(c - half + 0.045, y0 + 0.045, c + half - 0.045, y1 - 0.045)
+        fill(k, 'iron', op, [(pane, glass)], z=z)
+        glazing(k, 'iron', pane, across, up, z, half=0.017)
+    return op
+
+
+def casa12():
+    """The public building of the 1940s: four rows of steel windows between tall rounded pilasters, a plain grey band on
+    top, and the corner cut off, with two balconies."""
+    k = Kit()
+    W, half = 25.3, 0.685
+    bays = [1.58, 3.71, 7.81, 12.27, 16.82, 21.2, 23.24]
+    pilasters = [0.34, 4.95, 6.06, 9.52, 10.56, 14.06, 15.04, 18.63, 19.68, 24.78]
+    fields = [(0.8, 4.49), (6.52, 9.06), (11.02, 13.6), (15.5, 18.17), (20.14, 24.32)]
+    attic = 14.63
+    holes, high, lines = [], [], []
+
+    for i, c in enumerate(bays):
+        holes.append(steel(k, c, 10.65, 12.6, half, 2, 6, 'curtain_pale' if i == 2 else 'glass', open_half=i in (0, 1)))
+        holes.append(steel(k, c, 6.36, 8.33, half, 2, 6))
+        holes.append(steel(k, c, 2.63, 4.27, half, 2, 5))
+        holes.append(steel(k, c, 1.1, 1.79, half, 2, 2))
+        k.wall('wall2', rect(c - half, 1.79, c + half, 2.63), z=0.012, cell=0.5)  # a grey panel joins the two lower windows
+        for y in (12.86, 8.59):  # a rough slab over the window
+            k.block('trim2', (c - half - 0.02, y, 0), (c + half + 0.02, y + 0.21, 0.2), cell=0.5)
+            lines.append([(c - half - 0.02, y), (c + half + 0.02, y)])
+        w = 0.61 if i in (0, 1, 5, 6) else 1.13
+        high.append(steel(k, c, attic + 0.02, 15.97, w, 2, 1, 'glass2', z=-0.1))
+
+    # --- ledges between the pilasters, with a pale strip under each
+    for a, b in fields:
+        for y in (13.83, 9.5, 5.35):
+            k.mould('trim', [(a - 0.02, y), (b + 0.02, y)], [(0, 0), (0, 0.17), (0.02, 0.19), (0.07, 0.19), (0.09, 0.17), (0.25, 0)], cell=0.4, caps=False)
+            k.block('trim', (a, y - 0.27, 0), (b, y, 0.025), skip='z- y+', cell=0.5)
+            lines += [[(a, y - 0.27), (b, y - 0.27)], [(a, y + 0.25), (b, y + 0.25)]]
+
+    # --- the pilasters: half round, with a round head, on flat strips and a plinth of their own
+    r = 0.32
+    dome = [(r * math.cos(t), 15.03 + 0.27 * math.sin(t)) for t in np.linspace(0, math.pi / 2, 5)]
+    for c in pilasters:
+        k.lathe('trim3', [(r, y) for y in np.linspace(1.3, 14.4, 12)] + dome, (c, 0, 0), 16, half=True)
+    for a, b in ((0.0, 0.8), (4.49, 6.52), (9.06, 11.02), (13.6, 15.5), (18.17, 20.14), (24.32, W)):
+        k.block('trim', (a, 1.3, 0), (b, 14.8, 0.055), skip='z- y-', cell=0.4)
+        k.block('trim4', (a, 0, 0), (b, 1.32, 0.38), skip='z- y-', cell=0.4)
+
+    # --- the wall, the grey attic and its band
+    k.wall('wall', rect(0, 0, W, attic + 0.02), holes, cell=0.36, lines=lines)
+    k.wall('wall2', rect(0, attic, W, 16.08), high, cell=0.4)
+    k.block('wall2', (0, 16.04, -0.3), (W + 0.025, 17.9, 0.06), skip='z- x+', cell=0.45)
+    k.block('trim2', (-0.02, 17.88, -0.34), (W + 0.041, 17.98, 0.1), skip='x+', cell=0.6)
+
+    # --- the corner, cut at 45 degrees: drawn as a wall facing us, then turned
+    q, L, c = Kit(), 3.6, 1.8
+    cut = [opening(c, 9.42, 12.6, 0.57, 0), opening(c, 5.0, 8.33, 0.57, 0), opening(c, 0.12, 3.2, 0.85, 0)]
+    for op, n in zip(cut, (5, 5, 0)):
+        (x0, y0), (x1, y1) = op[0], op[2]
+        q.reveal('wall', op, 0, -0.22)
+        panes = [rect(x0 + 0.05, y0 + 0.05, c - 0.025, y1 - 0.05), rect(c + 0.025, y0 + 0.05, x1 - 0.05, y1 - 0.05)]
+        fill(q, 'iron', op, [(p, 'glass') for p in panes], z=-0.17)
+        for p in panes:
+            glazing(q, 'iron', p, 1 if n else 2, n or 4, -0.17, half=0.017)
+    q.wall('wall', rect(0, 0, L, 16.08), cut, cell=0.4)
+    for x in (0.0, L - 0.42):
+        q.block('trim', (x, 0, 0), (x + 0.42, 16.06, 0.08), skip='z- y- y+', cell=0.45)
+    for y in (9.3, 4.88):  # balconies with solid fronts
+        q.block('trim', (0.55, y, 0), (L - 0.55, y + 0.14, 0.75), skip='z-', cell=0.4)
+        q.block('trim', (0.58, y + 0.14, 0.61), (L - 0.58, y + 1.2, 0.72), skip='y-', cell=0.4)
+        for x in (0.58, L - 0.69):
+            q.block('trim', (x, y + 0.14, 0), (x + 0.11, y + 1.2, 0.61), skip='z- z+ y-', cell=0.4)
+    q.block('wall2', (-0.025, 16.04, -0.3), (L, 17.9, 0.06), skip='z- x- x+', cell=0.45)
+    q.block('trim2', (-0.041, 17.88, -0.34), (L, 17.98, 0.1), skip='x- x+', cell=0.6)
+    q.block('stone', (c - 1.1, -0.2, -0.2), (c + 1.1, 0.12, 0.5), skip='z- y-', cell=0.5)
+    s = math.sqrt(0.5)
+    for mat, (v, f, _) in q.parts.items():
+        v = np.vstack(v)
+        k.add(mat, np.column_stack([W + (v[:, 0] + v[:, 2]) * s, v[:, 1], (v[:, 2] - v[:, 0]) * s]), f)
+
+    # --- body and flat roof
+    far = W + L * s
+    k.block('wall_side', (0, 0, -14), (W, 17.9, -0.32), skip='y- y+ z+ x+', cell=2.5)
+    k.block('wall_side', (W, 0, -14), (far, 17.9, -L * s - 0.02), skip='y- y+ z+ x-', cell=2.5)
+    k.block('mortar', (0, 17.2, -14), (W, 17.3, -0.3), skip='y- z+ x- x+', cell=3)
+    k.block('mortar', (W, 17.2, -14), (far, 17.3, -L * s - 0.02), skip='y- z+ x- x+', cell=3)
+    return k
+
+
 COLOURS = {
     'casa5': {'wall': '#CCC7BA', 'trim': '#E2DBCC', 'wall_side': '#b9a988', 'wood': '#56423F', 'glass': '#15181b', 'balustrade': '#5E443C', 'scroll': '#CDB79A', 'salmon': '#D2B3A2', 'stone': '#8d857a',
               'cement': '#8E877D', 'tile': '#9A5F45', 'mortar': '#A79E92', 'crest': '#B9A68C', 'crest_blue': '#3D5478', 'crest_red': '#8C5A48', 'crest_green': '#6F7D4E'},
@@ -1427,10 +1525,12 @@ COLOURS = {
                'stone': '#8d857a', 'mortar': '#8f877b', 'tile': '#AB7254'},
     'casa11': {'wall': '#C3D8B8', 'trim': '#E6E6DE', 'trim2': '#BDBFB8', 'wall_side': '#C9C6BA', 'shutter': '#E4D6B8', 'curtain': '#DCCBA2', 'glass': '#15181b', 'iron': '#6F7376', 'rail': '#7C8083',
                'hall': '#9C9385', 'dark': '#171412', 'stone': '#8d857a', 'mortar': '#8f877b', 'tile': '#AB7254'},
+    'casa12': {'wall': '#A6BCC2', 'wall2': '#A39F9F', 'trim': '#C6D0CF', 'trim2': '#B4B2A8', 'trim3': '#8DAAB5', 'trim4': '#9DAEBD', 'wall_side': '#A19C99', 'iron': '#2B4149', 'glass': '#1a2a36',
+               'glass2': '#2C4557', 'curtain_pale': '#C9CCC8', 'dark': '#171412', 'stone': '#8d857a', 'mortar': '#8f877b'},
 }
 # builder, place on the street, width, and the height its relief and wear are drawn to (the same as in ../materials.js)
 HOUSES = {'casa5': (casa5, -20.3, 20.3, 14.5), 'casa6': (casa6, 0.0, 17.5, 14.5), 'casa7': (casa7, 17.5, 9.2, 14.5), 'casa8': (casa8, 26.7, 7.6, 14.5), 'casa9': (casa9, 34.3, 9.7, 14.5),
-          'casa10': (casa10, 44.0, 8.1, 15.5), 'casa11': (casa11, 52.1, 7.7, 15.5)}
+          'casa10': (casa10, 44.0, 8.1, 15.5), 'casa11': (casa11, 52.1, 7.7, 15.5), 'casa12': (casa12, 59.8, 25.3, 18.5)}
 
 
 def main(argv):

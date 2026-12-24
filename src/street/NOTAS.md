@@ -1,8 +1,8 @@
 # Rua da Aurora: de onde vem cada coisa
 
 Etapa 1 (amostra aprovada): casas 5 (o palácio creme) e 6 (a vermelha), rua, beira do rio, água e amanhecer.
-Etapa 2, em andamento: as outras dez casas. Prontas: 7 (a azul), 8 (a de azulejo), 9 (a rosa), 10 (a amarela) e
-11 (a menta).
+Etapa 2, em andamento: as outras dez casas. Prontas: 7 (a azul), 8 (a de azulejo), 9 (a rosa), 10 (a amarela),
+11 (a menta) e 12 (o prédio público azul).
 A página é `rua.html` e só existe no servidor local (`npm run dev`); não entra em `npm run build`.
 
 ## Fotos consultadas
@@ -56,6 +56,12 @@ A cumeeira ficou a 4,8 m da fachada, pela perspectiva da foto, e a 18,5 m do ch�
 **Casa 11**: arco abatido nos três andares, entre ombreiras brancas que alargam em cima; a entrada é o vão do meio, aberto.
 A platibanda continua a da casa 10, com os mesmos losangos. A cumeeira ficou a 6,7 m da fachada e a 19,9 m do chão.
 
+**Casa 12**: a metade esquerda foi medida na foto 46 e o resto na foto 5, que mostra o prédio inteiro; as duas concordam na
+parte em comum. A frente reta tem uns 28 m nas fotos e 25,3 m na base da Prefeitura: ficou 25,3 m, com janelas e
+pilastras no tamanho da foto e a parede entre elas uns 9% mais estreita. A quina cortada vai além disso, mais 2,5 m. São
+sete colunas de janelas (duas, uma, uma, uma e duas), e não oito. A altura saiu da foto, 18 m, descontando que a calçada
+ali está uns 55 cm acima da calçada da casa 6; na cena a rua é plana.
+
 ## O que foi deduzido, porque nenhuma foto mostra bem
 
 - **Casa 6**: o desenho dos anéis no alto da grade da sacada; o corredor atrás do portão; a divisão exata dos vidros.
@@ -73,6 +79,8 @@ A platibanda continua a da casa 10, com os mesmos losangos. A cumeeira ficou a 6
   sacada, quase invisíveis na foto; a parede lateral ocre, que só aparece na foto 5; a água do telhado dos fundos.
 - **Casa 11**: as almofadas da porta da esquerda, abaixo da linha dos carros; o corredor atrás da entrada; a faixa branca
   junto da casa 12, que na foto para no meio da altura; a água do telhado dos fundos.
+- **Casa 12**: o ângulo da quina (45°) e a largura dela, vistos só de lado na foto 5; a porta da quina, escondida por um
+  ônibus; o lado que dá para a ponte, liso; quais janelas estão abertas.
 - **Rua**: altura e fiação dos postes, tampas e remendos do asfalto, a grama em cada ponto da beira.
 - **Luz**: o sol a 13° de altura e 38° para o norte é uma manhã possível de abril ou agosto, escolhida porque dá
   relevo às fachadas. O céu é calculado, não é fotografia.
@@ -81,18 +89,19 @@ A platibanda continua a da casa 10, com os mesmos losangos. A cumeeira ficou a 6
 
 ## O que ainda é volume simples
 
-As casas 1 a 4 e a 12 têm só largura, altura, cor e número de vãos aproximados; os prédios do fundo são blocos com
+As casas 1 a 4 têm só largura, altura, cor e número de vãos aproximados; os prédios do fundo são blocos com
 janelas desenhadas. A Ponte Princesa Isabel está no lugar, mas o número de arcos, a altura e os postes dela não foram
 conferidos. Ficaram de fora: pessoas, carros, o abrigo de ônibus, a placa da agência na casa 6 e, na casa 7, o letreiro,
 a faixa e a luminária da porta; na casa 8, a plaquinha ao lado da porta e o painel pintado que a cobre; na
-casa 9, a placa de pedra com letras, as duas luminárias e um cartaz; na casa 11, o letreiro, o brasão e os cartazes ao lado da entrada.
+casa 9, a placa de pedra com letras, as duas luminárias e um cartaz; na casa 11, o letreiro, o brasão e os cartazes ao lado da entrada; na casa 12, o
+letreiro do alto e os dois emblemas da quina.
 
 ## Como refazer
 
 ```
 sh src/street/bake/run.sh sky.py  <pasta>/blender/aurora/sky.exr --width 3072 --seconds 60
 sh src/street/bake/run.sh sky.py  <pasta>/blender/aurora/window.exr --window --width 4096 --samples 400 --seconds 420
-sh src/street/bake/run.sh houses.py casa5 casa6 ... casa11 --relief # e de novo sem --relief para gravar os modelos
+sh src/street/bake/run.sh houses.py casa5 casa6 ... casa12 --relief # e de novo sem --relief para gravar os modelos
 sh src/street/bake/run.sh ground.py rua                         # um de cada vez: ver abaixo
 sh src/street/bake/run.sh ground.py vizinhas
 python src/street/bake/maps.py                                 # texturas, desgaste, céu e ondas
@@ -141,4 +150,3 @@ vãos em `ROW` foi aproximado e em alguns casos discorda desta lista: **confira 
 | 2 | reboco envelhecido; três vãos por andar, com arco abatido nos dois andares de cima; sacada de ferro comprida no primeiro; porta larga de enrolar e porta estreita no térreo; telhado alto e íngreme atrás |
 | 3 | a mais alta das quatro: quatro andares, três vãos entre pilastras, coroas em relevo sob as janelas do alto, sacadas pequenas e frontão curvo com volutas |
 | 4 | três andares, cinco vãos por andar com moldura branca em curva e contracurva, sacadas de ferro corridas nos dois andares de cima, platibanda de balaústres com frontão pequeno e redondo no meio |
-| 12 | prédio público dos anos 1940, telhado plano: quatro fileiras de janelas retangulares de ferro, pilastras altas e arredondadas entre os vãos (`#8DAAB5`, mais escuras que a parede), faixa lisa no alto; sem letreiro |
