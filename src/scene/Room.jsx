@@ -205,13 +205,18 @@ function Floor() {
   )
 }
 
-// Cover the camera side of the set as well when the visitor looks up.
+// Cover the camera side of the set as well when the visitor looks up. Whitewashed in
+// the office, yellowed by smoke in the bar: it swaps along with the walls.
+const CEILING = { day: new THREE.Color('#e8e1d3'), night: new THREE.Color('#cbb894') }
 function Ceiling() {
   const { half, front, left, right, height } = ROOM
+  const paint = useMemo(() => new THREE.MeshStandardMaterial({ roughness: 0.95 }), [])
+  const dress = () => paint.color.copy(CEILING[timeState.t < 0.5 ? 'day' : 'night'])
+  useMemo(dress, [paint])
+  useFrame(dress)
   return (
-    <mesh rotation={[Math.PI / 2, 0, 0]} position={[(right + left) / 2, height, (front - half) / 2]}>
+    <mesh material={paint} rotation={[Math.PI / 2, 0, 0]} position={[(right + left) / 2, height, (front - half) / 2]}>
       <planeGeometry args={[right - left + 0.04, front + half + 0.04]} />
-      <meshStandardMaterial color="#cbb894" roughness={0.95} />
     </mesh>
   )
 }

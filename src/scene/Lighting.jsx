@@ -16,8 +16,9 @@ const NIGHT_HEMI_SKY = new THREE.Color('#9098d8')
 const WIN_CENTER = [(WINDOW.x0 + WINDOW.x1) / 2, (WINDOW.y0 + WINDOW.y1) / 2]
 // Where the morning sun lands on the floor (just in front of the desk).
 export const SUN_SPOT = [-0.73, 0, 2.42]
-// Irradiance of the direct morning sun, in the scene's own units.
-const SUN = 7.5
+// Irradiance of the direct morning sun, in the scene's own units. It is nearly white,
+// like the office's lamps: the cream walls warm the bounced light enough by themselves.
+const SUN = 6.4
 // The reading corner's armchair (lounge position): warm side light lands here.
 const ARMCHAIR = [-1.33, 0.45, -0.97]
 // Mouth of the picture light over the bar's sign (NightWall.jsx).
@@ -92,7 +93,7 @@ export function Lighting({ low }) {
     if (t < 0.5) {
       corner.position.set(ARMCHAIR[0] + 1.9, 2.1, ARMCHAIR[2] + 0.15)
       cornerTarget.position.set(...ARMCHAIR)
-      corner.color.set('#ffd9a8')
+      corner.color.set('#ffeace')
       corner.angle = 0.55
       corner.intensity = 5 * day
     } else {
@@ -106,12 +107,14 @@ export function Lighting({ low }) {
     if (t < 0.5) {
       spot.position.set(-0.055, 2.35, -2.82)
       spotTarget.position.set(...LAYOUT.pegboard.position)
-      spot.intensity = 3 * day
+      spot.color.set('#fff3e2')
+      spot.intensity = 2.7 * day
       spot.angle = 0.78
       spot.shadow.normalBias = 0.001
     } else {
       spot.position.set(0, 2.15, 0)
       spotTarget.position.set(0, 0, 0)
+      spot.color.set('#ffe8bd')
       spot.intensity = 14.5 * night
       spot.angle = 0.94
       spot.shadow.normalBias = 0.004
@@ -172,7 +175,7 @@ export function Lighting({ low }) {
         shadow-camera-top={4.8}
         shadow-camera-bottom={-2.4}
         shadow-camera-far={24}
-        color="#ffe1ae"
+        color="#fff4e6"
         castShadow
         shadow-mapSize={low ? [1024, 1024] : [2048, 2048]}
         shadow-bias={-0.0002}

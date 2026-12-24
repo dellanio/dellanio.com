@@ -289,7 +289,16 @@ chunk.map_fragment += `
 `
 
 // Handling marks and polish wear: slow changes in gloss, visible in the reflections.
+// The underside of a leaf: paler, greyer and without the gloss of the upper face.
+chunk.color_fragment += `
+#ifdef OFFICE_UNDERSIDE
+  if (!gl_FrontFacing) diffuseColor.rgb = mix(diffuseColor.rgb, dot(diffuseColor.rgb, vec3(0.3, 0.59, 0.11)) * vec3(0.98, 1.1, 0.74), 0.45) * 1.3;
+#endif
+`
 chunk.roughnessmap_fragment += `
+#ifdef OFFICE_UNDERSIDE
+  if (!gl_FrontFacing) roughnessFactor = 1.7;
+#endif
 #ifdef STANDARD
   #ifdef OFFICE_RELIEF
     roughnessFactor *= texture2D(normalMap, vNormalMapUv).b;

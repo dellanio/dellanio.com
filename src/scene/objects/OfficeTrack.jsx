@@ -23,7 +23,7 @@ const black = new THREE.MeshStandardMaterial({
 const reflector = new THREE.MeshStandardMaterial({
   color: '#e9d7b2', roughness: 0.24, metalness: 0.82,
 })
-const bulb = new THREE.MeshBasicMaterial({ color: [3.5, 2.88, 1.35], toneMapped: false })
+const bulb = new THREE.MeshBasicMaterial({ color: [3.3, 2.95, 2.3], toneMapped: false })
 
 // World-space targets: window/sign, desktop, central floor and portfolio.
 const heads = [
@@ -51,15 +51,15 @@ const bounce = canvasMap(768, 512, g => {
     g.scale(width, depth)
     const fade = g.createRadialGradient(0, 0, 0, 0, 0, 1)
     fade.addColorStop(0, color)
-    fade.addColorStop(0.7, 'rgba(255,213,146,0.025)')
-    fade.addColorStop(1, 'rgba(255,213,146,0)')
+    fade.addColorStop(0.7, 'rgba(255,240,218,0.025)')
+    fade.addColorStop(1, 'rgba(255,240,218,0)')
     g.fillStyle = fade
     g.fillRect(-1, -1, 2, 2)
     g.restore()
   }
-  wash(0, 0, 2.4, 1.58, 'rgba(255,216,163,0.16)')
+  wash(0, 0, 2.4, 1.58, 'rgba(255,240,218,0.16)')
   for (const { x, mouth } of heads) {
-    wash(x + (mouth.x - x) * 4, mouth.z * 4, 0.62, 0.54, 'rgba(255,222,157,0.22)')
+    wash(x + (mouth.x - x) * 4, mouth.z * 4, 0.62, 0.54, 'rgba(255,242,222,0.22)')
   }
   g.filter = 'blur(5px)'
   g.fillStyle = 'rgba(25,15,7,0.76)'
@@ -133,7 +133,7 @@ function Copies({ geometry, material, axis = 'head', castShadow = true }) {
 // The lamps stay mounted at night, switched off: their number is part of every shader.
 export function TrackLights() {
   const lights = useMemo(() => heads.map(({ aim, angle, mouth }) => {
-    const light = new THREE.SpotLight('#ffe5b4', 0, 8, angle, 0.72, 2)
+    const light = new THREE.SpotLight('#fff3e2', 0, 8, angle, 0.72, 2)
     light.position.copy(origin).add(mouth)
     light.target.position.set(...aim)
     light.castShadow = true
@@ -160,7 +160,7 @@ export function TrackLights() {
     const bake = settled && lastBake.current !== shadowState.revision &&
       (lastBake.current === -1 || now - lastBakeTime.current > 180)
     lights.forEach((light, i) => {
-      light.intensity = heads[i].power * power
+      light.intensity = heads[i].power * 0.89 * power
       if (bake) light.shadow.needsUpdate = true
     })
     if (!settled) lastBake.current = -1

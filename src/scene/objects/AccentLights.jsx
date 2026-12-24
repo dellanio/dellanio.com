@@ -5,11 +5,11 @@ import { canvasMap } from './sideboardFinish'
 
 // Round the falloff around all four corners so no rectangular cutoff is
 // visible when the camera flies right up to the portfolio.
-function halo(width, height) {
+function halo(width, height, [outer, inner] = ['#ffdcaebd', '#fff3d9ea']) {
   const pad = 0.24
   const w = width + 2 * pad, h = height + 2 * pad
   const map = canvasMap(Math.ceil(w * 128), Math.ceil(h * 128), g => {
-    for (const [radius, color] of [[11, '#ffb957bd'], [5, '#ffe5a7ea']]) {
+    for (const [radius, color] of [[11, outer], [5, inner]]) {
       g.filter = 'blur(' + radius + 'px)'
       g.fillStyle = color
       g.fillRect(pad * 128, pad * 128, width * 128, height * 128)
@@ -20,7 +20,7 @@ function halo(width, height) {
 const halos = {
   portfolio: halo(2.56, 1.32),
   books: halo(1.14, 0.08),
-  bottles: halo(1.31, 0.08),
+  bottles: halo(1.31, 0.08, ['#ffb957bd', '#ffe5a7ea']), // amber, for the bar
 }
 
 // Wall-facing bounce with no light or shadow pass. Keep it within the
@@ -38,7 +38,7 @@ export function Backlight({ fixture }) {
       </mesh>
       {shelf && (
         <Box size={[night ? 1.19 : 1.06, 0.007, 0.014]} position={[0, 1.527, -0.073]} shadows={false}>
-          <meshBasicMaterial color={[2.45, 1.61, 0.74]} />
+          <meshBasicMaterial color={night ? [2.45, 1.61, 0.74] : [2.2, 1.8, 1.25]} />
         </Box>
       )}
       {night && <object3D position={[0, 1.515, -0.06]} userData={{ strip: { length: size[0] - 0.5, power: [0.34, 0.2, 0.08] } }} />}
@@ -70,10 +70,10 @@ export function ReadingLamp() {
           mat={{ emissive: '#ffc779', emissiveIntensity: 1.35 }} />
         <mesh position-y={-0.192} rotation-x={Math.PI / 2}>
           <circleGeometry args={[0.105, 36]} />
-          <meshBasicMaterial color={[2.6, 1.82, 0.86]} toneMapped={false} />
+          <meshBasicMaterial color={[2.45, 2, 1.4]} toneMapped={false} />
         </mesh>
       </group>
-      <PhaseLight slot={2} phase="day" position={[0.114, 1.274, 0.322]} color="#ffca80" distance={1.55} intensity={0.69} />
+      <PhaseLight slot={2} phase="day" position={[0.114, 1.274, 0.322]} color="#ffe3bc" distance={1.55} intensity={0.69} />
     </Morph>
   )
 }

@@ -11,6 +11,7 @@ const FILES = {
   botecoPlaster: [new URL('./maps/boteco_plaster.webp', import.meta.url).href, new URL('./maps/boteco_plaster_relief.jpg', import.meta.url).href],
   desk: [new URL('./maps/desk.webp', import.meta.url).href, new URL('./maps/desk_relief.jpg', import.meta.url).href],
   sign: [new URL('./maps/sign.webp', import.meta.url).href, new URL('./maps/sign_relief.jpg', import.meta.url).href],
+  pothos: [new URL('./maps/pothos.webp', import.meta.url).href, new URL('./maps/pothos_relief.jpg', import.meta.url).href],
   wood: [new URL('./maps/wood.webp', import.meta.url).href, new URL('./maps/wood_relief.jpg', import.meta.url).href],
 }
 

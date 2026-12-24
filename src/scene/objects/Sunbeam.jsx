@@ -9,7 +9,7 @@ import { SUN_SPOT } from '../Lighting'
 // nothing at its silhouette (so no hard edges give the geometry away), along
 // its length, and broken into faint dusty streaks.
 const beamShader = {
-  uniforms: { color: { value: new THREE.Color('#ffe2a8') }, opacity: { value: 0.09 }, time: { value: 0 } },
+  uniforms: { color: { value: new THREE.Color('#fff3da') }, opacity: { value: 0.09 }, time: { value: 0 } },
   vertexShader: /* glsl */ `
     precision highp float;
     varying vec3 vNormal;
@@ -189,7 +189,7 @@ export function Sunbeam() {
     <Morph phase="day" delay={0.0}>
       {/* the other tiers light the air itself (render/pipeline.js) */}
       {low && <mesh geometry={geometry} material={material} position={position} quaternion={quaternion} scale={[1, 1, 0.5]} renderOrder={2} userData={{ noMerge: true }} />}
-      <DustMotes position={mid} count={low ? 30 : 70} scale={[2.2, 2.2, 3.2]} size={2.2} speed={0.25} opacity={0.6} color="#fff1cf" noise={0.6} />
+      <DustMotes position={mid} count={low ? 30 : 70} scale={[2.2, 2.2, 3.2]} size={2.2} speed={0.25} opacity={0.6} color="#fff8ea" noise={0.6} />
     </Morph>
   )
 }

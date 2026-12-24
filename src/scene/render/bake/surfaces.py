@@ -1,6 +1,7 @@
-"""Draws the large surfaces of both rooms: floor tiles, wall tiles, painted plaster, varnished wood and the desk top.
+"""Draws the large surfaces of both rooms: floor tiles, wall tiles, painted plaster, varnished wood, the desk top
+and the leaves of the pothos on the shelf.
 
-    python src/scene/render/bake/surfaces.py [floor|tiles|plaster|wood|desk|boteco_tiles|boteco_plaster ...] [--sheet out.png]
+    python src/scene/render/bake/surfaces.py [floor|tiles|plaster|wood|desk|boteco_tiles|boteco_plaster|pothos ...] [--sheet out.png]
 
 Each surface becomes two tiling images in src/scene/render/maps:
   <name>.webp       colour (sRGB)
@@ -11,7 +12,8 @@ import sys
 from pathlib import Path
 import numpy as np
 from PIL import Image
-from scipy.ndimage import gaussian_filter, map_coordinates
+from scipy.interpolate import CubicSpline, LinearNDInterpolator
+from scipy.ndimage import distance_transform_edt, gaussian_filter, map_coordinates
 
 OUT = Path(__file__).resolve().parent.parent / 'maps'
 rng = np.random.default_rng(41)
@@ -307,8 +309,81 @@ def boteco_plaster():
     return save('boteco_plaster', colour, height, rough, metre, (80, 82))
 
 
+# Half a pothos leaf, from the notch where the stalk joins, round the lobe, to the tip:
+# metres for a leaf one metre long, y down the midrib. Pothos.jsx cuts the same shape.
+POTHOS = [(0, 0), (0.09, -0.08), (0.22, -0.115), (0.345, -0.065), (0.415, 0.07), (0.425, 0.23),
+          (0.402, 0.41), (0.335, 0.59), (0.232, 0.765), (0.12, 0.9), (0.043, 0.978), (0, 1.03)]
+
+
+def pothos():
+    # Golden pothos: four leaves, two by two, from almost green to heavily marbled.
+    n, big = 512, 2
+    size, metre = n * big, n * big / 1.24 / 0.11  # drawn at twice the size, for leaves of 11 cm
+    knots = np.array(POTHOS)
+    along = np.r_[0, np.cumsum(np.hypot(*np.diff(knots, axis=0).T))]
+    edge = CubicSpline(along / along[-1], knots)
+    # t follows the margin and s goes from midrib to margin: side veins run along s, bowed.
+    t, s = np.meshgrid(np.linspace(0, 1, 260), np.linspace(0, 1.3, 90), indexing='ij')
+    px, py = np.moveaxis(edge(t), -1, 0)
+    x = px * s
+    y = t * t + (py - t * t) * s - 0.32 * px * s * np.clip(1 - s, 0, 1)
+    gy, gx = (np.mgrid[0:size, 0:size] + 0.5) / size * 1.24 - np.array([0.17, 0.62])[:, None, None]
+    lookup = LinearNDInterpolator(np.c_[x.ravel(), y.ravel()], np.c_[t.ravel(), s.ravel()])
+    half = lookup(np.abs(gx[:, size // 2:]), gy[:, size // 2:])
+    T, S = (np.concatenate([half[:, ::-1, k], half[:, :, k]], 1) for k in (0, 1))
+    outside = np.isnan(T)
+    near = distance_transform_edt(outside, return_distances=False, return_indices=True)
+    T, S = T[tuple(near)], S[tuple(near)]
+    spread = np.maximum(np.hypot(*np.gradient(gaussian_filter(T, 2))) * size / 1.24, 0.25)
+    rim = np.clip(1 - S, 0, None) * np.maximum(edge(T)[..., 0], 0.02)  # distance to the margin
+
+    leaves = []
+    for k, (cover, seed) in enumerate([(2.0, 5), (1.1, 11), (0.6, 23), (1.5, 37)]):
+        r = np.random.default_rng(seed)
+        noise = lambda period, slope=2.0, stretch=1.0: field(size, size, period, slope, stretch, r.integers(1 << 30))
+        cloud, mid, fine, sway = noise(700), noise(90, 1.6), noise(9, 0.8), noise(300, 3.2)
+        near_vein = np.full((size, size), 9.0)
+        streak = np.zeros((size, size))
+        for side in (gx < 0, gx >= 0):
+            wavy = T[side] + 0.005 * sway[side]
+            for at in np.linspace(0.13, 0.92, 9) + r.normal(size=9) * 0.012:
+                near_vein[side] = np.minimum(near_vein[side], np.abs(wavy - at) / spread[side])
+            # marbling follows the veins: noise drawn out from midrib to margin
+            grain = field(size, size, 420, 1.65, 6.0, r.integers(1 << 30))
+            streak[side] = map_coordinates(grain, [T[side] * size * 0.97, np.clip(S[side], 0, 1.2) * size * 0.8], order=1, mode='wrap')
+        vein = np.exp(-(near_vein / (0.0052 * (1 - 0.7 * np.clip(S, 0, 1)) + 0.0012)) ** 2) * smooth(1.02, 0.75, S)
+        rib_x = np.abs(gx + 0.004 * np.sin(gy * 5 + k))
+        rib = np.exp(-(rib_x / (0.0115 * np.clip(1 - 0.82 * gy, 0.12, 1.1))) ** 2) * smooth(1.03, 0.97, gy)
+        groove = np.exp(-(rib_x / 0.03) ** 2)
+        lines = np.sin(2 * np.pi * 62 * (T + 0.004 * sway)) * smooth(0.02, 0.16, S)
+        net = np.exp(-(noise(26, 1.2) / 0.12) ** 2)
+        pillow = 1 - np.exp(-(near_vein / 0.032) ** 2)
+
+        tone = np.clip(0.42 + 0.17 * cloud + 0.07 * mid + 0.3 * (pillow - 0.6), 0, 1)
+        colour = mix(np.broadcast_to(rgb('#33552a'), (size, size, 3)), rgb('#5b8040'), tone)
+        colour = colour * (1 + 0.028 * fine + 0.035 * lines - 0.05 * net)[..., None]
+        patch = streak + 0.2 * mid + 0.07 * fine + 0.35 * (S - 0.5)
+        colour = mix(colour, rgb('#7d9a4c'), 0.55 * smooth(cover - 0.75, cover + 0.05, patch))
+        gold = smooth(cover, cover + 0.22, patch)
+        cream = mix(np.broadcast_to(rgb('#b5b862'), (size, size, 3)), rgb('#dcd8a2'), smooth(cover + 0.1, cover + 1.3, patch + 0.3 * cloud))
+        colour = colour * (1 - 0.9 * gold[..., None]) + cream * (0.9 * gold[..., None])
+        colour = mix(colour, rgb('#8fa45a'), 0.36 * vein)
+        colour = mix(colour, rgb('#a9b878'), 0.8 * rib)
+        colour = mix(colour, rgb('#b3b670'), 0.5 * np.exp(-(rim / 0.0065) ** 2))
+        spots = smooth(3.0, 3.5, noise(14, 0.6)) + (smooth(0.985, 1.01, gy + 0.006 * mid) if k == 3 else 0)
+        colour = mix(colour, rgb('#8b6b3e'), 0.7 * np.clip(spots, 0, 1))  # a few scars, one dry tip
+
+        height = 0.00042 * pillow - 0.00016 * vein - 0.00075 * groove + 0.00022 * rib
+        height += 0.00012 * cloud + 0.00012 * sway + 0.000006 * lines - 0.000005 * net
+        rough = 0.33 + 0.045 * cloud + 0.03 * mid + 0.02 * fine + 0.1 * vein + 0.14 * rib + 0.25 * np.clip(spots, 0, 1)
+        leaves.append([colour, blur(height, 2)[..., None], rough[..., None]])
+    small = [a.reshape(n, big, n, big, -1).mean((1, 3)) for leaf in leaves for a in leaf]
+    colour, height, rough = (np.concatenate([np.concatenate([small[i], small[i + 3]], 1), np.concatenate([small[i + 6], small[i + 9]], 1)]) for i in range(3))
+    return save('pothos', colour, height[..., 0], rough[..., 0], metre / big, (84, 80))
+
+
 if __name__ == '__main__':
-    ALL = ['floor', 'tiles', 'plaster', 'wood', 'desk', 'boteco_tiles', 'boteco_plaster']
+    ALL = ['floor', 'tiles', 'plaster', 'wood', 'desk', 'boteco_tiles', 'boteco_plaster', 'pothos']
     args = sys.argv[1:]
     sheet = args[args.index('--sheet') + 1] if '--sheet' in args else None
     names = [a for a in args if a in ALL] or ALL

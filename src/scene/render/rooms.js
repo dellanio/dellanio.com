@@ -12,12 +12,13 @@ const v3 = (...a) => new THREE.Vector3(...a)
 export const ROOMS = {
   day: {
     look: {
-      exposure: 3.4, key: 0.1356, range: new THREE.Vector2(0.92, 1.45), balance: v3(0.94, 1, 1.14),
-      contrast: 1.5, saturation: 1.25, glare: 0.04, vignette: 0.4, grain: 0.012, sharpen: 0.12, density: 0.0009, shutter: 0.5,
+      // Whites are balanced to white; the colour of the room is in its paint, not in the light.
+      exposure: 4.4, key: 0.155, range: new THREE.Vector2(0.92, 1.45), balance: v3(0.88, 1, 1.12),
+      contrast: 1.56, saturation: 1.36, glare: 0.04, vignette: 0.4, grain: 0.012, sharpen: 0.12, density: 0.0009, shutter: 0.5,
     },
-    haze: v3(0.1, 0.09, 0.07),
+    haze: v3(0.055, 0.055, 0.052),
     probe: {
-      at: [0.6, 1.45, 2.1], wall: [0.17, 0.135, 0.085],
+      at: [0.6, 1.45, 2.1], wall: [0.153, 0.138, 0.11],
       panes: [[-3.45, 1.7, 4.2, 2.3, [0.62, 0.66, 0.72]], [1.25, 1.7, 4.2, 2.3, [0.62, 0.66, 0.72]]],
     },
     lamps: 0.05,

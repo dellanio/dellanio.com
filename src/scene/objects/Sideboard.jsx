@@ -99,7 +99,7 @@ export function Sideboard() {
     <Morph phase="day" delay={0.04} position={LAYOUT.sideboard.position} rotation={LAYOUT.sideboard.rotation}>
       <Model name="sideboard" scale={LAYOUT.sideboard.modelScale} fallback={<Body />} />
       <group position={[0, 0.76, 0]}>
-        <PhaseLight phase="day" slot={3} color="#ffdbab" position={[0.48, 0.83, 1.35]} distance={3.7} intensity={1.65} />
+        <PhaseLight phase="day" slot={3} color="#fff0dc" position={[0.48, 0.83, 1.35]} distance={3.7} intensity={1.65} />
         <BridgeModel position={[-1.85, 0, 0]} />
         {/* Shallow cabinets fit the clear front strip beside the bridge. */}
         <Speaker position={[-2.14, 0, 0.195]} />
