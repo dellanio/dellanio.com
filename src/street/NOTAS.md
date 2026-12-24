@@ -1,7 +1,7 @@
 # Rua da Aurora: de onde vem cada coisa
 
 Etapa 1 (amostra aprovada): casas 5 (o palácio creme) e 6 (a vermelha), rua, beira do rio, água e amanhecer.
-Etapa 2, em andamento: as outras dez casas. Pronta: 7 (a azul).
+Etapa 2, em andamento: as outras dez casas. Prontas: 7 (a azul) e 8 (a de azulejo).
 A página é `rua.html` e só existe no servidor local (`npm run dev`); não entra em `npm run build`.
 
 ## Fotos consultadas
@@ -40,6 +40,10 @@ sacadas separadas, e não uma corrida; uma porta só, a da direita; a pilastra d
 tem uns 8,5 m e na base da Prefeitura 9,2 m: ficou 9,2 m, com janelas e molduras no tamanho da foto e a parede entre
 elas uns 8% mais larga.
 
+**Casa 8**: o azulejo tem 13,4 cm, medidos pela repetição do desenho na foto. A foto corrigiu o volume antigo: a sacada é
+uma só para as três janelas de cima; no térreo há duas janelas com grade e uma porta de moldura de pedra, à direita. A
+pilastra entre as casas 7 e 8 ficou na 7 e tem por cima a mesma cimalha da platibanda da 8.
+
 ## O que foi deduzido, porque nenhuma foto mostra bem
 
 - **Casa 6**: o desenho dos anéis no alto da grade da sacada; o corredor atrás do portão; a divisão exata dos vidros.
@@ -48,6 +52,9 @@ elas uns 8% mais larga.
 - **Casa 7**: o miolo do relevo nos frisos sobre os vãos (a foto mostra a palma no meio, uma voluta redonda de cada lado
   e duas folhas que descem até a ponta, sem os detalhes) e do ornamento comprido da platibanda; as pétalas de baixo da
   flor do medalhão, que tem oito; o desenho das barras da sacada; a soleira e o rodapé, escondidos por carros; o interior atrás da porta; o telhado, que não se vê.
+- **Casa 8**: o motivo do azulejo (a foto só mostra um ponto azul em cada encontro de quatro peças e o miolo claro); o
+  relevo branco sobre as janelas de cima; o desenho da grade da sacada; a porta de madeira, porque na foto há um painel
+  pintado no lugar dela; a soleira e o rodapé, escondidos por carros.
 - **Rua**: altura e fiação dos postes, tampas e remendos do asfalto, a grama em cada ponto da beira.
 - **Luz**: o sol a 13° de altura e 38° para o norte é uma manhã possível de abril ou agosto, escolhida porque dá
   relevo às fachadas. O céu é calculado, não é fotografia.
@@ -56,17 +63,17 @@ elas uns 8% mais larga.
 
 ## O que ainda é volume simples
 
-As casas 1 a 4 e 8 a 12 têm só largura, altura, cor e número de vãos aproximados; os prédios do fundo são blocos com
+As casas 1 a 4 e 9 a 12 têm só largura, altura, cor e número de vãos aproximados; os prédios do fundo são blocos com
 janelas desenhadas. A Ponte Princesa Isabel está no lugar, mas o número de arcos, a altura e os postes dela não foram
 conferidos. Ficaram de fora: pessoas, carros, o abrigo de ônibus, a placa da agência na casa 6 e, na casa 7, o letreiro,
-a faixa e a luminária da porta.
+a faixa e a luminária da porta; na casa 8, a plaquinha ao lado da porta e o painel pintado que a cobre.
 
 ## Como refazer
 
 ```
 sh src/street/bake/run.sh sky.py  <pasta>/blender/aurora/sky.exr --width 3072 --seconds 60
 sh src/street/bake/run.sh sky.py  <pasta>/blender/aurora/window.exr --window --width 4096 --samples 400 --seconds 420
-sh src/street/bake/run.sh houses.py casa5 casa6 casa7 --relief # e de novo sem --relief para gravar os modelos
+sh src/street/bake/run.sh houses.py casa5 casa6 casa7 casa8 --relief # e de novo sem --relief para gravar os modelos
 sh src/street/bake/run.sh ground.py rua                         # um de cada vez: ver abaixo
 sh src/street/bake/run.sh ground.py vizinhas
 python src/street/bake/maps.py                                 # texturas, desgaste, céu e ondas
@@ -101,7 +108,7 @@ extensões instaladas no perfil normal (ele as repõe na próxima abertura).
 3. `bake/light.py`: acertar altura e cor dela em `ROW`, o volume que faz sombra e rebate luz nas vizinhas.
 4. `bake/maps.py`: idade da pintura em `HOUSES`, para o desgaste.
 5. `assets.js` (modelo e desgaste), `materials.js` (`HOUSES`: x, base, largura e a mesma altura do relevo; `PARTS`, se
-   houver peça nova) e `Street.jsx` (lista de modelos em `build`).
+   houver peça nova). `Street.jsx` põe na rua todo modelo listado em `assets.js`.
 6. `bake/confere.py`: as medidas esperadas em `PHOTO`, tiradas da foto e não do script.
 
 ## O que as fotos mostram das casas que faltam
@@ -115,7 +122,6 @@ vãos em `ROW` foi aproximado e em alguns casos discorda desta lista: **confira 
 | 2 | reboco envelhecido; três vãos por andar, com arco abatido nos dois andares de cima; sacada de ferro comprida no primeiro; porta larga de enrolar e porta estreita no térreo; telhado alto e íngreme atrás |
 | 3 | a mais alta das quatro: quatro andares, três vãos entre pilastras, coroas em relevo sob as janelas do alto, sacadas pequenas e frontão curvo com volutas |
 | 4 | três andares, cinco vãos por andar com moldura branca em curva e contracurva, sacadas de ferro corridas nos dois andares de cima, platibanda de balaústres com frontão pequeno e redondo no meio |
-| 8 | dois andares, três vãos por andar, parede toda de azulejo miúdo, platibanda lisa |
 | 9 | dois andares, quatro vãos por andar, sacadas de ferro individuais, platibanda com duas volutas no meio, telhado aparente |
 | 10 | três andares, três vãos em arco por andar, com bandeira de vidro; telhado íngreme atrás |
 | 11 | três andares, três vãos em arco abatido por andar, sacada comprida no primeiro, telhado íngreme atrás |

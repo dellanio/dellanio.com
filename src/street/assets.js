@@ -6,6 +6,7 @@ const MODELS = {
   casa5: new URL('./models/casa5.glb', import.meta.url).href,
   casa6: new URL('./models/casa6.glb', import.meta.url).href,
   casa7: new URL('./models/casa7.glb', import.meta.url).href,
+  casa8: new URL('./models/casa8.glb', import.meta.url).href,
   rua: new URL('./models/rua.glb', import.meta.url).href,
   vizinhas: new URL('./models/vizinhas.glb', import.meta.url).href,
 }
@@ -13,6 +14,7 @@ const PAIRS = {
   stucco: [new URL('./maps/stucco.webp', import.meta.url).href, new URL('./maps/stucco_relief.jpg', import.meta.url).href],
   wood: [new URL('./maps/wood.webp', import.meta.url).href, new URL('./maps/wood_relief.jpg', import.meta.url).href],
   tile: [new URL('./maps/tile.webp', import.meta.url).href, new URL('./maps/tile_relief.jpg', import.meta.url).href],
+  azulejo: [new URL('./maps/azulejo.webp', import.meta.url).href, new URL('./maps/azulejo_relief.jpg', import.meta.url).href],
   concrete: [new URL('./maps/concrete.webp', import.meta.url).href, new URL('./maps/concrete_relief.jpg', import.meta.url).href],
   asphalt: [new URL('./maps/asphalt.webp', import.meta.url).href, new URL('./maps/asphalt_relief.jpg', import.meta.url).href],
   earth: [new URL('./maps/earth.webp', import.meta.url).href, new URL('./maps/earth_relief.jpg', import.meta.url).href],
@@ -22,6 +24,7 @@ const SINGLE = {
   casa5_wear: new URL('./maps/casa5_wear.webp', import.meta.url).href,
   casa6_wear: new URL('./maps/casa6_wear.webp', import.meta.url).href,
   casa7_wear: new URL('./maps/casa7_wear.webp', import.meta.url).href,
+  casa8_wear: new URL('./maps/casa8_wear.webp', import.meta.url).href,
   sky: new URL('./maps/sky.webp', import.meta.url).href,
   window: new URL('./maps/window.webp', import.meta.url).href,
   ripples: new URL('./maps/ripples.webp', import.meta.url).href,

@@ -50,6 +50,8 @@ def runs(name, y, test, narrowest, bridge=0.12):
 PHOTO = {
     'casa7': dict(width=9.2, top=11.86, rows=[(6.4, (1.34, 4.33, 7.30), 1.24, False), (1.5, (1.34, 4.33), 1.24, False), (1.5, (7.30,), 1.1, True)],
                   edges=[(4.33, 6.4, 5.72, 7.71), (1.34, 1.5, 0.69, 2.78), (7.30, 1.5, 0.08, 2.78)], vertices=25_000, weight=450),
+    'casa8': dict(width=7.6, top=11.15, rows=[(6.4, (1.19, 3.50, 5.84), 1.32, False), (1.4, (1.16, 3.43, 5.77), 1.26, False)],
+                  edges=[(3.40, 6.3, 5.73, 7.59), (1.1, 1.4, 0.79, 2.66), (5.72, 2.4, 0.08, 2.66)], vertices=25_000, weight=450),
 }
 
 
@@ -71,7 +73,7 @@ def check_photo(name):
     want, (parts, size) = PHOTO[name], model(name)
     x0 = float(np.load(WORK / f'{name}_relief.npz')['rect'][0])
     size += (HERE.parent / 'maps' / f'{name}_wear.webp').stat().st_size
-    vertices, width, top = sum(p[2] for p in parts.values()), parts['wall'][1][0] - parts['wall'][0][0], max(p[1][1] for p in parts.values())
+    vertices, width, top = sum(p[2] for p in parts.values()), parts['wall_side'][1][0] - parts['wall_side'][0][0], max(p[1][1] for p in parts.values())
     row = [('largura', f'{width:.2f}', f"{want['width']} ± 0,05", abs(width - want['width']) <= 0.05), ('ponto mais alto', f'{top:.2f}', f"{want['top']} ± 0,1", abs(top - want['top']) <= 0.1)]
     for y, centres, wide, deep in want['rows']:
         got = runs(name, y, (lambda d: d < -1.4) if deep else (lambda d: (d < -0.025) & (d > -1.4)), 0.7, 0.05)

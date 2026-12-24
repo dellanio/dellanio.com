@@ -1,7 +1,7 @@
 """Draws the street's surfaces: limewashed stucco, painted wood, clay tiles, concrete, asphalt, trodden earth, the
 river wall, and what the weather has done to each façade.
 
-    python src/street/bake/maps.py [stucco|wood|tile|concrete|asphalt|earth|bank|sky|ripples|casa5|casa6|casa7 ...]
+    python src/street/bake/maps.py [stucco|wood|tile|azulejo|concrete|asphalt|earth|bank|sky|ripples|casa5|casa6|casa7 ...]
 
 Each surface is a pair in src/street/maps, as in the office (src/scene/render/bake/surfaces.py): <name>.webp holds the
 colour (for stucco and wood a grey around 0.8 that tints the paint) and <name>_relief.jpg slope and roughness.
@@ -115,6 +115,32 @@ def tile():
     base = base * (1 - 0.6 * np.exp(-(1 - f) / 0.03))[..., None]
     height = 0.012 * (1 - f) + 0.0006 * mid + 0.0002 * fine
     return save('tile', base, blur(height, 1.0), 0.82 + 0.05 * mid + 0.08 * lip, metre, (76, 70))
+
+
+def azulejo():
+    # Eight by eight glazed tiles of 13.4 cm: at every crossing four quarters meet in a blue rosette, a small star between.
+    n, count, metre = 512, 8, 512 / 1.072
+    y, x = np.mgrid[0:n, 0:n] + 0.5
+    s = n / count
+    r = np.random.default_rng(6)
+    who = r.uniform(0, 1, (count, count, 4))[(y // s).astype(int), (x // s).astype(int)]
+    u, v = x / s % 1, y / s % 1
+    cu, cv = np.minimum(u, 1 - u), np.minimum(v, 1 - v)  # from the nearest crossing
+    d, a = np.hypot(cu, cv), np.arctan2(cv, cu)
+    rosette = (1 - smooth(0.0, 0.05, d - (0.2 + 0.09 * np.cos(4 * a)))) * smooth(0.02, 0.05, np.abs(d - 0.11))
+    ring = 1 - smooth(0.012, 0.035, np.abs(d - 0.36))
+    e = np.hypot(u - 0.5, v - 0.5)
+    star = 1 - smooth(0.0, 0.05, e - (0.07 + 0.05 * np.cos(4 * np.arctan2(v - 0.5, u - 0.5))))
+    mid, fine = field(n, n, 60, 1.5), field(n, n, 5, 0.8)
+    base = mix(np.broadcast_to(rgb('#D3D6DB'), (n, n, 3)), rgb('#C6C9CF'), who[..., 0])
+    base = mix(base, rgb('#6F7FA6'), np.clip(0.85 * rosette + 0.3 * ring + 0.5 * star, 0, 1) * (0.75 + 0.25 * who[..., 1]))
+    joint = 1 - smooth(0.006, 0.022, np.minimum(cu, cv))
+    base = mix(base, rgb('#8f8d88'), 0.8 * joint)
+    base = base * (1 + 0.02 * mid + 0.02 * fine)[..., None]
+    # no two were laid quite flat
+    height = 0.0011 * ((who[..., 2] - 0.5) * (u - 0.5) + (who[..., 3] - 0.5) * (v - 0.5)) + 0.00012 * mid - 0.0009 * joint
+    print('azulejo: mean colour', (np.array(base.reshape(-1, 3).mean(0))).round(3))
+    return save('azulejo', base, blur(height, 0.5), 0.24 + 0.55 * joint + 0.03 * mid, metre, (78, 72))
 
 
 def concrete():
@@ -316,8 +342,8 @@ def ripples():
     print(f'ripples: slope share x {sx.var() / unit ** 2:.2f}, {(OUT / "ripples.webp").stat().st_size // 1024} KB')
 
 
-DRAW = {f.__name__: f for f in (stucco, wood, tile, concrete, asphalt, earth, bank, sky, ripples)}
-HOUSES = {'casa5': 0.75, 'casa6': 0.35, 'casa7': 0.45}  # the red one had been painted not long before the photograph
+DRAW = {f.__name__: f for f in (stucco, wood, tile, azulejo, concrete, asphalt, earth, bank, sky, ripples)}
+HOUSES = {'casa5': 0.75, 'casa6': 0.35, 'casa7': 0.45, 'casa8': 0.7}  # the red one had been painted not long before the photograph
 
 if __name__ == '__main__':
     for name in sys.argv[1:] or [*DRAW, *HOUSES]:

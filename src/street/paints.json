@@ -48,6 +48,20 @@
   "mortar": "#8f877b",
   "crest": "#D6C3B2"
  },
+ "casa8": {
+  "azulejo": "#B5B9C4",
+  "trim": "#E3E1DB",
+  "wall_side": "#9b9184",
+  "shutter": "#E4E3DC",
+  "curtain_pale": "#C6CEC9",
+  "glass": "#15181b",
+  "iron": "#C2C6C8",
+  "rail": "#A9AFB2",
+  "dark": "#171412",
+  "stone": "#8d857a",
+  "mortar": "#8f877b",
+  "crest": "#CDBBA8"
+ },
  "rua": {
   "walk": "#978D82",
   "road": "#5A5957",
@@ -71,7 +85,6 @@
   "wall2": "#B3ABA2",
   "wall3": "#C9C4AE",
   "wall4": "#C0D9E0",
-  "wall8": "#B5B9C4",
   "wall9": "#C1A9AC",
   "wall10": "#D2BE6A",
   "wall11": "#C3D8B8",
@@ -80,7 +93,6 @@
   "sash2": "#6b5a50",
   "sash3": "#5d6b62",
   "sash4": "#232E3C",
-  "sash8": "#8d9bb0",
   "sash9": "#e4e0d4",
   "sash10": "#5e4a38",
   "sash11": "#e4e0d4",
