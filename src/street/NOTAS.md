@@ -1,7 +1,7 @@
 # Rua da Aurora: de onde vem cada coisa
 
 Etapa 1 (amostra aprovada): casas 5 (o palácio creme) e 6 (a vermelha), rua, beira do rio, água e amanhecer.
-Etapa 2, em andamento: as outras dez casas. Prontas: 4 (a azul bem clara), 7 (a azul), 8 (a de azulejo), 9 (a rosa), 10 (a amarela),
+Etapa 2, em andamento: as outras dez casas. Prontas: 3 (a de quatro andares), 4 (a azul bem clara), 7 (a azul), 8 (a de azulejo), 9 (a rosa), 10 (a amarela),
 11 (a menta) e 12 (o prédio público azul).
 A página é `rua.html` e só existe no servidor local (`npm run dev`); não entra em `npm run build`.
 
@@ -70,6 +70,11 @@ pelas medidas da casa 4 na foto 5. As larguras assim obtidas batem com as da Pre
 frisos quase na cor da parede e só um filete branco em volta dos vãos. O térreo tem três janelas e duas portas (a
 terceira e a quarta), como em 2022; na foto 8, mais antiga, eram cinco portas e a casa era vermelha.
 
+**Casa 3**: quatro andares, três vãos entre pilastras. As formas são da foto 8 e a cor é a de 2022, uma só para parede e
+relevo, com o alto escurecido pelo tempo. Na foto a frente tem uns 7,4 m e na base da Prefeitura 8,2 m: ficou 8,2 m, com
+janelas no tamanho da foto e pilastras uns 10% mais largas. O topo do frontão ficou a 20,3 m, como nas duas fotos; a
+Prefeitura registra 18,9 m, que é a altura dos postes das pontas.
+
 ## O que foi deduzido, porque nenhuma foto mostra bem
 
 - **Casa 6**: o desenho dos anéis no alto da grade da sacada; o corredor atrás do portão; a divisão exata dos vidros.
@@ -91,6 +96,9 @@ terceira e a quarta), como em 2022; na foto 8, mais antiga, eram cinco portas e 
   ônibus; o lado que dá para a ponte, liso; quais janelas estão abertas.
 - **Casa 4**: o miolo dos arremates curvos sobre os vãos; o desenho das grades; o pedestal da esquerda na platibanda, igual
   ao da direita; a posição da cumeeira; quais janelas estão abertas.
+- **Casa 3**: o miolo dos relevos (a roseta das pilastras, a guirlanda sob as janelas do alto, o brasão do frontão e a
+  concha sob as sacadas), onde as fotos só mostram o contorno; o ferro da sacada de baixo; as almofadas das portas; a
+  primeira janela do térreo, tapada por um painel pintado em 2022, que ficou de fora.
 - **Rua**: altura e fiação dos postes, tampas e remendos do asfalto, a grama em cada ponto da beira.
 - **Luz**: o sol a 13° de altura e 38° para o norte é uma manhã possível de abril ou agosto, escolhida porque dá
   relevo às fachadas. O céu é calculado, não é fotografia.
@@ -99,7 +107,7 @@ terceira e a quarta), como em 2022; na foto 8, mais antiga, eram cinco portas e 
 
 ## O que ainda é volume simples
 
-As casas 1 a 3 têm só largura, altura, cor e número de vãos aproximados; os prédios do fundo são blocos com
+As casas 1 e 2 têm só largura, altura, cor e número de vãos aproximados; os prédios do fundo são blocos com
 janelas desenhadas. A Ponte Princesa Isabel está no lugar, mas o número de arcos, a altura e os postes dela não foram
 conferidos. Ficaram de fora: pessoas, carros, o abrigo de ônibus, a placa da agência na casa 6 e, na casa 7, o letreiro,
 a faixa e a luminária da porta; na casa 8, a plaquinha ao lado da porta e o painel pintado que a cobre; na
@@ -158,4 +166,3 @@ vãos em `ROW` foi aproximado e em alguns casos discorda desta lista: **confira 
 |---|---|
 | 1 | esquina modernizada: andar de cima pêssego com duas janelas quadradas de moldura branca; abaixo, grade branca de faixas e pilares com janelas de venezianas; portas de enrolar na rua; cornija branca simples |
 | 2 | reboco envelhecido; três vãos por andar, com arco abatido nos dois andares de cima; sacada de ferro comprida no primeiro; porta larga de enrolar e porta estreita no térreo; telhado alto e íngreme atrás |
-| 3 | a mais alta das quatro: quatro andares, três vãos entre pilastras, coroas em relevo sob as janelas do alto, sacadas pequenas e frontão curvo com volutas |

@@ -803,6 +803,12 @@ def ridged(k, x0, x1, eave, ridge, foot, base, mat='wall_side'):
         k.grid(mat, g[::turn])
 
 
+def backing(k, W, top, holes):
+    """The inner face of the façade. Nobody sees it, but shadows are cast by the faces turned away from the sun, and without
+    it the light would come through the wall into the open rooms."""
+    k.wall('wall_side', rect(0.02, 0, W - 0.02, top), holes, z=-0.07, cell=4, back=True)
+
+
 def fanlight(k, mat, c, y, r, left, right, z=-0.1, thick=0.04, lobes=5):
     """The half round window over a door: two quarters of glass behind ribs that open like a fan, each lobe with a round end.
     Returns the hole to leave in the board."""
@@ -1636,6 +1642,199 @@ def casa4():
     return k
 
 
+def casa3():
+    """The tallest of the old ones: four storeys between pilasters, garlands under the top windows, and a crown of scrolls."""
+    k = Kit()
+    W, mid = 8.2, 4.1
+    trim, sash, grey = 'trim', 'shutter', 'cement'
+    bays = [1.55, mid, 6.65]
+    piers = [(0.0, 0.77), (2.33, 3.32), (4.88, 5.87), (7.43, W)]
+    holes, lines = [], []
+    at = lambda c, s, a, b: sorted((c + s * a, c + s * b))
+
+    def window(c, foot, bar, top, half, fan, left, right, rise=0.0, z=-0.17):
+        """Fanlight ('open' or 'panes') over two leaves, each 'panes', 'solid' or 'open' on the dark rooms of an empty house."""
+        op = opening(c, foot, top - rise, half, rise, 8)
+        holes.append(op)
+        k.reveal('wall', op, 0, z - 0.05)
+        lid = over(c, top - rise, half, rise) if rise else lambda x: top
+        light = lambda x0, x1: under(lambda x: lid(x) - 0.06, x0, x1, bar + 0.12, 4)
+        panes, low = [(light(c - half + 0.05, c + half - 0.05), None)] if fan == 'open' else [(light(*at(c, s, 0.06, half - 0.06)), 'glass') for s in (-1, 1)], []
+        for s, kind in ((-1, left), (1, right)):
+            x0, x1 = at(c, s, 0.09, half - 0.09)
+            if left == right == 'open':
+                if s > 0:
+                    panes.append((rect(c - half + 0.04, foot + 0.03, c + half - 0.04, bar - 0.02), None))
+            elif kind == 'open':
+                panes.append((rect(*at(c, s, 0.02, half - 0.04)[:1], foot + 0.03, at(c, s, 0.02, half - 0.04)[1], bar - 0.02), None))
+            elif kind == 'panes':
+                p = rect(x0, bar - 0.92, x1, bar - 0.1)
+                panes.append((p, 'glass'))
+                low.append(rect(x0, foot + 0.12, x1, bar - 1.04))
+                glazing(k, sash, p, 1, 2, z)
+            else:
+                low += [rect(x0, foot + 0.12, x1, foot + (bar - foot) * 0.45), rect(x0, foot + (bar - foot) * 0.52, x1, bar - 0.1)]
+        fill(k, sash, op, panes, low, z)
+        k.block(sash, (c - half, bar, z), (c + half, bar + 0.1, z + 0.045), cell=0.7)
+        if 'open' in (fan, left, right):
+            hollow(k, 'dark', (c - half - 0.1, foot, -1.7), (c + half + 0.1, top, z - 0.05), cell=0.9)
+        return op
+
+    # --- ground floor: flat surrounds on a plinth; two windows and, at the right, the door
+    for i, c in enumerate(bays):
+        foot = 0.0 if i == 2 else 1.0
+        op = window(c, foot, 2.45, 2.97, 0.6, 'open' if i else 'panes', 'solid', 'solid', rise=0.1)
+        path = points([(c - 0.95, 0.92), (c - 0.95, 3.5), (c + 0.95, 3.5), (c + 0.95, 0.92)])
+        inner = opening(c, 0.92, 2.87, 0.6, 0.1, 8)
+        pierced(k, trim, path, inner, 0.045, foot=0.92)
+        lines.append(path)
+        if i == 2:
+            k.block('stone', (c - 0.75, -0.2, -0.3), (c + 0.75, 0.1, 0.1), skip='z- x- x+ y-', cell=0.4)
+        else:
+            k.block(trim, (c - 0.6, 0.92, -0.2), (c + 0.6, 1.0, 0.045), skip='z- x- x+', cell=0.5)
+        # the console that carries the balcony springs from the crown of the arch
+        k.mould(trim, [(c - 0.16, 3.02), (c + 0.16, 3.02)], [(0, 0), (0, 0.12), (0.12, 0.17), (0.32, 0.18), (0.52, 0.24), (0.72, 0.4), (0.88, 0.62), (0.98, 0.74), (1.08, 0.76), (1.12, 0)], cell=1)
+    for a, b in ((0.0, bays[1] + 0.98), (bays[1] + 0.98, W)):
+        k.block(trim, (a, 0.8, 0), (b if a == 0 else bays[2] - 0.61, 0.93, 0.08), skip='z- x- x+', cell=0.5)
+    k.block(trim, (bays[2] + 0.61, 0.8, 0), (W, 0.93, 0.08), skip='z- x- x+', cell=0.5)
+    k.mould(trim, [(0, 3.5), (W, 3.5)], [(0, 0), (0, 0.06), (0.04, 0.1), (0.13, 0.12), (0.17, 0.08), (0.17, 0)], cell=0.5, caps=False)
+
+    # --- the long balcony: a slab, a parapet with iron between its posts, a broken pediment in the middle
+    k.mould(grey, [(0.0, 4.12), (W, 4.12)], [(0, 0), (0, 0.62), (0.06, 0.68), (0.12, 0.74), (0.2, 0.76), (0.26, 0.82), (0.36, 0.84), (0.39, 0.8), (0.39, 0)], cell=0.5)
+    front = (0.62, 0.76)
+    for x0, x1, y0, y1 in ((0.0, W, 4.5, 4.58), (0.0, W, 5.02, 5.15), (0.0, 0.5, 4.58, 5.02), (W - 0.5, W, 4.58, 5.02), (mid - 0.32, mid + 0.32, 4.58, 5.02)):
+        k.block(grey, (x0, y0, front[0]), (x1, y1, front[1] + (0.04 if y0 > 5 else 0)), skip='', cell=0.5)
+    for x0 in (0.0, W - 0.14):
+        k.block(grey, (x0, 4.5, 0), (x0 + 0.14, 5.15, front[0]), skip='z- z+ y-', cell=0.5)
+    for x0, x1 in ((0.5, mid - 0.32), (mid + 0.32, W - 0.5)):
+        n = 22
+        for i in range(1, n):
+            x = x0 + (x1 - x0) * i / n
+            k.tube('iron', [(x, 4.58, 0.69), (x, 5.02, 0.69)], 0.012, 4)
+    for s in (-1, 1):
+        wing = points([(0.12, 4.98), (0.3, 5.06), (0.62, 4.86), (1.0, 4.66), (1.0, 4.58), (0.6, 4.7)])
+        w = wing * [s, 1] + [mid, 0]
+        shift = Kit()
+        shift.raised(trim, w if s < 0 else w[::-1], 0, 0.07, cell=0.5)
+        k.join(shift, (0, 0, front[1]))
+    for q in (-60, -30, 0, 30, 60):
+        petal(k, trim, (mid, 4.6, front[1] + 0.03), math.radians(90 + q), 0.03, 0.36, 0.06)
+
+    # --- first, second and third floors
+    for c, kinds in zip(bays, (('open', 'panes', 'solid'), ('panes', 'solid', 'solid'), ('panes', 'panes', 'open'))):
+        window(c, 4.5, 6.68, 7.24, 0.6, *kinds)
+    for c, kinds in zip(bays, (('panes', 'solid', 'solid'), ('open', 'panes', 'panes'), ('panes', 'solid', 'solid'))):
+        window(c, 8.96, 11.18, 11.74, 0.6, *kinds)
+    for c, kinds in zip(bays, (('open', 'open', 'open'), ('open', 'open', 'open'), ('open', 'panes', 'open'))):
+        window(c, 13.84, 15.22, 15.85, 0.5, *kinds)
+    for c in bays:
+        # a small shell over the first floor, and the carved foot of the balcony above it
+        for q in (-70, -35, 0, 35, 70):
+            petal(k, trim, (c, 7.78, 0.01), math.radians(90 + q), 0.02, 0.2, 0.035)
+        k.mould(grey, [(c - 0.62, 8.3), (c + 0.62, 8.3)], [(0, 0), (0, 0.06), (0.1, 0.1), (0.24, 0.18), (0.38, 0.32), (0.5, 0.42), (0.56, 0.44), (0.56, 0)], cell=0.5)
+        for s in (-1, 1):
+            k.mould(grey, [(c + s * 0.42 - 0.1, 8.1), (c + s * 0.42 + 0.1, 8.1)], [(0, 0), (0, 0.1), (0.1, 0.17), (0.26, 0.19), (0.42, 0.28), (0.6, 0.46), (0.72, 0.5), (0.72, 0)], cell=1)
+        for q in (-50, -25, 0, 25, 50):
+            petal(k, grey, (c, 8.72, 0.38), math.radians(270 + q), 0.02, 0.44, 0.07)
+        k.mould(grey, [(c - 0.92, 8.82), (c + 0.92, 8.82)], [(0, 0), (0, 0.5), (0.03, 0.54), (0.1, 0.55), (0.14, 0.52), (0.14, 0)], cell=0.5)
+        railing(k, 'iron', c - 0.88, c + 0.88, 8.96, 9.84, 0.49, gap=0.11, bar=0.009, rings=False)
+        # a white tablet with a medallion hung with a garland, under the sill of the top window
+        k.block(trim, (c - 0.55, 12.5, 0), (c + 0.55, 13.62, 0.03), skip='z- y+', cell=0.5)
+        k.mould(trim, [(c - 0.72, 13.6), (c + 0.72, 13.6)], [(0, 0), (0, 0.08), (0.05, 0.12), (0.1, 0.2), (0.17, 0.22), (0.22, 0.19), (0.24, 0)], cell=0.6)
+        a = np.linspace(0, 2 * math.pi, 17)[:-1]
+        k.tube(trim, np.column_stack([c + 0.26 * np.cos(a), 12.96 + 0.28 * np.sin(a), np.full(16, 0.045)]), 0.035, 5, closed=True)
+        k.ball(trim, (c, 12.96, 0.03), (0.17, 0.19, 0.06), 10, 5)
+        t = np.linspace(-1, 1, 9)
+        k.tube(trim, np.column_stack([c + 0.44 * t, 12.42 + 0.42 * t ** 2, np.full(9, 0.05)]), 0.035 + 0.035 * (1 - t ** 2), 6)
+        for s in (-1, 1):
+            k.ball(trim, (c + s * 0.45, 12.86, 0.05), (0.075, 0.075, 0.05), 7, 4)
+            k.tube(trim, [(c + s * x, y, 0.035) for x, y in ((0.45, 12.82), (0.5, 12.62), (0.45, 12.46), (0.48, 12.3))], [0.03, 0.035, 0.03, 0.012], 4)
+        k.block(trim, (c - 0.5, 16.0, 0), (c + 0.5, 16.18, 0.04), skip='z-', cell=0.6)
+
+    # --- pilasters from the balcony to the entablature, the two in the middle with a sunk stripe and a rosette
+    for i, (a, b) in enumerate(piers):
+        x, inner = (a + b) / 2, i in (1, 2)
+        board = rect(a, 3.6, b, 16.44)
+        stripes = [rect(x - 0.17, 5.4, x + 0.17, 15.0)] if inner else []
+        k.wall(trim, board, stripes, z=0.1, cell=0.38)
+        for p in stripes:
+            panel(k, trim, *p[0], *p[2], 0.1, sink=0.035)
+        for side in (0, 1):
+            if (i, side) not in ((0, 0), (3, 1)):
+                e = [(a, 3.6), (a, 16.44)] if side == 0 else [(b, 16.44), (b, 3.6)]
+                k.reveal(trim, e[::-1], 0.1, 0)
+        k.mould(trim, [(a, 15.12), (b, 15.12)], [(0, 0.1), (0, 0.14), (0.05, 0.17), (0.12, 0.17), (0.16, 0.13), (0.2, 0.13), (0.2, 0.1)], cell=0.6, caps=inner)
+        for q in range(6):
+            petal(k, trim, (x, 15.76, 0.12), math.radians(90 + 60 * q), 0.05, 0.26, 0.06)
+        k.ball(trim, (x, 15.76, 0.12), (0.06, 0.06, 0.05), 8, 4)
+    backing(k, W, 17.4, holes)
+    k.wall('wall', rect(0, 0, W, 16.9), holes, cell=0.4, lines=lines + [[(b, 3.6), (b, 16.4)] for _, b in piers[:3]] + [[(a, 3.6), (a, 16.4)] for a, _ in piers[1:]])
+
+    # --- entablature
+    k.mould(trim, [(0, 16.42), (W, 16.42)], [(0, 0), (0, 0.14), (0.1, 0.15), (0.11, 0.18), (0.2, 0.2), (0.22, 0.05)], cell=0.5, caps=False)
+    k.block(trim, (0, 16.86, 0), (W, 17.14, 0.14), skip='z- y+ x- x+', cell=0.5)
+    k.mould(grey, [(0, 17.12), (W, 17.12)], [(0, 0.12), (0.04, 0.2), (0.08, 0.36), (0.14, 0.42), (0.24, 0.44), (0.28, 0.5), (0.36, 0.52), (0.4, 0.48), (0.42, -0.3)], cell=0.45)
+    for a, b in piers[1:3]:
+        for s in (-1, 1):
+            x = (a + b) / 2 + s * 0.2
+            k.mould(trim, [(x - 0.1, 16.62), (x + 0.1, 16.62)], [(0, 0.05), (0, 0.16), (0.12, 0.19), (0.28, 0.22), (0.4, 0.34), (0.52, 0.38), (0.52, 0.1)], cell=1)
+    for s in (-1, 1):  # a block with a roundel under each end of the crown
+        x0, x1 = sorted((mid + s * mid, mid + s * (mid - 0.66)))
+        k.block(grey, (x0, 16.66, 0), (x1, 17.5, 0.5), skip='z-', cell=0.5)
+        k.ball(grey, ((x0 + x1) / 2, 17.08, 0.5), (0.2, 0.22, 0.07), 10, 5)
+
+    # --- the crown: parapet, end posts, a segment of a pediment and, over it, an attic with scrolls
+    k.block(grey, (0.6, 17.5, -0.35), (W - 0.6, 18.36, 0.05), skip='y-', cell=0.5)
+    k.block(grey, (0.55, 18.34, -0.4), (W - 0.55, 18.46, 0.12), skip='', cell=0.6)
+    for s in (-1, 1):
+        for i in range(6):
+            x = mid + s * (2.12 + 0.24 * i)
+            k.block(grey, (x - 0.045, 17.6, 0.05), (x + 0.045, 18.28, 0.085), skip='z-', cell=1)
+        x0, x1 = sorted((mid + s * mid, mid + s * (mid - 0.6)))
+        x = (x0 + x1) / 2
+        k.block(grey, (x0, 17.5, -0.45), (x1, 18.74, 0.2), skip='y-', cell=0.45)
+        k.ball(grey, (x, 18.78, -0.12), (0.33, 0.24, 0.36), 12, 7)
+        k.ball(trim, (x, 18.2, 0.2), (0.13, 0.13, 0.05), 10, 5)
+        # the ramp that climbs from the parapet to the attic, ending in a scroll
+        ramp = points([(2.66, 18.44), (2.36, 18.5), (2.14, 18.62), (1.98, 18.82), (1.92, 19.02)]) * [s, 1] + [mid, 0]
+        k.mould(grey, ramp[::-1] if s > 0 else ramp, [(-0.14, -0.1), (-0.14, 0.12), (0.0, 0.16), (0.03, 0.12), (0.03, -0.25)], cell=0.6)
+        a = np.linspace(0, 2 * math.pi, 13)[:-1]
+        k.tube(grey, np.column_stack([mid + s * 1.66 + 0.17 * np.cos(a), 18.98 + 0.17 * np.sin(a), np.full(12, 0.14)]), 0.05, 5, closed=True)
+        k.ball(grey, (mid + s * 1.66, 18.98, 0.14), (0.07, 0.07, 0.06), 8, 4)
+    side = points([(2.16, 18.4), (2.02, 18.6), (1.9, 18.8), (1.84, 19.05), (1.82, 19.3)])
+    shape = np.vstack([side, side[::-1] * [-1, 1]]) + [mid, 0]
+    k.raised(grey, shape, -0.3, 0.08, cell=0.4)
+    low = opening(mid, 17.5, 17.52, 1.62, 0.58, 18)
+    k.wall('wall', low, z=0.2, cell=0.4)
+    k.mould(trim, low[1:-1], [(0, 0.18), (0, 0.4), (0.05, 0.43), (0.13, 0.45), (0.15, 0.5), (0.26, 0.55), (0.32, 0.53), (0.34, 0.0)], cell=0.5)
+    # cartouche over the arch
+    shield = points([(0, -0.34), (0.16, -0.25), (0.27, -0.08), (0.3, 0.14), (0.24, 0.3), (0, 0.27)])
+    shield = np.vstack([shield, shield[-2:0:-1] * [-1, 1]]) + [mid, 18.76]
+    k.raised(trim, shield, 0.05, 0.27, cell=0.4)
+    k.ball(trim, (mid, 18.77, 0.27), (0.18, 0.23, 0.07), 12, 5)
+    for s in (-1, 1):  # two curls at each side, large above and small below, with leaves between them
+        for x, y, r0, turn in ((0.42, 18.98, 0.19, 1), (0.46, 18.55, 0.13, -1)):
+            a = np.linspace(-0.35, 1.45, 15) * math.pi
+            r = r0 * np.linspace(1, 0.3, 15)
+            k.tube(trim, np.column_stack([mid + s * (x - r * np.cos(a) * 0.95), y + turn * r * np.sin(a), np.full(15, 0.2)]), np.linspace(0.065, 0.035, 15), 6)
+        for q, long in ((25, 0.4), (-12, 0.44), (-48, 0.36)):
+            petal(k, trim, (mid + s * 0.3, 18.72, 0.13), math.radians(q if s > 0 else 180 - q), 0.05, long, 0.075)
+        petal(k, trim, (mid, 18.42, 0.42), math.radians(270 - s * 48), 0.02, 0.36, 0.07)
+        petal(k, trim, (mid, 19.0, 0.2), math.radians(90 - s * 34), 0.02, 0.32, 0.065)
+    petal(k, trim, (mid, 18.46, 0.42), math.radians(270), 0.02, 0.4, 0.08)
+    petal(k, trim, (mid, 19.0, 0.22), math.radians(90), 0.02, 0.34, 0.07)
+    k.mould(grey, [(mid - 1.8, 19.26), (mid + 1.8, 19.26)], [(0, -0.3), (0, 0.12), (0.05, 0.2), (0.1, 0.32), (0.18, 0.36), (0.22, 0.42), (0.3, 0.44), (0.33, 0.4), (0.33, -0.35)], cell=0.5)
+    k.block(grey, (mid - 1.6, 19.58, -0.3), (mid + 1.6, 19.82, 0.12), skip='y-', cell=0.5)
+    k.raised(grey, points([(-0.5, 19.8), (0.5, 19.8), (0.42, 19.98), (0.2, 20.16), (0.0, 20.28), (-0.2, 20.16), (-0.42, 19.98)]) + [mid, 0], -0.2, 0.1, cell=0.6)
+    for q in (-64, -32, 0, 32, 64):
+        petal(k, grey, (mid, 19.84, 0.12), math.radians(90 + q), 0.02, 0.4 - 0.0008 * abs(q), 0.07)
+
+    # --- body; the roof stays below the crown and nobody sees it
+    k.block('wall_side', (0, 0, -14), (W, 17.4, -0.02), skip='y- y+ z+', cell=2.5)
+    k.block('mortar', (0, 17.0, -14), (W, 17.1, -0.02), skip='y- z+ x- x+', cell=3)
+    return k
+
+
 COLOURS = {
     'casa5': {'wall': '#CCC7BA', 'trim': '#E2DBCC', 'wall_side': '#b9a988', 'wood': '#56423F', 'glass': '#15181b', 'balustrade': '#5E443C', 'scroll': '#CDB79A', 'salmon': '#D2B3A2', 'stone': '#8d857a',
               'cement': '#8E877D', 'tile': '#9A5F45', 'mortar': '#A79E92', 'crest': '#B9A68C', 'crest_blue': '#3D5478', 'crest_red': '#8C5A48', 'crest_green': '#6F7D4E'},
@@ -1655,11 +1854,13 @@ COLOURS = {
                'glass2': '#2C4557', 'curtain_pale': '#C9CCC8', 'dark': '#171412', 'stone': '#8d857a', 'mortar': '#8f877b'},
     'casa4': {'wall': '#C0D9E0', 'trim': '#CEE0E4', 'trim2': '#EDEEEB', 'wall_side': '#C9B67C', 'shutter': '#2A3543', 'glass': '#15181b', 'iron': '#39434F', 'rail': '#414B57', 'hall': '#8d857a',
               'dark': '#171412', 'stone': '#8d857a', 'mortar': '#8f877b', 'tile': '#AB7254'},
+    'casa3': {'wall': '#C0C4B9', 'trim': '#CCCEC4', 'cement': '#8F8E87', 'wall_side': '#8f8a80', 'shutter': '#C6C4B4', 'glass': '#15181b', 'iron': '#55565A', 'rail': '#5F6064', 'dark': '#171412',
+              'stone': '#8d857a', 'mortar': '#8f877b'},
 }
 # builder, place on the street, width, and the height its relief and wear are drawn to (the same as in ../materials.js)
 HOUSES = {'casa5': (casa5, -20.3, 20.3, 14.5), 'casa6': (casa6, 0.0, 17.5, 14.5), 'casa7': (casa7, 17.5, 9.2, 14.5), 'casa8': (casa8, 26.7, 7.6, 14.5), 'casa9': (casa9, 34.3, 9.7, 14.5),
           'casa10': (casa10, 44.0, 8.1, 15.5), 'casa11': (casa11, 52.1, 7.7, 15.5), 'casa12': (casa12, 59.8, 25.3, 18.5),
-          'casa4': (casa4, -33.4, 13.1, 15.5)}
+          'casa4': (casa4, -33.4, 13.1, 15.5), 'casa3': (casa3, -41.6, 8.2, 20.5)}
 
 
 def main(argv):
