@@ -1,0 +1,12 @@
+html, body, #root { margin: 0; height: 100%; background: #1b1c1c; overflow: hidden; }
+body { font: 500 15px/1.4 system-ui, sans-serif; color: #f3ead9; }
+canvas { display: block; touch-action: none; cursor: grab; }
+canvas:active { cursor: grabbing; }
+.note { position: fixed; inset: 0; display: grid; place-content: center; text-align: center; padding: 24px; background: #1b1c1c; transition: opacity .8s; }
+.note.gone { opacity: 0; pointer-events: none; }
+.views { position: fixed; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%); display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: rgb(20 18 16 / .62); }
+.views button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 9px; background: none; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
+.views button:hover { background: rgb(255 255 255 / .1); }
+.views button[aria-pressed='true'] { background: #f3ead9; color: #1b1814; }
+.views button:focus-visible { outline: 2px solid #f7c892; outline-offset: 2px; }
+@media (max-width: 480px) { .views button { padding: 0 11px; font-size: 14px; } }

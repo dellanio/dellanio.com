@@ -1,0 +1,106 @@
+# Rua da Aurora: de onde vem cada coisa
+
+Amostra da etapa 1: casas 5 (o palácio creme) e 6 (a vermelha), rua, beira do rio, água e amanhecer.
+A página é `rua.html` e só existe no servidor local (`npm run dev`); não entra em `npm run build`.
+
+## Fotos consultadas
+
+Fotos de licença livre (Wikimedia Commons), usadas só para medir e comparar. Nenhum pedaço delas está no site: todas
+as texturas são desenhadas por script e todos os volumes são modelados. Falta mostrar estes créditos na própria cena
+antes de ela ir ao ar ([desenho da cena](../../docs/superpowers/specs/2026-12-24-rua-da-aurora-design.md), seção 7).
+
+| Nº | Foto | Autor | Licença | Serve para |
+|---|---|---|---|---|
+| 46 | [Rua da Aurora seen across the Capibaribe River, Recife](https://commons.wikimedia.org/wiki/File:Rua_da_Aurora_seen_across_the_Capibaribe_River,_Recife.jpg) | Wilfredo Rodríguez (Wilfredor) | CC BY-SA 4.0 | casas 5 a 12, a mais nítida. Em x: casa 5 de 3% a 27%, casa 6 de 25% a 45%, casas 7 a 9 de 43% a 73%, casas 10 a 12 de 71% ao fim |
+| 5 | ["Teatro de Santa Isabel - Rua da Aurora, Recife - PE"](https://commons.wikimedia.org/wiki/File:%22Teatro_de_Santa_Isabel_-_Rua_da_Aurora,_Recife_-_PE%22.jpg) | Leonaardog | CC0 | as cores de 2022, a fileira inteira ao fundo (entre 48% e 63% da altura) |
+| 8 | [(10) Rua da Aurora](https://commons.wikimedia.org/wiki/File:%2810%29_Rua_da_Aurora.jpg) | Osvaldo Barreto | CC BY-SA 2.0 | casas 1 a 5, de frente, mas pequena (x de 6% a 86%, y de 10% a 82%) |
+| 39 | [Rua da Aurora com rio Capibaribe1x](https://commons.wikimedia.org/wiki/File:Rua_da_Aurora_com_rio_Capibaribe1x.jpg) | Hansfotos | CC BY-SA 4.0 | casas 1 a 6 vistas de lado (metade esquerda, y de 7% a 37%); postes, borda do rio, luz |
+| 40 | [RuaAuroraRecife-CCBY](https://commons.wikimedia.org/wiki/File:RuaAuroraRecife-CCBY.jpg) | Pernambucanidade | CC BY 2.0 | a fileira inteira de frente; casas 1 a 5 em x de 3% a 55%, y de 43% a 74% |
+| 12 | [2015-06-15 Rua da Aurora, Recife - Pernambuco](https://commons.wikimedia.org/wiki/File:2015-06-15_Rua_da_Aurora,_Recife_-_Pernambuco.jpg) | guilherme jofili | CC BY 2.0 | luz do começo do dia e reflexo na água |
+| 156 | [Ruadaurora](https://commons.wikimedia.org/wiki/File:Ruadaurora.jpg) | Paulo Camelo | CC BY 2.5 | consulta geral |
+
+As imagens geradas por IA serviram só para conversar sobre o clima da cena e não estão no repositório. Onde elas
+discordam das fotos, vale a foto.
+
+A posição e a altura dos 75 prédios do fundo (`bake/predios.csv`) e a largura das casas vêm da base aberta
+"Edificações 3D" da [Prefeitura do Recife](https://dados.recife.pe.gov.br/dataset/area-urbana), licença ODbL.
+`predios.csv` é um recorte dela, girado para os eixos da rua, e segue a mesma licença.
+
+## O que foi medido
+
+Larguras, alturas, número e posição de janelas, portas, colunas e sacadas das casas 5 e 6 (erro de uns 0,3 m na
+altura). `python -I src/street/bake/confere.py` confere o arquivo final contra essas medidas.
+
+## O que foi deduzido, porque nenhuma foto mostra bem
+
+- **Casa 6**: o desenho dos anéis no alto da grade da sacada; o corredor atrás do portão; a divisão exata dos vidros.
+- **Casa 5**: a marcenaria do térreo; o miolo do brasão e das guirlandas; as volutas dos consoles; a inclinação dos
+  telhados atrás do frontão e da platibanda.
+- **Rua**: altura e fiação dos postes, tampas e remendos do asfalto, a grama em cada ponto da beira.
+- **Luz**: o sol a 13° de altura e 38° para o norte é uma manhã possível de abril ou agosto, escolhida porque dá
+  relevo às fachadas. O céu é calculado, não é fotografia.
+- **Texturas de perto** (grão do reboco, veios da madeira) e onde exatamente há mancha ou pintura perdida.
+- **Fim da vista**: as árvores ao norte, ao sul e na outra margem.
+
+## O que ainda é volume simples
+
+As outras dez casas têm só largura, altura, cor e número de vãos aproximados; os prédios do fundo são blocos com
+janelas desenhadas. A Ponte Princesa Isabel está no lugar, mas o número de arcos, a altura e os postes dela não foram
+conferidos. Ficaram de fora: pessoas, carros, a placa da agência na casa 6 e o abrigo de ônibus.
+
+## Como refazer
+
+```
+sh src/street/bake/run.sh sky.py  <pasta>/blender/aurora/sky.exr --width 3072 --seconds 60
+sh src/street/bake/run.sh sky.py  <pasta>/blender/aurora/window.exr --window --width 4096 --samples 400 --seconds 420
+sh src/street/bake/run.sh houses.py casa5 casa6 --relief      # e de novo sem --relief para gravar os modelos
+sh src/street/bake/run.sh ground.py rua vizinhas
+python src/street/bake/maps.py                                 # texturas, desgaste, céu e ondas
+```
+
+`run.sh` dá ao Blender uma pasta de usuário só destes scripts. Sem isso, o Blender apaga as bibliotecas Python das
+extensões instaladas no perfil normal (ele as repõe na próxima abertura).
+
+### Em outra máquina (Linux, nuvem)
+
+- Blender 5.2, com o caminho em `BLENDER`: `BLENDER=/opt/blender/blender sh src/street/bake/run.sh houses.py casa7 --relief`.
+  Sem placa de vídeo ele calcula pelo processador, só que mais devagar; use `--draft` (sem luz) e `--samples 64` enquanto modela.
+- Python com numpy, scipy e Pillow, para `maps.py` e `confere.py`.
+- A pasta `blender/aurora/` fica fora do git e nasce sozinha. Não é preciso refazer o céu: sem `sky.exr`, a luz das
+  casas é calculada com `maps/sky.webp` (diferença de 1%). `maps.py` sem argumentos refaz também o céu e para se
+  `sky.npy` não existir: chame pelo nome só o que mudou.
+- `confere.py` e o desgaste de `maps.py` leem o relevo gravado por `houses.py --relief`: rode-o antes, para cada casa.
+- Sem placa de vídeo, o navegador desenha a página devagar: `?quality=low`, janela pequena e espera longa. A fluidez só
+  se mede no computador do Dellanio.
+- No console da página, só em desenvolvimento: `window.__view = [[olho], [alvo], abertura]` põe a câmera em qualquer
+  lugar, `window.__stats()` conta triângulos e chamadas, e `window.__street.street.sShow.value = 1` mostra a tinta sem luz.
+
+## Como acrescentar uma casa
+
+1. `bake/houses.py`: uma função `casaN()` com as peças do `Kit`, com `x = 0` no canto esquerdo e a parede em `z = 0`; as
+   tintas em `COLOURS`; lugar e largura em `HOUSES`. A altura gravada no relevo é fixa em 14,5 m (`relief(...)`, em
+   `main`): as casas mais altas precisam da sua.
+2. `bake/ground.py`: tirar a casa de `ROW` (o volume simples) e refazer `vizinhas`. O começo de cada casa em `x` está lá.
+3. `bake/light.py`: incluir o volume dela em `surroundings`, para fazer sombra e rebater luz nas vizinhas.
+4. `bake/maps.py`: idade da pintura em `HOUSES`, para o desgaste.
+5. `assets.js` (modelo e desgaste), `materials.js` (`HOUSES`: x, base, largura e a mesma altura do relevo; `PARTS`, se
+   houver peça nova) e `Street.jsx` (lista de modelos em `build`).
+6. `bake/confere.py`: as medidas esperadas, tiradas da foto e não do script.
+
+## O que as fotos mostram das outras dez casas
+
+Leitura feita nas fotos acima. Larguras, alturas e cores estão na tabela do desenho da cena. O número de andares e de
+vãos em `ROW` foi aproximado e em alguns casos discorda desta lista: **confira na foto antes de modelar.**
+
+| Casa | O que se vê |
+|---|---|
+| 1 | esquina modernizada: andar de cima pêssego com duas janelas quadradas de moldura branca; abaixo, grade branca de faixas e pilares com janelas de venezianas; portas de enrolar na rua; cornija branca simples |
+| 2 | reboco envelhecido; três vãos por andar, com arco abatido nos dois andares de cima; sacada de ferro comprida no primeiro; porta larga de enrolar e porta estreita no térreo; telhado alto e íngreme atrás |
+| 3 | a mais alta das quatro: quatro andares, três vãos entre pilastras, coroas em relevo sob as janelas do alto, sacadas pequenas e frontão curvo com volutas |
+| 4 | três andares, cinco vãos por andar com moldura branca em curva e contracurva, sacadas de ferro corridas nos dois andares de cima, platibanda de balaústres com frontão pequeno e redondo no meio |
+| 7 | dois andares, três vãos por andar, molduras brancas, platibanda com medalhão em arco no centro |
+| 8 | dois andares, três vãos por andar, parede toda de azulejo miúdo, platibanda lisa |
+| 9 | dois andares, quatro vãos por andar, sacadas de ferro individuais, platibanda com duas volutas no meio, telhado aparente |
+| 10 | três andares, três vãos em arco por andar, com bandeira de vidro; telhado íngreme atrás |
+| 11 | três andares, três vãos em arco abatido por andar, sacada comprida no primeiro, telhado íngreme atrás |
+| 12 | prédio público dos anos 1940, telhado plano: quatro fileiras de janelas retangulares de ferro, pilastras altas e arredondadas entre os vãos (`#8DAAB5`, mais escuras que a parede), faixa lisa no alto; sem letreiro |

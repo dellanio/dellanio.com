@@ -1,0 +1,324 @@
+"""Draws the street's surfaces: limewashed stucco, painted wood, clay tiles, concrete, asphalt, trodden earth, the
+river wall, and what the weather has done to each façade.
+
+    python src/street/bake/maps.py [stucco|wood|tile|concrete|asphalt|earth|bank|sky|ripples|casa5|casa6 ...]
+
+Each surface is a pair in src/street/maps, as in the office (src/scene/render/bake/surfaces.py): <name>.webp holds the
+colour (for stucco and wood a grey around 0.8 that tints the paint) and <name>_relief.jpg slope and roughness.
+<house>_wear.webp covers one façade: runs of black mould in red, lost paint in green, uneven tone in blue.
+"""
+import importlib.util
+import sys
+from pathlib import Path
+import numpy as np
+from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates, distance_transform_edt
+from PIL import Image
+
+HERE = Path(__file__).resolve().parent
+spec = importlib.util.spec_from_file_location('office_surfaces', HERE.parents[1] / 'scene/render/bake/surfaces.py')
+office = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(office)
+office.OUT = OUT = HERE.parent / 'maps'
+field, smooth, mix, rgb, blur, save = office.field, office.smooth, office.mix, office.rgb, office.blur, office.save
+WORK = HERE.parents[2] / 'blender' / 'aurora'
+grey = lambda a: np.repeat(a[..., None], 3, -1)
+
+
+def scatter(n, count, r0, r1, seed, squash=0.7):
+    """Tiling field of rounded pebbles: height (0..1) and an id per pebble."""
+    r = np.random.default_rng(seed)
+    height, ident = np.zeros((n, n)), np.zeros((n, n))
+    for i in range(count):
+        cx, cy, a, turn = r.uniform(0, n), r.uniform(0, n), r0 + (r1 - r0) * r.power(0.45) ** 2, r.uniform(0, np.pi)
+        b = a * r.uniform(squash, 1)
+        k = int(a) + 2
+        y, x = np.mgrid[-k:k + 1, -k:k + 1]
+        x, y = x - (cx % 1), y - (cy % 1)
+        u, v = x * np.cos(turn) + y * np.sin(turn), -x * np.sin(turn) + y * np.cos(turn)
+        h = np.sqrt(np.clip(1 - (u / a) ** 2 - (v / b) ** 2, 0, 1)) * a / r1
+        iy, ix = (int(cy) + np.arange(-k, k + 1)) % n, (int(cx) + np.arange(-k, k + 1)) % n
+        at = np.ix_(iy, ix)
+        on = h > height[at]
+        height[at] = np.where(on, h, height[at])
+        ident[at] = np.where(on, r.uniform(0.05, 1), ident[at])
+    return height, ident
+
+
+def strokes(n, count, length, width, seed, bend=0.5, lean=None):
+    """Tiling scatter of thin curved blades: coverage and an id per blade."""
+    r = np.random.default_rng(seed)
+    cover, ident = np.zeros((n, n)), np.zeros((n, n))
+    for _ in range(count):
+        L, a = length * r.uniform(0.4, 1.2), r.uniform(0, 2 * np.pi) if lean is None else r.normal(lean, 0.5)
+        t = np.linspace(0, 1, int(L * 1.6))
+        turn = a + bend * r.normal() * t
+        x, y = r.uniform(0, n) + np.cumsum(np.cos(turn)) * L / len(t), r.uniform(0, n) + np.cumsum(np.sin(turn)) * L / len(t)
+        w = width * r.uniform(0.6, 1.3) * (1 - t * 0.7)
+        who = r.uniform(0.05, 1)
+        for k in range(-int(width) - 1, int(width) + 2):
+            px, py = x - np.sin(turn) * k, y + np.cos(turn) * k
+            c = np.clip(w - abs(k) + 0.5, 0, 1)
+            ix, iy = np.round(px).astype(int) % n, np.round(py).astype(int) % n
+            on = c > cover[iy, ix]
+            cover[iy, ix] = np.where(on, c, cover[iy, ix])
+            ident[iy, ix] = np.where(on & (c > 0.2), who, ident[iy, ix])
+    return cover, ident
+
+
+def stucco():
+    n, metre = 1024, 1024 / 2.4
+    big, mid, fine, grain = field(n, n, 500, 1.8), field(n, n, 90, 1.6), field(n, n, 14, 1.0), field(n, n, 3, 0.2)
+    trowel = field(n, n, 120, 1.7, stretch=4)  # sweeps of the float
+    pits = smooth(2.0, 2.9, field(n, n, 9, 1.0, seed=5))
+    brush = field(n, n, 60, 1.2, stretch=0.12, seed=8)  # limewash dragged up and down
+    vein = np.abs(field(n, n, 700, 1.9, seed=12))
+    crack = (1 - smooth(0.0, 0.012, vein)) * smooth(0.4, 1.3, field(n, n, 420, 2.0, seed=13))
+    tone = 0.8 * (1 + 0.03 * big + 0.028 * mid + 0.02 * fine + 0.022 * brush + 0.02 * grain)
+    tone = tone * (1 - 0.2 * pits) * (1 - 0.45 * crack)
+    height = 0.0024 * big + 0.0011 * trowel + 0.0007 * mid + 0.00022 * fine + 0.00009 * grain - 0.0012 * pits - 0.0009 * crack
+    rough = 0.86 + 0.03 * mid + 0.03 * fine - 0.02 * brush
+    return save('stucco', grey(tone), blur(height, 0.7), rough, metre, (76, 70))
+
+
+def wood():
+    n, metre = 512, 512 / 0.8
+    long = field(n, n, 260, 1.5, stretch=0.06)
+    fibre = field(n, n, 24, 0.9, stretch=0.04, seed=3)
+    knots = field(n, n, 200, 2.0)
+    split = smooth(1.7, 2.3, field(n, n, 90, 1.2, stretch=0.03, seed=4))
+    chip = smooth(1.5, 1.9, field(n, n, 60, 1.5, stretch=0.35, seed=6) + 0.4 * knots)
+    tone = 0.8 * (1 + 0.05 * long + 0.05 * fibre + 0.03 * knots) * (1 - 0.35 * split) * (1 + 0.16 * chip)
+    height = 0.0003 * long + 0.00016 * fibre - 0.0008 * split - 0.00035 * chip
+    rough = 0.52 + 0.05 * knots + 0.05 * fibre + 0.25 * chip + 0.2 * split
+    return save('wood', grey(tone), blur(height, 0.6), rough, metre, (80, 82))
+
+
+def tile():
+    # Rows of clay tiles 38 cm apart, the lower edge of each lying on the next; the wave itself is in the model.
+    n, metre = 1024, 1024 / 2.28
+    y, x = np.mgrid[0:n, 0:n] + 0.5
+    cols, rows = 11, 6
+    r = np.random.default_rng(3)
+    col = np.floor(x / n * cols).astype(int) % cols
+    lag = r.uniform(-0.09, 0.09, cols)[col]
+    v = (1 - y / n) * rows + lag
+    row = np.floor(v).astype(int) % rows
+    f = v % 1
+    one = r.uniform(0, 1, (rows, cols, 3))[row, col]
+    base = mix(np.broadcast_to(rgb('#AB7254'), (n, n, 3)), rgb('#8B593C'), smooth(0.3, 1, one[..., 0]))
+    base = mix(base, rgb('#C08A68'), smooth(0.6, 1, one[..., 1]) * 0.6)
+    mid, fine = field(n, n, 70, 1.6), field(n, n, 6, 0.8)
+    base = base * (1 + 0.07 * mid + 0.05 * fine)[..., None]
+    moss = smooth(0.2, 1.6, field(n, n, 160, 1.7) + 0.9 * np.exp(-f / 0.12))
+    base = mix(base, rgb('#4d4439'), 0.6 * moss)
+    lip = np.exp(-f / 0.035)
+    base = base * (1 - 0.6 * np.exp(-(1 - f) / 0.03))[..., None]
+    height = 0.012 * (1 - f) + 0.0006 * mid + 0.0002 * fine
+    return save('tile', base, blur(height, 1.0), 0.82 + 0.05 * mid + 0.08 * lip, metre, (76, 70))
+
+
+def concrete():
+    n, metre = 1024, 1024 / 2.0
+    big, mid, fine = field(n, n, 420, 1.8), field(n, n, 60, 1.4), field(n, n, 5, 0.5)
+    stones, who = scatter(n, 5200, 3, 11, 5)
+    bare = smooth(-0.2, 1.0, field(n, n, 150, 1.6, seed=9))  # where the skin is gone the gravel shows
+    pits = smooth(1.7, 2.6, field(n, n, 12, 1.0, seed=4))
+    base = np.broadcast_to(rgb('#9A9083'), (n, n, 3)) * (1 + 0.08 * big + 0.05 * mid + 0.04 * fine)[..., None]
+    gravel = mix(np.broadcast_to(rgb('#8b8276'), (n, n, 3)), rgb('#b3a793'), who)
+    base = mix(base, gravel, 0.55 * bare * (stones > 0.12))
+    mould = smooth(0.3, 1.8, field(n, n, 240, 1.7, seed=21) + 0.35 * mid)
+    base = mix(base, rgb('#49443A'), 0.5 * mould)
+    base = base * (1 - 0.35 * pits)[..., None]
+    height = 0.0016 * big + 0.0008 * mid + 0.0002 * fine + 0.0032 * bare * stones - 0.0022 * pits
+    return save('concrete', base, blur(height, 0.8), 0.86 + 0.05 * mid + 0.04 * fine, metre, (74, 64))
+
+
+def asphalt():
+    n, metre = 1024, 1024 / 1.8
+    big, mid = field(n, n, 500, 1.8), field(n, n, 80, 1.5)
+    stones, who = scatter(n, 15000, 3, 8, 11, 0.6)
+    base = np.broadcast_to(rgb('#5A5957'), (n, n, 3)) * (1 + 0.09 * big + 0.05 * mid)[..., None]
+    stone = mix(np.broadcast_to(rgb('#4c4b4a'), (n, n, 3)), rgb('#8a8378'), who ** 2)
+    base = mix(base, stone, 0.75 * smooth(0.25, 0.6, stones))
+    dust = smooth(0.0, 1.8, big + 0.5 * mid)
+    base = mix(base, rgb('#8d7a64'), 0.22 * dust)
+    vein = np.abs(field(n, n, 600, 1.7, seed=31))
+    crack = (1 - smooth(0.0, 0.02, vein)) * smooth(0.5, 1.2, field(n, n, 500, 2.0, seed=32))
+    base = base * (1 - 0.55 * crack)[..., None]
+    height = 0.0012 * mid + 0.0034 * stones - 0.004 * crack
+    return save('asphalt', base, blur(height, 0.8), 0.8 + 0.08 * dust - 0.1 * smooth(0.5, 1, stones), metre, (74, 62))
+
+
+def earth():
+    # Dry trodden earth of the river edge: grit, a few pebbles, straw and fallen leaves, grass where nobody steps.
+    n, metre = 2048, 2048 / 4.0
+    big, mid, fine, grit = field(n, n, 1100, 1.9), field(n, n, 170, 1.6), field(n, n, 24, 1.1), field(n, n, 3, 0.2)
+    small, who = scatter(n, 16000, 2, 9, 2)
+    large, whose = scatter(n, 420, 8, 24, 6)
+    base = mix(np.broadcast_to(rgb('#947C65'), (n, n, 3)), rgb('#7a6450'), smooth(-0.6, 1.6, big))
+    base = mix(base, rgb('#ab9478'), 0.6 * smooth(0.2, 1.8, -big + 0.5 * mid))
+    base = base * (1 + 0.07 * mid + 0.075 * fine + 0.06 * grit)[..., None]
+    pebble = lambda w: mix(mix(np.broadcast_to(rgb('#8a7a69'), (n, n, 3)), rgb('#b8a993'), w), rgb('#6b5d52'), smooth(0.75, 0.9, w))
+    base = mix(base, pebble(who), 0.8 * smooth(0.12, 0.3, small))
+    base = mix(base, pebble(whose), 0.95 * smooth(0.08, 0.2, large))
+    shade = blur(np.maximum(large, small * 0.4), 5) - np.maximum(large, small * 0.4)
+    base = base * (1 - 0.7 * np.clip(shade, 0, 0.4))[..., None]
+    grass = smooth(0.35, 1.25, field(n, n, 620, 1.7, seed=44) + 0.45 * mid)
+    height = 0.012 * big + 0.0035 * mid + 0.0009 * fine + 0.00025 * grit + 0.004 * small + 0.011 * large
+    for count, length, width, seed, live in ((15000, 46, 1.6, 71, 0), (22000, 52, 1.9, 72, 1), (17000, 44, 1.7, 73, 2)):
+        cover, blade = strokes(n, count, length, width, seed)
+        where = cover * (smooth(0.05, 0.5, grass) if live else 0.35 + 0.65 * smooth(0.0, 0.6, grass)) * (blade > (0.0 if live else 0.45))
+        dry, green = mix(np.broadcast_to(rgb('#A58E63'), (n, n, 3)), rgb('#c9b384'), blade), mix(np.broadcast_to(rgb('#5f6a35'), (n, n, 3)), rgb('#8d9150'), blade)
+        paint = green if live == 2 else dry if live == 0 else mix(green, dry, smooth(0.35, 0.75, blade))
+        base = base * (1 - 0.5 * np.clip(blur(where, 3) - where, 0, 1))[..., None]
+        base = mix(base, paint * (0.72 + 0.4 * cover[..., None]), np.clip(where, 0, 1))
+        height += 0.004 * where
+    r = np.random.default_rng(8)
+    for _ in range(150):  # dry leaves
+        L, turn, tone = r.uniform(16, 34), r.uniform(0, 2 * np.pi), r.uniform(0, 1)
+        k = int(L) + 2
+        y, x = np.mgrid[-k:k + 1, -k:k + 1]
+        u, v = x * np.cos(turn) + y * np.sin(turn), -x * np.sin(turn) + y * np.cos(turn)
+        w = 0.34 * L * np.sqrt(np.clip(1 - (u / L) ** 2, 0, 1)) * (1 + 0.35 * u / L)
+        a = np.clip(w - np.abs(v) + 0.5, 0, 1) * (np.abs(u) < L)
+        at = np.ix_((r.integers(n) + np.arange(-k, k + 1)) % n, (r.integers(n) + np.arange(-k, k + 1)) % n)
+        c = rgb('#7d4f2c') * (1 - tone) + rgb('#a98a55') * tone
+        rib = 1 - 0.35 * np.exp(-np.abs(v) / 0.9) + 0.12 * np.sin(u * 0.9 + np.abs(v) * 0.8)
+        base[at] = mix(base[at] * (1 - 0.3 * blur(a, 3))[..., None], c * rib[..., None], a)
+        height[at] += a * (0.004 + 0.004 * (v / max(L, 1)) ** 2)
+    half = lambda a: (a[::2, ::2] + a[1::2, ::2] + a[::2, 1::2] + a[1::2, 1::2]) / 4  # drawn fine, kept light
+    rough = 0.93 + 0.03 * fine - 0.05 * smooth(0.1, 0.3, large)
+    return save('earth', half(base), half(blur(height, 0.8)), half(rough), metre / 2, (66, 58))
+
+
+def bank():
+    # The river wall, 8 m by 2: two courses of old render, black above, green where the tide reaches.
+    h, w, metre = 512, 2048, 256
+    y = np.linspace(0, 2, h)[::-1, None] * np.ones((1, w))  # metres above the foot, the water at about 0.5
+    big, mid, fine, grain = (field(h, w, p, s, seed=q) for p, s, q in ((420, 1.8, 1), (70, 1.5, 2), (12, 1.0, 3), (3, 0.2, 4)))
+    base = mix(np.broadcast_to(rgb('#8f8069'), (h, w, 3)), rgb('#7D7062'), smooth(-1, 1, big))
+    base = mix(base, rgb('#b39c74'), 0.6 * smooth(0.3, 1.6, field(h, w, 200, 1.6, seed=7)))
+    fallen = smooth(0.75, 1.0, field(h, w, 240, 1.7, seed=9))
+    stones = np.abs(field(h, w, 90, 1.6, seed=10))
+    base = mix(base, rgb('#6e5f50') * 1.0, 0.75 * fallen)
+    base = base * (1 - 0.35 * fallen * (1 - smooth(0.0, 0.25, stones)))[..., None]
+    runs = field(h, w, 60, 1.3, stretch=0.10, seed=11)  # rain and drains
+    dark = smooth(0.0, 1.8, runs + 0.4 * big) * (0.45 + 0.55 * smooth(0.9, 2.0, y))
+    base = mix(base, rgb('#3b352c'), 0.72 * dark)
+    tide = 1 - smooth(0.62, 0.95, y + 0.07 * mid + 0.05 * big)
+    base = mix(base, rgb('#49443A'), 0.75 * tide)
+    base = mix(base, rgb('#4c5230'), 0.55 * tide * smooth(-0.2, 1.2, field(h, w, 60, 1.5, seed=13)))
+    base = base * (1 + 0.05 * mid + 0.05 * fine + 0.05 * grain)[..., None]
+    height = 0.004 * big + 0.0022 * mid + 0.0008 * fine + 0.0002 * grain - 0.016 * fallen + 0.006 * fallen * stones
+    return save('bank', base, blur(height, 0.8), 0.9 - 0.45 * tide + 0.03 * mid, metre, (72, 62))
+
+
+def wear(name, age):
+    """Follows the rain down one façade. `age` 0..1: how long since the last coat of paint."""
+    data = np.load(WORK / f'{name}_relief.npz')
+    d, (x0, _, x1, top) = data['depth'].astype(float), data['rect']
+    h, w = d.shape
+    m = w / (x1 - x0)  # pixels per metre
+    d = np.clip(d, -1.5, 1.2)
+    wall = d > -1.2
+    up = lambda k: np.vstack([np.repeat(d[:1], k, 0), d[:-k]])  # what is k pixels higher
+    ledge = smooth(0.03, 0.22, up(3) - d) * wall  # just under something that sticks out
+    lip = smooth(0.03, 0.2, d - up(3)) * wall  # the top edge of something that sticks out
+    seed = sum(map(ord, name))
+    r = np.random.default_rng(seed)
+    line = lambda s, k: (lambda a: (a - a.mean()) / a.std())(gaussian_filter1d(r.normal(size=w + 400), s)[200:-200] if k else r.normal(size=w))
+    streak = 0.55 * line(1.2, 1) + 0.6 * line(5, 1) + 0.8 * line(38, 1)
+    patchy = field(h, w, 700, 1.9, seed=seed + 1)
+    force = smooth(0.1, 2.3, streak[None] + 0.55 * patchy)
+    reach = np.clip(0.45 + 0.5 * line(9, 1), 0.12, 2.2) * m * (0.5 + age)
+    keep = np.exp(-1 / reach)
+    run = np.zeros((h, w))
+    flow, damp = np.zeros(w), np.zeros(w)
+    for y in range(h):
+        damp = np.maximum(damp * np.exp(-1 / (0.06 * m)), lip[y])  # a thin black line along every top edge
+        flow = np.maximum(flow * keep, np.maximum(ledge[y] * 0.55, lip[y] * 0.9) * force[y])
+        run[y] = np.maximum(flow, 0.9 * damp * smooth(-1.2, 1.2, patchy[y] + 0.5 * streak))
+    run = gaussian_filter(run, (2.2, 0.7))
+    pit = np.clip((gaussian_filter(d, 0.05 * m) - d) / 0.05, 0, 1) * wall
+    height = np.linspace(top, 0, h)[:, None]
+    splash = np.exp(-height / 0.42) * smooth(-1.5, 1.2, field(h, w, 160, 1.6, seed=seed + 2))
+    fine = field(h, w, 26, 1.2, seed=seed + 3)
+    dirt = np.clip(run * (0.85 + 0.2 * fine) + 0.42 * pit * smooth(-1.2, 1.2, patchy + 0.4 * fine) + 0.75 * splash, 0, 1)
+    where = field(h, w, 520, 1.7, seed=seed + 5) + 0.5 * field(h, w, 60, 1.4, seed=seed + 6) + 1.3 * np.exp(-height / 0.8) + 0.8 * run
+    lost = smooth(2.25 - 0.75 * age, 2.4 - 0.75 * age, where)
+    tone = 0.5 + 0.13 * field(h, w, 900, 1.8, seed=seed + 7) + 0.05 * field(h, w, 120, 1.5, seed=seed + 8) + 0.05 * field(h, w, 200, 1.4, stretch=0.15, seed=seed + 9)
+    out = np.stack([dirt * (0.45 + 0.55 * age), lost, tone], -1)
+    img = Image.fromarray((np.clip(out, 0, 1) * 255 + 0.5).astype(np.uint8))
+    OUT.mkdir(exist_ok=True)
+    img.save(OUT / f'{name}_wear.webp', quality=58, method=6)
+    print(f'{name}_wear: {w}x{h} {(OUT / f"{name}_wear.webp").stat().st_size // 1024} KB, dirt {dirt.mean():.3f}, lost {lost.mean():.3f}')
+
+
+def squeeze(a, name):
+    e = np.sqrt(a / (a + SKY))
+    rnd = np.random.default_rng(1).uniform(-0.5, 0.5, a.shape[:2])[..., None]
+    img = Image.fromarray(np.clip(e * 255 + 0.5 + rnd * 0.8, 0, 255).astype(np.uint8))
+    img.save(OUT / f'{name}.webp', quality=90, method=6)
+    print(f'{name}: {img.size} {(OUT / f"{name}.webp").stat().st_size // 1024} KB, brightest {a.max():.1f}')
+
+
+# shreds of cloud that came out as stacked stripes (pixels of window.npy: left, right, top, bottom, and which side is clear)
+SHREDS = ((1026, 1118, 738, 782, 'both'), (938, 966, 782, 826, 'left'), (278, 412, 660, 745, 'both'),
+          (556, 598, 816, 874, 'both'), (1054, 1101, 838, 862, 'left'))
+
+
+def clear(a):
+    """Open sky in place of the shreds, carried over from beside them."""
+    assert a.shape[:2] == (1024, 4096), 'the shreds were marked on a 4096 x 1024 window'
+    for x0, x1, y0, y1, side in SHREDS:
+        left, right = a[y0:y1, x0 - 6:x0].mean(1), a[y0:y1, x1:x1 + 6].mean(1)
+        if side == 'left':
+            right = left
+        t = np.linspace(0, 1, x1 - x0)[None, :, None]
+        sky = gaussian_filter1d(left[:, None] * (1 - t) + right[:, None] * t, 2, axis=0, mode='nearest')
+        fade = lambda n, w: np.clip(np.minimum(np.arange(n) + 1, n - np.arange(n)) / w, 0, 1)
+        m = (fade(y1 - y0, 5)[:, None] * fade(x1 - x0, 5)[None, :])[..., None]
+        a[y0:y1, x0:x1] = a[y0:y1, x0:x1] * (1 - m) + sky * m
+    return a
+
+
+def sky():
+    """The dawn painted by sky.py, squeezed into eight bits: c = K e² / (1 - e²). Whole, and the part people look at."""
+    a = np.load(WORK / 'sky.npy').astype(np.float32)
+    # the seam at the zenith and the noise of the clouds go away with a blur that grows towards the top
+    h = len(a)
+    for i, s in enumerate(np.linspace(26, 0, h // 5)):
+        if s > 0.6:
+            a[i] = gaussian_filter1d(a[i], s, axis=0, mode='wrap')
+    squeeze(a, 'sky')
+    squeeze(clear(np.load(WORK / 'window.npy').astype(np.float32)), 'window')
+
+
+SKY = 0.6  # also in ../sky.js
+
+
+def ripples():
+    """Slopes of a wind-ruffled river, tiling: x and z slope in red and green, height in blue."""
+    n, size = 512, 8.0
+    r = np.random.default_rng(4)
+    k = np.fft.fftfreq(n, size / n) * 2 * np.pi
+    kx, kz = np.meshgrid(k, k)
+    m = np.hypot(kx, kz) + 1e-6
+    along = (kx * 0.93 + kz * 0.37) / m  # the breeze comes up the river
+    power = np.exp(-(1.9 / m) ** 2) * m ** -4.3 * (0.22 + 0.78 * along ** 2) * np.exp(-(m / 95) ** 2)
+    spec = np.sqrt(power) * (r.normal(size=(n, n)) + 1j * r.normal(size=(n, n)))
+    height = np.fft.ifft2(spec).real
+    sx, sz = np.fft.ifft2(1j * kx * spec).real, np.fft.ifft2(1j * kz * spec).real
+    unit = np.sqrt(sx.var() + sz.var())
+    code = lambda a: np.clip(a * 0.16 + 0.5, 0, 1)
+    img = np.stack([code(sx / unit), code(sz / unit), code(height / height.std())], -1)
+    Image.fromarray((img * 255 + 0.5).astype(np.uint8)).save(OUT / 'ripples.webp', quality=92, method=6)
+    print(f'ripples: slope share x {sx.var() / unit ** 2:.2f}, {(OUT / "ripples.webp").stat().st_size // 1024} KB')
+
+
+DRAW = {f.__name__: f for f in (stucco, wood, tile, concrete, asphalt, earth, bank, sky, ripples)}
+HOUSES = {'casa5': 0.75, 'casa6': 0.35}  # the red one had been painted not long before the photograph
+
+if __name__ == '__main__':
+    for name in sys.argv[1:] or [*DRAW, *HOUSES]:
+        DRAW[name]() if name in DRAW else wear(name, HOUSES[name])

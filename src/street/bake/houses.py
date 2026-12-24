@@ -1,0 +1,726 @@
+"""The houses of Rua da Aurora, piece by piece, measured on free photographs (see ../NOTAS.md).
+
+    sh src/street/bake/run.sh houses.py casa6 [casa5 ...] [--view folder] [--relief] [--draft] [--samples 1024]
+
+Writes src/street/models/<house>.glb. --draft skips the light and the file; --view renders the façade from the front;
+--relief measures how far everything stands out, for maps.py.
+"""
+import math
+import sys
+from pathlib import Path
+import numpy as np
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from kit import Kit, arc, opening, points  # noqa: E402
+
+MODELS = HERE.parent / 'models'
+
+
+def rect(x0, y0, x1, y1):
+    return points([(x0, y0), (x1, y0), (x1, y1), (x0, y1)])
+
+
+def over(cx, spring, half, rise):
+    """Height of an arch at x."""
+    r = (half * half + rise * rise) / (2 * rise)
+    return lambda x: spring + rise - r + math.sqrt(max(r * r - (x - cx) ** 2, 0))
+
+
+def tails(path, a, b=None):
+    """Runs an arch on past its ends, so that it sinks into what it stands on."""
+    u, v = path[0] - path[1], path[-1] - path[-2]
+    out = [path[0] + u / np.linalg.norm(u) * a] if a else []
+    b = a if b is None else b
+    end = [path[-1] + v / np.linalg.norm(v) * b] if b else []
+    return np.vstack(out + [path] + end)
+
+
+def under(top, x0, x1, y0, n=6):
+    """The part of an arched opening between two uprights, above y0."""
+    xs = np.linspace(x1, x0, n + 1)
+    return points([(x0, y0), (x1, y0)] + [(x, top(x)) for x in xs])
+
+
+def joinery(k, mat, outline, panes, z, thick=0.045, bars=(), back=None, cell=0.5):
+    """A door or window leaf: a board with holes and glass in them. `panes` are (outline, material)."""
+    k.wall(mat, outline, [p for p, _ in panes], z=z, cell=cell)
+    for p, glass in panes:
+        k.reveal(mat, p[::-1], z, z - thick, closed=True, cell=cell)
+        k.wall(glass, p, z=z - thick, cell=cell)
+    for lo, hi in bars:
+        k.block(mat, (*lo, z - thick), (*hi, z - 0.008), cell=9)
+
+
+def panel(k, mat, x0, y0, x1, y1, z, sink=0.018, edge=0.022):
+    """A sunk panel with a bevelled border, to go over a hole of the same size in a board."""
+    a, b = rect(x0, y0, x1, y1), rect(x0 + edge, y0 + edge, x1 - edge, y1 - edge)
+    for i in range(4):
+        j = (i + 1) % 4
+        q = np.array([[(*a[i], z), (*b[i], z - sink)], [(*a[j], z), (*b[j], z - sink)]])
+        k.grid(mat, q)
+    k.wall(mat, b, z=z - sink, cell=0.6)
+
+
+def railing(k, mat, x0, x1, y0, y1, z, wall=0.05, gap=0.108, bar=0.0085, rings=True, rail='rail'):
+    """Iron railing around a balcony: uprights, a frieze of rings, corner posts and a flat handrail."""
+    h = y1 - y0
+    path = [(x0, wall), (x0, z), (x1, z), (x1, wall)]
+    up = lambda p, y: (p[0], y0 + y, p[1])
+    for y, r, m in ((0.07, 0.013, mat), (h - 0.17, 0.011, mat), (h - 0.045, 0.012, mat)):
+        for a, b in zip(path[:-1], path[1:]):
+            k.tube(m, [up(a, y), up(b, y)], r, 4, turn=math.pi / 4)
+    for a, b in zip(path[:-1], path[1:]):
+        k.tube(rail, [up(a, h), up(b, h)], 0.03, 4, squash=(1.0, 0.55), turn=math.pi / 4, hard=True)
+    for p in path[1:3]:
+        k.tube(mat, [up(p, 0), up(p, h)], 0.026, 4, turn=math.pi / 4, hard=True)
+        k.ball(mat, up(p, h + 0.05), 0.045, 8, 5)
+    for a, b in zip(path[:-1], path[1:]):
+        a, b = np.array(a), np.array(b)
+        n = max(2, int(round(np.linalg.norm(b - a) / gap)))
+        for i in range(1, n):
+            p = a + (b - a) * i / n
+            k.tube(mat, [up(p, 0.0), up(p, h - 0.17)], bar, 4)
+        if rings:
+            d = (b - a) / np.linalg.norm(b - a)
+            for i in range(n):
+                c = a + (b - a) * (i + 0.5) / n
+                t = np.linspace(0, 2 * math.pi, 9)[:-1]
+                k.tube(mat, [(c[0] + d[0] * 0.047 * math.cos(s), y0 + h - 0.108 + 0.047 * math.sin(s), c[1] + d[1] * 0.047 * math.cos(s)) for s in t], 0.007, 3, closed=True)
+
+
+def roof(k, x0, x1, eave, ridge, top, pitch=0.21, mat='tile', axis=0, at=0.0):
+    """A slope of clay tiles. Columns run up from `eave` (y, z) towards `ridge` (y, z); `top(x)` says how much of
+    the way each reaches. With axis 2 the slope faces along the street: the columns are laid along z instead."""
+    n = max(1, int(round((x1 - x0) / pitch)))
+    xs = np.linspace(x0, x1, n * 6 + 1)
+    wave = 0.055 * np.abs(np.cos(np.linspace(0, math.pi * n, n * 6 + 1))) ** 0.7
+    g = np.zeros((len(xs), 5, 3))
+    for i, x in enumerate(xs):
+        for j, t in enumerate(np.linspace(0, 1, 5) * max(top(x), 0.0)):
+            y, away = eave[0] + (ridge[0] - eave[0]) * t + wave[i], eave[1] + (ridge[1] - eave[1]) * t
+            g[i, j] = (x, y, away) if axis == 0 else (away, y, x)
+    k.grid(mat, g if axis == 0 or ridge[1] > eave[1] else g)
+
+
+# ---------------------------------------------------------------------------------------------------------------
+def casa6():
+    """The red one: seven French windows under arched hoods, a single balcony, a carriage door in the middle."""
+    k = Kit()
+    W, mid, step = 17.5, 8.75, 2.366
+    bays = [mid + (i - 3) * step for i in range(7)]
+    holes, lines = [], []
+    trim, cream = 'trim', 'shutter'
+
+    # --- upper floor
+    for i, c in enumerate(bays):
+        op = opening(c, 4.72, 7.56, 0.6, 0)
+        holes.append(op)
+        lines += [opening(c, 4.74, 7.87, 0.92, 0)]
+        k.reveal(trim, op, 0.05, -0.2)
+        k.mould(trim, op, [(0, 0), (0, 0.05), (0.04, 0.07), (0.23, 0.07), (0.24, 0.09), (0.31, 0.09), (0.31, 0)], caps=False)
+        for s in (-1, 1):  # ears: the jamb steps out near the top
+            x = sorted((c + s * 0.905, c + s * 0.965))
+            k.block(trim, (x[0], 6.72, 0), (x[1], 7.87, 0.088), cell=0.5)
+        k.mould(trim, [(c - 0.98, 7.86), (c + 0.98, 7.86)], [(0, 0), (0, 0.09), (0.04, 0.13), (0.07, 0.21), (0.12, 0.22), (0.14, 0.2), (0.14, 0)])
+        band = [(0, 0), (0, 0.08), (0.05, 0.11), (0.09, 0.17), (0.17, 0.19), (0.2, 0.17), (0.2, 0)]
+        if i != 3:
+            k.mould(trim, tails(opening(c, 7.99, 7.995, 0.84, 0.28, 12)[1:-1], 0.13), band)
+            lines.append(opening(c, 8.0, 8.02, 1.03, 0.45, 12)[1:-1])
+        else:  # the middle hood is taller and open at the top
+            a = opening(c, 7.99, 8.0, 0.93, 0.66, 24)[1:-1]
+            left = tails(a[a[:, 0] < c - 0.2], 0.06, 0)
+            k.mould(trim, left, band)
+            k.mould(trim, np.column_stack([2 * c - left[::-1, 0], left[::-1, 1]]), band)
+            for s in (-1, 1):
+                k.ball(trim, (c + s * 0.17, left[-1, 1] + 0.08, 0.1), (0.09, 0.1, 0.1), 10, 6)
+        # frame, fanlight and two leaves
+        dark = i in (1,)
+        half = i == 3
+        z = -0.1
+        g = lambda side: 'glass' if dark or (half and side > 0) else 'curtain'
+        panes = []
+        for s in (-1, 1):
+            x0, x1 = sorted((c + s * 0.115, c + s * 0.49))
+            panes.append((rect(x0, 7.09, x1, 7.42), g(s)))
+            panes += [(rect(x0, y, x1, y + 0.355), g(s)) for y in (6.46, 6.04, 5.62)]
+            panes.append((rect(x0, 4.86, x1, 5.5), None))
+        board = [p for p, m in panes]
+        k.wall(cream, rect(c - 0.6, 4.72, c + 0.6, 7.56), board, z=z, cell=0.5)
+        for p, m in panes:
+            if m:
+                k.reveal(cream, p[::-1], z, z - 0.04, closed=True, cell=0.5)
+                k.wall(m, p, z=z - 0.04, cell=0.5)
+            else:
+                panel(k, cream, *p[0], *p[2], z)
+        k.block(cream, (c - 0.6, 6.88, z), (c + 0.6, 7.0, z + 0.05), cell=0.7)   # transom
+        k.block(cream, (c - 0.035, 4.72, z), (c + 0.035, 6.88, z + 0.025), cell=0.9)  # cover strip
+
+    # --- balcony
+    k.mould(trim, [(0.28, 4.5), (W - 0.28, 4.5)], [(0, 0), (0, 0.6), (0.03, 0.64), (0.05, 0.7), (0.13, 0.73), (0.2, 0.74), (0.22, 0.72), (0.22, 0)])
+    lines += [[(0.7, 4.5), (W - 0.7, 4.5)], [(0.7, 4.72), (W - 0.7, 4.72)]]
+    console = [(0, 0), (0, 0.09), (0.05, 0.15), (0.12, 0.16), (0.18, 0.15), (0.25, 0.2), (0.33, 0.34), (0.4, 0.45), (0.47, 0.5), (0.47, 0.53), (0.53, 0.53), (0.53, 0)]
+    for c in bays:
+        for s in (-1, 1):
+            k.mould(trim, [(c + s * 0.73 - 0.15, 3.97), (c + s * 0.73 + 0.15, 3.97)], console, cell=1)
+    for a, b in ((0.46, 2.62), (2.94, 4.86), (5.28, 12.22), (12.64, 14.58), (14.9, 17.04)):
+        railing(k, 'iron', a, b, 4.72, 5.69, 0.66)
+
+    # --- ground floor
+    for i, c in enumerate(bays):
+        if i == 3:
+            continue
+        op = opening(c, 0.67, 2.46, 0.6, 0.22, 10)
+        holes.append(op)
+        lines += [opening(c, 0.53, 2.62, 0.88, 0.32, 10)]
+        k.reveal(trim, op, 0.05, -0.2)
+        k.mould(trim, op, [(0, 0), (0, 0.05), (0.03, 0.065), (0.2, 0.065), (0.21, 0.085), (0.27, 0.085), (0.27, 0)], caps=False)
+        for s in (-1, 1):
+            x = sorted((c + s * 0.86, c + s * 0.915))
+            k.block(trim, (x[0], 2.0, 0), (x[1], 2.58, 0.08), cell=0.5)
+        k.block(trim, (c - 0.9, 0.53, 0), (c + 0.9, 0.67, 0.1), cell=0.5)
+        k.block(trim, (c - 0.6, 0.6, -0.2), (c + 0.6, 0.67, 0.06), cell=0.5)
+        top = over(c, 2.46, 0.6, 0.22)
+        glass = ['curtain', 'curtain_pale'][i in (0, 5)]
+        z = -0.09
+        panes = [(under(lambda x: top(x) - 0.085, *sorted((c + s * 0.09, c + s * 0.51)), 1.74), glass) for s in (-1, 1)]
+        boards = [rect(*sorted((c + s * 0.09, c + s * 0.51))[:1], 0.82, sorted((c + s * 0.09, c + s * 0.51))[1], 1.6) for s in (-1, 1)]
+        k.wall(cream, op, [p for p, _ in panes] + boards, z=z, cell=0.45)
+        for p, m in panes:
+            k.reveal(cream, p[::-1], z, z - 0.04, closed=True, cell=0.5)
+            k.wall(m, p, z=z - 0.04, cell=0.5)
+            m0, m1 = p[:, 0].min(), p[:, 0].max()
+            x = (m0 + m1) / 2
+            k.block(cream, (x - 0.012, 1.74, z - 0.04), (x + 0.012, top(x) - 0.08, z - 0.012), cell=2)
+            k.block(cream, (m0, 2.12, z - 0.04), (m1, 2.145, z - 0.012), cell=2)
+        for b in boards:
+            panel(k, cream, *b[0], *b[2], z)
+        k.block(cream, (c - 0.03, 0.67, z), (c + 0.03, 2.62, z + 0.02), cell=0.9)
+
+    # --- carriage door
+    op = opening(mid, 0.0, 2.42, 1.05, 0.38, 14)
+    holes.append(op)
+    lines += [opening(mid, 0.0, 2.6, 1.38, 0.52, 14)]
+    k.reveal(trim, op, 0.05, -0.42)
+    k.mould(trim, op, [(0, 0), (0, 0.06), (0.04, 0.08), (0.25, 0.08), (0.26, 0.11), (0.33, 0.11), (0.33, 0)], caps=False)
+    k.mould(trim, [(mid - 0.15, 2.78), (mid + 0.15, 2.78)], [(0, 0), (0, 0.13), (0.3, 0.18), (0.38, 0.19), (0.4, 0.15), (0.4, 0)])
+    # the hall behind it: open leaves folded against the sides, a tiled floor and an inner arch
+    k.block('hall', (mid - 1.32, 0.0, -4.2), (mid + 1.32, 3.1, -0.42), skip='z- z+ x- x+ y- y+')
+    for x, s in ((mid - 1.32, 1), (mid + 1.32, -1)):
+        g = np.zeros((9, 6, 3))
+        g[..., 0] = x
+        g[..., 2] = np.linspace(-4.2, -0.42, 9)[:, None] if s < 0 else np.linspace(-0.42, -4.2, 9)[:, None]
+        g[..., 1] = np.linspace(0, 3.1, 6)[None]
+        k.grid('hall', g)
+    k.wall('hall', rect(mid - 1.32, 0, mid + 1.32, 3.1), [opening(mid, 0.0, 2.1, 0.8, 0.8, 12)], z=-4.2, cell=0.4)
+    k.wall('dark', rect(mid - 0.9, 0, mid + 0.9, 3.0), z=-4.6, cell=0.5)
+    k.block('hall', (mid - 1.32, 3.1, -4.2), (mid + 1.32, 3.11, -0.42), skip='z- z+ x- x+ y+', cell=0.5)
+    k.block('stone', (mid - 1.32, -0.2, -4.6), (mid + 1.32, 0.06, 0.12), skip='z- x- x+ y-', cell=0.4)
+    for s in (-1, 1):
+        x = mid + s * 1.03
+        for a, b in ((0.1, 1.0), (1.12, 2.35)):  # panels on the leaf seen edge on
+            k.block(cream, (min(x, x - s * 0.02), a, -1.32), (max(x, x - s * 0.02), b, -0.52), skip='', cell=0.5)
+        k.block(cream, (min(x, x - s * -0.05), 0.07, -1.42), (max(x, x - s * -0.05), 2.42, -0.44), skip='', cell=0.5)
+
+    # --- wall, corner pilasters, cornice
+    k.wall('wall', rect(0, 0, W, 10.7), holes, cell=0.27, lines=lines + [[(0.66, 0.05), (0.66, 8.9)], [(W - 0.66, 0.05), (W - 0.66, 8.9)], [(0.1, 8.93), (W - 0.1, 8.93)], [(0.1, 9.28), (W - 0.1, 9.28)], [(0.1, 9.42), (W - 0.1, 9.42)], [(0.1, 9.77), (W - 0.1, 9.77)]])
+    for x0, x1 in ((0, 0.65), (W - 0.65, W)):
+        k.block(trim, (x0, 0, 0), (x1, 8.93, 0.07), skip='z- y- y+', cell=0.3)
+        k.block(trim, (x0, 0, 0), (x1 + 0.05 if x0 == 0 else x1, 0.52, 0.12), skip='z- y-', cell=0.3) if x0 == 0 else k.block(trim, (x0 - 0.05, 0, 0), (x1, 0.52, 0.12), skip='z- y-', cell=0.3)
+        k.mould(trim, [(x0 - 0.02, 8.68), (x1 + 0.02, 8.68)], [(0, 0), (0, 0.09), (0.05, 0.12), (0.1, 0.12), (0.1, 0)], cell=0.4)
+    k.mould(trim, [(0, 8.93), (W, 8.93)], [(0, 0), (0, 0.09), (0.12, 0.09), (0.12, 0.115), (0.27, 0.115), (0.3, 0.15), (0.35, 0.15), (0.35, 0)])
+    k.mould(trim, [(0, 9.42), (W, 9.42)], [(0, 0), (0, 0.1), (0.05, 0.13), (0.09, 0.2), (0.12, 0.31), (0.14, 0.4), (0.21, 0.41), (0.23, 0.45), (0.3, 0.48), (0.33, 0.48), (0.36, 0)])
+
+    # --- parapet
+    k.mould(trim, [(0.6, 10.69), (W - 0.6, 10.69)], [(0, 0), (0, 0.06), (0.03, 0.11), (0.15, 0.12), (0.19, 0.09), (0.21, 0.0), (0.21, -0.32)])
+    piers = [0.33, 4.05, mid, W - 4.05, W - 0.33]
+    for x in piers[1:4]:
+        k.block(trim, (x - 0.21, 9.76, 0), (x + 0.21, 10.7, 0.09), cell=0.5)
+        k.mould(trim, [(x - 0.24, 9.76), (x + 0.24, 9.76)], [(0, 0), (0, 0.14), (0.14, 0.14), (0.19, 0.09), (0.19, 0)], cell=0.6)
+    for a, b in zip(piers[:-1], piers[1:]):
+        x0, x1 = a + (0.36 if a == piers[0] else 0.27), b - (0.36 if b == piers[4] else 0.27)
+        y0, y1, r = 10.1, 10.57, 0.115
+        ends = []
+        for cx, cy, s in ((x0, y0, 0), (x1, y0, 90), (x1, y1, 180), (x0, y1, 270)):  # corners bitten by a quarter circle
+            ends.append(arc(cx, cy, r, s + 90, s, 4))
+        ring = np.vstack(ends)
+        k.raised(trim, ring, 0, 0.045, cell=0.5)
+    for x in (piers[0], piers[4]):
+        k.block(trim, (x - 0.33, 9.76, -0.36), (x + 0.33, 10.78, 0.13), skip='y-', cell=0.5)
+        k.block(trim, (x - 0.36, 9.76, -0.38), (x + 0.36, 9.98, 0.17), skip='y-', cell=0.5)
+        s = math.sqrt(2)
+        k.lathe(trim, [(0.33 * s, 0), (0.33 * s, 0.08), (0.25 * s, 0.12), (0.25 * s, 0.2), (0.21 * s, 0.24), (0.235 * s, 0.5), (0.26 * s, 0.54), (0.26 * s, 0.6), (0.2 * s, 0.63), (0.055 * s, 1.24), (0.0, 1.27)], (x, 10.78, -0.12), 4, turn=math.pi / 4)
+        k.ball(trim, (x, 12.08, -0.12), 0.075, 10, 6)
+
+    # --- body and roof
+    k.block('wall_side', (0, 0, -16), (W, 10.7, -0.02), skip='y- y+ z+', cell=2.5)
+    y0, y1, zr = 9.85, 12.45, -7.2
+    eave, ridge = (y0, -0.35), (y1, zr)
+    left, right = 1.6, W - 0.3
+    rl, rr = 8.6, 13.9
+    roof(k, left, right, eave, ridge, lambda x: min(1, (x - left) / (rl - left), (right - x) / (right - rr)))
+    for x0, x1 in ((left, rl), (right, rr)):  # the two hips, seen edge on
+        g = np.array([[(x0, y0, -0.35), (x1, y1, zr)], [(x0, y0, -14), (x1, y1, zr)]])
+        k.grid('tile', g if x0 > x1 else g[::-1])
+    for a, b in (((left, y0, -0.35), (rl, y1, zr)), ((right, y0, -0.35), (rr, y1, zr)), ((rl, y1, zr), (rr, y1, zr))):
+        k.tube('mortar', np.linspace((a[0], a[1] + 0.05, a[2]), (b[0], b[1] + 0.05, b[2]), 18), 0.13, 7, squash=(1, 0.8))
+    return k
+
+
+# ---------------------------------------------------------------------------------------------------------------
+def offset(path, d):
+    """The same line, d further out (to the left)."""
+    t = np.diff(path, axis=0)
+    t /= np.linalg.norm(t, axis=1, keepdims=True)
+    a, b = np.vstack([t[:1], t]), np.vstack([t, t[-1:]])
+    m = np.stack([-(a + b)[:, 1], (a + b)[:, 0]], 1)
+    m /= (m * np.stack([-b[:, 1], b[:, 0]], 1)).sum(1, keepdims=True)
+    return path + m * d
+
+
+def courses(k, mat, x0, x1, y0, y1, n, voids, z, out=0.028, joint=0.014, cell=0.55):
+    """Rusticated stone in level courses. `voids` give, for a height, the two sides of an opening, or None."""
+    h = (y1 - y0) / n
+    for i in range(n):
+        a, b = y0 + i * h, y0 + (i + 1) * h
+        rows = [(a, 0), (a + joint, 0), (a + joint * 2, out), (b - joint, out), (b, 0)]
+        live = [v for v in voids if v(a + 1e-4) or v(b - 1e-4)]
+        fine = 5 if any(v(a) != v(b) for v in live) else 1
+        for (ya, da), (yb, db) in zip(rows[:-1], rows[1:]):
+            m = fine if yb - ya > 0.1 else 1
+            ys = np.linspace(ya, yb, m + 1)
+            edges = [np.full(m + 1, x0)]
+            for v in live:
+                s = [v(min(max(y, a + 1e-4), b - 1e-4)) for y in ys]
+                mid = v(a + 1e-4) or v(b - 1e-4)
+                s = [q or ((mid[0] + mid[1]) / 2,) * 2 for q in s]
+                edges += [np.array([q[0] for q in s]), np.array([q[1] for q in s])]
+            edges.append(np.full(m + 1, x1))
+            for l, r in zip(edges[::2], edges[1::2]):
+                w = max(1, int(math.ceil((r - l).max() / cell)))
+                if (r - l).max() < 1e-3:
+                    continue
+                g = np.zeros((w + 1, m + 1, 3))
+                f = np.linspace(0, 1, w + 1)[:, None]
+                g[..., 0], g[..., 1], g[..., 2] = l + (r - l) * f, ys, z + np.linspace(da, db, m + 1)
+                k.grid(mat, g)
+
+
+def voussoirs(k, mat, arch, inner, outer, n, z, out=0.028, joint=0.014):
+    """Wedge stones around an arch, between two distances from its edge."""
+    d = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(arch, axis=0), axis=1))])
+    a, b = offset(arch, inner), offset(arch, outer)
+    at = lambda q, s: np.stack([np.interp(s, d, q[:, 0]), np.interp(s, d, q[:, 1])], -1)
+    for i in range(n):
+        s0, s1 = d[-1] * i / n, d[-1] * (i + 1) / n
+        rows = [(s0, 0), (s0 + joint / 2, 0), (s0 + joint * 1.3, out), (s1 - joint, out), (s1, 0)]
+        for (sa, da), (sb, db) in zip(rows[:-1], rows[1:]):
+            m = 3 if sb - sa > 0.05 else 1
+            s = np.linspace(sa, sb, m + 1)
+            zs = z + np.linspace(da, db, m + 1)
+            g = np.stack([np.column_stack([at(a, s), zs]), np.column_stack([at(b, s), zs])], 1)
+            k.grid(mat, g)
+
+
+def louvre(k, mat, x0, y0, x1, y1, z, pitch=0.05):
+    n = max(2, int(round((y1 - y0) / pitch)))
+    h = (y1 - y0) / n
+    for i in range(n):
+        y = y0 + i * h
+        for (ya, za), (yb, zb) in (((y, 0), (y + h * 0.86, -0.026)), ((y + h * 0.86, -0.026), (y + h, 0))):
+            k.grid(mat, np.array([[(x, ya, z + za), (x, yb, z + zb)] for x in (x0, x1)]))
+
+
+def capital(k, mat, x, y, z, r, h):
+    """A Corinthian capital: bell, two rows of acanthus, volutes and abacus; only the half that shows."""
+    k.lathe(mat, [(r, -0.03), (r + 0.03, -0.02), (r + 0.03, 0.02), (r, 0.03), (r * 1.0, h * 0.5), (r * 1.18, h * 0.86)], (x, y, z), 16, half=True)
+
+    def leaf(angle, foot, tall, wide, lean):
+        a = math.radians(angle)
+        n, side = np.array([math.cos(a), 0, -math.sin(a)]), np.array([math.sin(a), 0, math.cos(a)])
+        rows = [(0, 0.02, 0.8), (0.35, 0.035, 1.0), (0.68, 0.055, 0.95), (0.9, lean * 0.7, 0.75), (1.0, lean, 0.5), (0.93, lean + 0.035, 0.3), (0.82, lean + 0.03, 0.12)]
+        g = np.zeros((5, len(rows), 3))
+        for j, (up, away, w) in enumerate(rows):
+            for i, s in enumerate((-1, -0.5, 0, 0.5, 1)):
+                notch = 1 - 0.16 * (j % 2) * abs(s)
+                curl = 0.022 * (abs(s) == 0.5) - 0.02 * (abs(s) == 1)
+                g[i, j] = np.array([x, y + foot + tall * up * (1 - 0.05 * abs(s)), z]) + n * (r * math.cos(s * 0.35) + away + curl) + side * wide * w * s * notch
+        k.grid(mat, g[::-1])
+    for t in (-168, -129, -90, -51, -12):
+        leaf(t, 0.03, h * 0.38, 0.085, 0.07)
+    for t in (-150, -110, -70, -30):
+        leaf(t, 0.05, h * 0.62, 0.085, 0.1)
+    for t in (-135, -45):  # volutes under the corners
+        a = math.radians(t)
+        n = np.array([math.cos(a), 0, -math.sin(a)])
+        s = np.linspace(0, 1, 15)
+        turn, rad = s * 3.6 * math.pi / 2 * 2, 0.085 * (1 - 0.8 * s)
+        c = np.array([x, y + h * 0.76, z]) + n * (r + 0.14)
+        k.tube(mat, [c + n * (-math.cos(q) * w) + np.array([0, math.sin(q) * w, 0]) for q, w in zip(turn, rad)], np.linspace(0.034, 0.02, 15), 5)
+        k.tube(mat, [np.array([x, y + h * 0.45, z]) + n * (r + 0.02), np.array([x, y + h * 0.66, z]) + n * (r + 0.035), c + n * -0.085 + np.array([0, 0.0, 0])], [0.018, 0.026, 0.034], 5)
+    for t in (-103, -77):
+        a = math.radians(t)
+        k.ball(mat, (x + math.cos(a) * (r + 0.075), y + h * 0.77, z - math.sin(a) * (r + 0.075)), 0.04, 8, 5)
+    w = r * 1.62
+    front = [(-w, -w * 0.1), (-w, w * 0.86), (-w * 0.86, w)] + [(q * w, w * (1 - 0.2 * math.cos(q * math.pi / 2))) for q in np.linspace(-0.72, 0.72, 7)] + [(w * 0.86, w), (w, w * 0.86), (w, -w * 0.1)]
+    for lo, hi, grow in ((h * 0.87, h * 0.94, 0.94), (h * 0.94, h, 1.0)):
+        ring = np.array([(x + a * grow, z + b * grow) for a, b in front])
+        for run in range(len(ring) - 1):
+            p, q = ring[run], ring[run + 1]
+            k.grid(mat, np.array([[(p[0], y + lo, p[1]), (p[0], y + hi, p[1])], [(q[0], y + lo, q[1]), (q[0], y + hi, q[1])]]))
+        k.cap(mat, np.array([(a, y + lo, b) for a, b in ring]), (0, -1, 0))
+    k.ball(mat, (x, y + h * 0.92, z + w * 0.84), (0.055, 0.06, 0.05), 8, 6)
+
+
+def belly(k, x0, x1, y0, h, z0, z1, mat='balustrade', gap=0.092):
+    """The bulging balcony front of the palace: curved flat bars between two rails, with a pair of scrolls."""
+    curve = [(0.05, 0.0), (0.16, 0.075), (0.32, 0.1), (0.5, 0.06), (0.68, 0.005), (h - 0.03, 0.0)]
+    corners = [(x0, z0), (x0, z1), (x1, z1), (x1, z0)]
+    ways = [(-1, 0), (0, 1), (1, 0)]
+    for i, (a, b, n) in enumerate(zip(corners[:-1], corners[1:], ways)):
+        a, b, n = np.array(a), np.array(b), np.array(n)
+        m = max(3, int(round(np.linalg.norm(b - a) / gap)))
+        for j in range(m + 1 if i == 1 else m):
+            if i == 0 and j == 0:
+                continue
+            p = a + (b - a) * j / m
+            k.tube(mat, [(p[0] + n[0] * o, y0 + y, p[1] + n[1] * o) for y, o in curve], 0.021, 4, squash=(1.0, 0.45) if i == 1 else (0.45, 1.0), turn=math.pi / 4)
+        for y, r, o in ((0.045, 0.024, 0.0), (0.3, 0.013, 0.112), (h, 0.036, 0.0)):
+            k.tube(mat, [(a[0] + n[0] * o, y0 + y, a[1] + n[1] * o), (b[0] + n[0] * o, y0 + y, b[1] + n[1] * o)], r, 4, squash=(1, 0.7), turn=math.pi / 4, hard=y == h)
+    mid = (x0 + x1) / 2
+    for c in ([mid] if x1 - x0 < 2 else [mid - 0.7, mid + 0.7]):
+        for s in (-1, 1):
+            t = np.linspace(-1, 1, 7)
+            k.tube('scroll', [(c + s * (0.2 - 0.07 * (1 - q * q)), y0 + 0.36 + 0.2 * q, z1 + 0.115 - 0.05 * max(q, 0)) for q in t], 0.022, 5)
+
+
+def casa5():
+    """The palace: a rusticated ground floor of arches, six Corinthian columns, a pediment with a coat of arms."""
+    k = Kit()
+    W, mid, P = 20.3, 10.15, 0.22
+    wall, trim, wood = 'wall', 'trim', 'wood'
+    cols = [mid + (i - 2.5) * 2.55 for i in range(6)]
+    bays = [mid + (i - 2) * 2.55 for i in range(5)]
+    c0, c1 = cols[0] - 0.44, cols[5] + 0.44  # the middle part stands forward
+
+    def jambs(cx, y0, spring, half, rise, grow):
+        r = (half * half + rise * rise) / (2 * rise)
+        def side(y):
+            if y < y0 - 0.1:
+                return None
+            if y <= spring:
+                return cx - half, cx + half
+            low = (r - rise) / r  # the last wedge leans: its foot runs along a radius
+            if y < spring + grow * low:
+                away = half + (y - spring) * math.sqrt(1 - low * low) / low
+                return cx - away, cx + away
+            q = (r + grow) ** 2 - (y - (spring + rise - r)) ** 2
+            return (cx - math.sqrt(q), cx + math.sqrt(q)) if q > 0 else None
+        return side
+
+    def arched(b, cx, sill, spring, half, rise, z, stones, deep):
+        """A ground-floor opening: archivolt, wedge stones and the depth of the wall."""
+        op = opening(cx, sill, spring, half, rise, 16)
+        arch = op[1:-1]
+        b.reveal(wall, op[:2], z + 0.028, z - deep)
+        b.reveal(wall, op[-2:], z + 0.028, z - deep)
+        b.reveal(trim, arch, z + 0.05, z - deep)
+        b.mould(trim, arch, [(0, 0), (0, 0.05), (0.03, 0.065), (0.13, 0.065), (0.14, 0.085), (0.19, 0.085), (0.19, 0)], z=z, caps=True)
+        voussoirs(b, wall, arch, 0.18, 0.45, stones, z)
+        return jambs(cx, sill, spring, half, rise, 0.45), op
+
+    def rib(b, x, z, y, w, h, out):
+        b.block(trim, (x - w / 2, y, z), (x + w / 2, y + h, z + out), cell=0.6)
+
+    # ----------------------------------------------------------------- the side parts: drawn once, then mirrored
+    s = Kit()
+    c = 1.67
+    void, op = arched(s, c, 0.93, 2.75, 1.07, 0.87, 0, 13, 0.34)
+    courses(s, wall, 0, c0, 0.87, 4.33, 14, [void], 0)
+    behind = [op]  # a plain wall behind the courses closes the joints
+    z = -0.26
+    top = over(c, 2.75, 1.07, 0.87)
+    glassy = [rect(c + a, y, c + a + 0.4, y1) for a in (-0.96, -0.46, 0.06, 0.56) for y, y1 in ((1.92, 2.5), (1.5, 1.85))]
+    low = [rect(c + a, 1.02, c + a + 0.9, 1.42) for a in (-0.96, 0.06)]
+    fan = [under(lambda x: top(x) - 0.09, c + a, c + a + w, 2.7, 5) for a, w in ((-0.62, 0.36), (-0.2, 0.4), (0.26, 0.36))]
+    s.wall(wood, op, glassy + low + fan, z=z, cell=0.5)
+    for p in glassy + fan:
+        s.reveal(wood, p[::-1], z, z - 0.04, closed=True)
+        s.wall('glass', p, z=z - 0.04, cell=0.6)
+    for p in low:
+        panel(s, wood, *p[0], *p[2], z)
+    s.block(wood, (c - 1.07, 2.54, z), (c + 1.07, 2.65, z + 0.05), cell=0.8)
+    s.block(wood, (c - 0.035, 0.93, z), (c + 0.035, 2.54, z + 0.03), cell=0.8)
+    # upper floor: a pair of round-arched windows with shut louvres
+    pair = (0.96, 2.36)
+    ups = []
+    for c in pair:
+        op = opening(c, 4.58, 7.89, 0.415, 0.415, 14)
+        ups.append(jambs(c, 4.58, 7.89, 0.415, 0.415, 0.24))
+        behind.append(op)
+        s.reveal(trim, op, 0.05, -0.24)
+        s.mould(trim, op[1:-1], [(0, 0), (0, 0.05), (0.03, 0.07), (0.16, 0.07), (0.17, 0.095), (0.25, 0.095), (0.25, 0)])
+        z = -0.14
+        top = over(c, 7.89, 0.415, 0.415)
+        lun = under(lambda x: top(x) - 0.05, c - 0.32, c + 0.32, 7.94, 8)
+        leaves = [rect(c + a, y, c + a + 0.29, y1) for a in (-0.35, 0.06) for y, y1 in ((4.72, 5.36), (5.48, 6.6), (6.72, 7.74))]
+        s.wall(wood, op, [lun] + leaves, z=z, cell=0.5)
+        s.reveal(wood, lun[::-1], z, z - 0.04, closed=True)
+        s.wall('glass', lun, z=z - 0.04)
+        for i, p in enumerate(leaves):
+            panel(s, wood, *p[0], *p[2], z) if i % 3 == 0 else louvre(s, wood, *p[0], *p[2], z - 0.004)
+        s.block(wood, (c - 0.415, 7.8, z), (c + 0.415, 7.9, z + 0.045), cell=0.9)
+        s.block(wood, (c - 0.022, 4.58, z), (c + 0.022, 7.8, z + 0.02), cell=0.9)
+    for x0, x1 in ((0.16, 0.545), (1.375, 1.945), (2.775, 3.12)):  # pilasters, with an impost and a lower band
+        s.block(trim, (x0, 4.58, 0), (x1, 7.68, 0.06), skip='z- y- y+', cell=0.4)
+        s.mould(trim, [(x0 - 0.03, 7.66), (x1 + 0.03, 7.66)], [(0, 0), (0, 0.08), (0.06, 0.1), (0.1, 0.14), (0.2, 0.15), (0.24, 0.12), (0.24, 0)])
+        s.mould(trim, [(x0 - 0.02, 7.0), (x1 + 0.02, 7.0)], [(0, 0), (0, 0.08), (0.04, 0.1), (0.08, 0.085), (0.16, 0.085), (0.2, 0.11), (0.22, 0.11), (0.22, 0)])
+        s.block(trim, (x0 - 0.02, 4.58, 0), (x1 + 0.02, 4.86, 0.085), skip='z- y-', cell=0.6)
+    courses(s, wall, 0, c0, 4.58, 8.76, 17, ups, 0, out=0.016)
+    s.wall(wall, rect(0, 0.6, c0, 8.8), behind, z=-0.002, cell=0.7)
+    s.block(trim, (0, 4.33, 0), (3.0, 4.58, 0.05), skip='z-', cell=0.5)
+    s.mould(trim, [(0.12, 4.33), (3.0, 4.33)], [(0, 0), (0, 0.48), (0.05, 0.52), (0.08, 0.6), (0.18, 0.64), (0.25, 0.64), (0.25, 0)])
+    s.block(trim, (3.0, 4.33, 0), (c0, 4.58, 0.09), skip='z-')
+    belly(s, 0.24, 2.88, 4.58, 0.92, 0.04, 0.54)
+    for x in (0.55, 2.55):
+        s.mould(trim, [(x - 0.13, 4.02), (x + 0.13, 4.02)], [(0, 0), (0, 0.08), (0.08, 0.13), (0.2, 0.3), (0.31, 0.44), (0.31, 0)], cell=1)
+    # plinth, sill band, entablature, parapet
+    s.block(wall, (0, 0, 0), (c0, 0.67, 0.07), skip='z- y-', cell=0.35)
+    s.mould(trim, [(0, 0.67), (c0, 0.67)], [(0, 0), (0, 0.09), (0.04, 0.12), (0.16, 0.12), (0.2, 0.08), (0.2, 0)])
+    s.mould(trim, [(0, 8.76), (c0, 8.76)], [(0, 0), (0, 0.06), (0.15, 0.06), (0.15, 0.085), (0.32, 0.085), (0.36, 0.13), (0.42, 0.13), (0.42, 0)])
+    s.wall(wall, rect(0, 9.1, c0, 9.86), cell=0.25)
+    cornice = [(0, 0), (0, 0.07), (0.1, 0.1), (0.13, 0.13), (0.13, 0.42), (0.17, 0.5), (0.3, 0.52), (0.34, 0.56), (0.44, 0.62), (0.52, 0.64), (0.6, 0)]
+    s.mould(trim, [(0, 9.82), (c0, 9.82)], cornice)
+    for x in np.arange(0.2, c0 - 0.1, 0.42):
+        s.block(trim, (x - 0.08, 9.835, 0.08), (x + 0.08, 9.95, 0.4), skip='z- y+', cell=1)
+    s.wall('salmon', rect(0, 10.36, 3.6, 11.2), z=-0.05, cell=0.3)
+    for x0, x1 in ((0.0, 0.2), (1.54, 1.9), (3.2, 3.56)):
+        s.block(trim, (x0, 10.36, -0.05), (x1, 11.17, 0.02), cell=0.5)
+    s.mould(trim, [(0, 11.15), (4.4, 11.15)], [(0, 0), (0, 0.06), (0.03, 0.1), (0.09, 0.1), (0.1, 0), (0.1, -0.3)], z=-0.05)
+    k.join(s)
+    k.join(s.mirrored(mid))
+
+    # ----------------------------------------------------------------- the middle part
+    voids, behind = [], []
+    for i, c in enumerate(bays):
+        door = i == 2
+        half, spring, rise, sill = (0.86, 2.76, 0.855, 0.0) if door else (0.6, 2.82, 0.595, 0.93)
+        void, op = arched(k, c, sill, spring, half, rise, P, 11 if door else 9, 0.42)
+        voids.append(void)
+        behind.append(op)
+        z, top = P - 0.34, over(c, spring, half, rise)
+        fan = [under(lambda x: top(x) - 0.08, c + a * half, c + b * half, spring + 0.09, 5) for a, b in ((-0.86, -0.36), (-0.27, 0.27), (0.36, 0.86))]
+        ys = ((0.2, 0.85), (0.97, 1.75), (1.85, spring - 0.12)) if door else ((1.05, 1.42), (1.52, 2.08), (2.16, spring - 0.12))
+        leaves = [rect(c + (a * half), y, c + (b * half), y1) for a, b in ((-0.86, -0.13), (0.13, 0.86)) for y, y1 in ys]
+        k.wall(wood, op, fan + leaves, z=z, cell=0.5)
+        for j, p in enumerate(fan + leaves):
+            if j >= 3 and (j - 3) % 3 == 0:
+                panel(k, wood, *p[0], *p[2], z)
+            else:
+                k.reveal(wood, p[::-1], z, z - 0.04, closed=True)
+                k.wall('glass', p, z=z - 0.04, cell=0.6)
+        k.block(wood, (c - half, spring - 0.05, z), (c + half, spring + 0.05, z + 0.05), cell=0.8)
+        k.block(wood, (c - 0.03, sill, z), (c + 0.03, spring - 0.05, z + 0.025), cell=0.8)
+    courses(k, wall, c0, c1, 0.87, 4.33, 14, voids, P)
+    k.wall(wall, rect(c0, 0, c1, 4.4), behind, z=P - 0.002, cell=0.7)
+    for a, b in ((c0, mid - 0.86), (mid + 0.86, c1)):
+        k.block(wall, (a, 0, P), (b, 0.67, P + 0.07), skip='z- y-', cell=0.35)
+        k.mould(trim, [(a, 0.67), (b, 0.67)], [(0, 0), (0, 0.09), (0.04, 0.12), (0.16, 0.12), (0.2, 0.08), (0.2, 0)], z=P)
+    k.block('stone', (mid - 0.98, 0, P - 0.42), (mid + 0.98, 0.14, P + 0.36), skip='z- y-', cell=0.5)
+    for x, away in ((c0, 1), (c1, 0)):  # the step between the parts
+        k.block(wall, (c0, 0, 0), (c1, 9.9, P), skip='z- z+ y- y+ ' + ('x+' if away else 'x-'), cell=0.45)
+
+    holes, lines = [], []
+    for i, c in enumerate(bays):
+        half = 0.59
+        spring, rise = (7.91, 0.585) if i == 2 else (8.32, 0.17)
+        op = opening(c, 4.58, spring, half, rise, 14)
+        holes.append(op)
+        k.reveal(trim, op, P + 0.05, P - 0.3)
+        arch = np.vstack([[(c - half, 7.88)], op[1:-1], [(c + half, 7.88)]])
+        k.mould(trim, arch, [(0, 0), (0, 0.05), (0.03, 0.07), (0.19, 0.07), (0.2, 0.1), (0.3, 0.1), (0.3, 0)], z=P, caps=False)
+        for t in (-1, 1):
+            x0, x1 = sorted((c + t * half, c + t * (half + 0.3)))
+            k.block(trim, (x0, 4.58, P), (x1, 7.68, P + 0.06), skip='z- y- y+', cell=0.4)
+            k.mould(trim, [(x0 - 0.03, 7.66), (x1 + 0.03, 7.66)], [(0, 0), (0, 0.08), (0.06, 0.1), (0.1, 0.14), (0.2, 0.15), (0.24, 0.12), (0.24, 0)], z=P)
+            k.mould(trim, [(x0 - 0.02, 7.0), (x1 + 0.02, 7.0)], [(0, 0), (0, 0.08), (0.04, 0.1), (0.08, 0.085), (0.16, 0.085), (0.2, 0.11), (0.22, 0.11), (0.22, 0)], z=P)
+            k.block(trim, (x0 - 0.02, 4.58, P), (x1 + 0.02, 4.86, P + 0.085), skip='z- y-', cell=0.6)
+        z, top = P - 0.2, over(c, spring, half, rise)
+        fan = [under(lambda x: top(x) - 0.07, c + a, c + b, 7.98, 6) for a, b in ((-0.5, -0.05), (0.05, 0.5))]
+        leaves = [rect(c + a, y, c + b, y1) for a, b in ((-0.5, -0.09), (0.09, 0.5)) for y, y1 in ((4.7, 5.4), (5.52, 6.6), (6.7, 7.78))]
+        k.wall(wood, op, fan + leaves, z=z, cell=0.5)
+        for j, p in enumerate(fan + leaves):
+            if j >= 2 and (j - 2) % 3 == 0:
+                panel(k, wood, *p[0], *p[2], z)
+            else:
+                k.reveal(wood, p[::-1], z, z - 0.04, closed=True)
+                k.wall('glass', p, z=z - 0.04, cell=0.6)
+        k.block(wood, (c - half, 7.84, z), (c + half, 7.94, z + 0.05), cell=0.8)
+        k.block(wood, (c - 0.03, 4.58, z), (c + 0.03, 7.84, z + 0.03), cell=0.8)
+        k.mould(trim, [(c - 0.84, 4.33), (c + 0.84, 4.33)], [(0, 0), (0, 0.44), (0.05, 0.48), (0.08, 0.56), (0.18, 0.6), (0.25, 0.6), (0.25, 0)], z=P)
+        belly(k, c - 0.74, c + 0.74, 4.58, 0.92, P + 0.04, P + 0.5)
+        lines += [[(c + t * (half + 0.3), 4.6), (c + t * (half + 0.3), 8.3)] for t in (-1, 1)]
+    k.wall(wall, rect(c0, 4.33, c1, 8.8), holes, z=P, cell=0.3, lines=lines)
+    k.block(trim, (c0, 4.33, P), (c1, 4.58, P + 0.09), skip='z-', cell=0.5)
+
+    for c in cols:  # console, pedestal, half column, capital
+        k.mould(trim, [(c - 0.42, 2.92), (c + 0.42, 2.92)], [(0, 0), (0, 0.1), (0.05, 0.14), (0.1, 0.22), (0.18, 0.24), (0.2, 0.2), (0.2, 0)], z=P)
+        k.mould(trim, [(c - 0.3, 3.1), (c + 0.3, 3.1)], [(0, 0), (0, 0.16), (0.1, 0.19), (0.3, 0.17), (0.6, 0.2), (0.85, 0.28), (1.0, 0.36), (1.12, 0.38), (1.24, 0.38), (1.24, 0)], z=P)
+        for t in (-1, 1):  # a scroll at each side and a hanging leaf between them
+            q = np.linspace(0, 1, 13)
+            k.tube(trim, [(c + t * (0.2 - 0.085 * (1 - 0.75 * u) * math.cos(u * 9.4) * 0.9), 3.98 + 0.085 * (1 - 0.75 * u) * math.sin(u * 9.4), P + 0.29 + 0.05 * u) for u in q], 0.03 - 0.008 * q, 5)
+            k.tube(trim, [(c + t * 0.27, 3.98, P + 0.27), (c + t * 0.255, 3.75, P + 0.2), (c + t * 0.2, 3.45, P + 0.185), (c + t * 0.13, 3.3, P + 0.18)], [0.03, 0.03, 0.022, 0.012], 5)
+        g = np.zeros((7, 8, 3))
+        for a, f in enumerate(np.linspace(-1, 1, 7)):
+            for b, u in enumerate(np.linspace(0, 1, 8)):
+                w = 0.15 * math.sin(math.pi * (0.12 + 0.86 * u)) ** 0.7 * (1 - 0.14 * (b % 2) * (abs(f) == 1))
+                g[a, b] = (c + w * f, 3.24 + 0.66 * u, P + 0.17 + 0.11 * u * u + 0.055 * (1 - f * f) * math.sin(math.pi * min(u + 0.1, 1)) + 0.012 * (a % 2))
+        k.grid(trim, g)
+        k.block(trim, (c - 0.4, 4.33, P), (c + 0.4, 4.6, P + 0.52), cell=0.5)
+        k.block(trim, (c - 0.35, 4.6, P), (c + 0.35, 4.76, P + 0.46), cell=0.5)
+        zc = P + 0.1
+        k.lathe(trim, [(0.345, 4.76), (0.36, 4.80), (0.345, 4.85), (0.3, 4.87), (0.295, 4.91), (0.325, 4.93), (0.33, 4.97), (0.3, 5.0), (0.272, 5.03)] + [(0.272 - 0.03 * t ** 1.7, 5.03 + 3.05 * t) for t in np.linspace(0.12, 1, 8)], (c, 0, zc), 20, half=True)
+        capital(k, trim, c, 8.1, zc, 0.243, 0.66)
+
+    # --- entablature
+    k.mould(trim, [(c0, 8.76), (c1, 8.76)], [(0, 0), (0, 0.3), (0.13, 0.3), (0.13, 0.325), (0.31, 0.325), (0.35, 0.37), (0.42, 0.38), (0.42, 0)], z=P)
+    zf = P + 0.28
+    k.block(wall, (c0, 9.16, P), (c1, 9.86, zf), skip='z- y- y+', cell=0.25)
+    for i in range(6):
+        k.ball(trim, (cols[i], 9.52, zf + 0.01), (0.1, 0.1, 0.04), 10, 6)
+        if i == 5:
+            break
+        for a in (0.12, 1.33):
+            t = np.linspace(0, 1, 11)
+            sag = lambda q: 9.62 - 0.72 * q * (1 - q)
+            k.tube(trim, [(cols[i] + a + 1.1 * q, sag(q), zf + 0.012) for q in t], 0.02 + 0.026 * np.sin(t * math.pi), 6)
+        k.ball(trim, ((cols[i] + cols[i + 1]) / 2, 9.6, zf + 0.01), (0.055, 0.055, 0.035), 8, 5)
+    k.mould(trim, [(c0 - 0.12, 9.82), (c1 + 0.12, 9.82)], cornice, z=zf - 0.06)
+    for x in np.linspace(c0 + 0.06, c1 - 0.06, 33):
+        k.block(trim, (x - 0.08, 9.835, zf), (x + 0.08, 9.95, zf + 0.34), skip='z- y+', cell=1)
+
+    # --- pediment
+    base, tip, peak, thick = 10.4, c0 - 0.42, 14.3, 0.46
+    e = np.array([mid - tip, peak - base]) / math.hypot(mid - tip, peak - base)
+    down = np.array([e[1], -e[0]]) * thick
+    drop = thick / e[0]
+    a, b, d = np.array([tip, base]) + down - e * 0.6, np.array([mid, peak - drop]), np.array([2 * mid - tip, base]) + down * [-1, 1] + e * [0.6, -0.6]
+    k.wall(wall, [(c0, 10.36), (c1, 10.36), (c1, base + 0.15), (mid, peak - drop + 0.2), (c0, base + 0.15)], z=P + 0.1, cell=0.32)
+    rake = Kit()
+    rake.mould(trim, [a, b, d], [(0, 0), (0, 0.16), (0.08, 0.2), (0.08, 0.46), (0.13, 0.55), (0.24, 0.57), (0.28, 0.62), (0.37, 0.7), (0.44, 0.71), (0.46, 0.66), (0.46, 0)], z=P, caps=False)
+    for v in rake.parts[trim][0]:  # both ends come down to a point on the level cornice
+        under_it = v[:, 1] < base
+        v[under_it, 0] += (base - v[under_it, 1]) * e[0] / e[1] * np.where(v[under_it, 0] < mid, 1, -1)
+        v[under_it, 1] = base
+    k.join(rake)
+    for s_ in (1, -1):
+        L = math.hypot(mid - tip, peak - base)
+        for t in np.arange(1.25, L - 0.35, 0.42):
+            m = np.array([tip, base]) + down + e * t
+            q = [m - e * 0.08, m + e * 0.08]
+            if s_ < 0:
+                q = [np.array([2 * mid - p[0], p[1]]) for p in q[::-1]]
+            k.mould(trim, q, [(-0.05, 0.1), (-0.05, 0.42), (0.08, 0.42)], z=P, cell=1)
+    for t in (0, 1):  # the cement slope behind the raking cornice
+        x0, x1 = (tip, mid) if t == 0 else (mid, 2 * mid - tip)
+        ya, yb = (base, peak) if t == 0 else (peak, base)
+        g = np.zeros((13, 4, 3))
+        g[..., 0] = np.linspace(x0, x1, 13)[:, None]
+        g[..., 2] = np.array([P + 0.62, -0.4, -0.9, -1.5])[None]
+        g[..., 1] = np.linspace(ya, yb, 13)[:, None] + np.array([-0.03, 0.26, 0.34, 0.3])[None]
+        k.grid('cement', g)
+    k.join(crest(), (mid, 12.05, P + 0.1))
+
+    # --- body and roof
+    k.block('wall_side', (0, 0, -18), (W, 10.4, -0.4), skip='y- y+ z+', cell=2.5)
+    for t in (0, 1):
+        x0, x1 = (0.0, mid) if t == 0 else (mid, W)
+        n = int((x1 - x0) / 0.21)
+        xs = np.linspace(x0, x1, n * 6 + 1)
+        wave = 0.055 * np.abs(np.cos(np.linspace(0, math.pi * n, n * 6 + 1))) ** 0.7
+        crown = np.interp(np.abs(xs - mid), [0, 1.9, mid], [13.8, 13.6, 12.35])
+        g = np.zeros((len(xs), 6, 3))
+        f = np.linspace(0, 1, 6)
+        g[..., 0], g[..., 1] = xs[:, None], 10.5 + (crown - 10.5)[:, None] * f + wave[:, None]
+        g[..., 2] = -0.35 - 8.0 * f
+        k.grid('tile', g)
+    t = np.linspace(0, W, 24)
+    k.tube('mortar', [(x, np.interp(abs(x - mid), [0, 1.9, mid], [13.8, 13.6, 12.35]) + 0.05, -8.35) for x in t], 0.12, 7, squash=(1, 0.8))
+    return k
+
+
+def crest():
+    """Arms of the province in stucco: crowned oval shield between two branches, tied below."""
+    k = Kit()
+    oval = lambda a, b, n=28: np.stack([a * np.cos(np.linspace(0, 2 * math.pi, n + 1)[:-1]), b * np.sin(np.linspace(0, 2 * math.pi, n + 1)[:-1])], 1)
+    k.raised('crest_blue', oval(0.45, 0.58), 0, 0.07, cell=0.3)
+    ring = oval(0.45, 0.58)[::-1]
+    k.mould('crest', ring, [(0, 0), (0, 0.1), (0.03, 0.12), (0.06, 0.1), (0.06, 0)], closed=True)
+    k.mould('crest', oval(0.31, 0.42)[::-1], [(-0.02, 0.05), (0, 0.11), (0.03, 0.1), (0.04, 0.05)], closed=True)
+    k.ball('crest', (0, 0, 0.055), (0.31, 0.42, 0.07), 24, 10)
+    for y, w in ((0.1, 0.2), (-0.02, 0.22), (-0.14, 0.18)):
+        k.tube('crest', [(-w, y, 0.115), (0, y + 0.025, 0.135), (w, y, 0.115)], 0.018, 5)
+    k.tube('crest', [(0, -0.3, 0.1), (0, 0.0, 0.13), (0, 0.3, 0.1)], 0.02, 5)
+    # crown
+    k.mould('crest_red', [(-0.27, 0.6), (0.27, 0.6)], [(0, 0), (0, 0.11), (0.05, 0.14), (0.09, 0.11), (0.09, 0)])
+    for i in range(5):
+        x = (i - 2) * 0.12
+        k.tube('crest_red', [(x, 0.68, 0.09), (x * 1.25, 0.8, 0.1), (x * 0.9, 0.9, 0.09), (0, 0.96, 0.08)], 0.022, 5)
+        k.ball('crest', (x * 1.18, 0.75, 0.13), 0.028, 7, 4)
+    k.ball('crest', (0, 1.0, 0.08), 0.055, 8, 5)
+    # branches: green tobacco and cotton on the left, faded on the right
+    for side in (-1, 1):
+        t = np.linspace(-1.35, 1.0, 13)
+        stem = [(side * 0.62 * math.cos(a), 0.05 + 0.72 * math.sin(a), 0.04) for a in t]
+        k.tube('crest_green' if side < 0 else 'crest', stem, 0.018, 5)
+        for i, a in enumerate(t):
+            for out in (-1, 1):
+                p = np.array(stem[i])
+                way = a * side + (0 if side > 0 else math.pi) + side * (1.25 if out > 0 else 2.1)
+                d = np.array([math.cos(way), math.sin(way), 0])
+                n = np.array([-d[1], d[0], 0])
+                g = np.zeros((5, 4, 3))
+                for u, f in enumerate(np.linspace(0, 1, 5)):
+                    w = 0.052 * math.sin(math.pi * min(f + 0.08, 1)) ** 0.8
+                    for v, q in enumerate((-1, -0.33, 0.33, 1)):
+                        g[u, v] = p + d * 0.17 * f + n * w * q + np.array([0, 0, 0.03 + 0.05 * math.sin(math.pi * f) - 0.02 * q * q])
+                k.grid('crest_green' if (side < 0) == (i % 5 != 4) else 'crest', g)
+    x = np.linspace(-1, 1, 11)
+    k.tube('crest', [(0.42 * q, -0.74 + 0.09 * q * q + 0.03 * math.cos(q * 6), 0.07) for q in x], 0.07, 6, squash=(0.4, 1.0))
+    return k
+
+
+COLOURS = {
+    'casa5': {'wall': '#CCC7BA', 'trim': '#E2DBCC', 'wall_side': '#b9a988', 'wood': '#56423F', 'glass': '#15181b', 'balustrade': '#5E443C', 'scroll': '#CDB79A', 'salmon': '#D2B3A2', 'stone': '#8d857a',
+              'cement': '#8E877D', 'tile': '#9A5F45', 'mortar': '#A79E92', 'crest': '#B9A68C', 'crest_blue': '#3D5478', 'crest_red': '#8C5A48', 'crest_green': '#6F7D4E'},
+    'casa6': {'wall': '#8F3A45', 'trim': '#E9E1D3', 'wall_side': '#8a7f74', 'shutter': '#E5E0C8', 'curtain': '#CFC8AE', 'curtain_pale': '#D5D8D6', 'glass': '#15181b', 'iron': '#76746e',
+              'rail': '#C9C4B8', 'hall': '#B9AF98', 'dark': '#171412', 'stone': '#8d857a', 'tile': '#AB7254', 'mortar': '#B8B0A4'},
+}
+HOUSES = {'casa5': (casa5, -20.3, 20.3), 'casa6': (casa6, 0.0, 17.5)}  # builder, place on the street, width
+
+
+def main(argv):
+    names = [a for a in argv if a in HOUSES] or list(HOUSES)
+    folder = argv[argv.index('--view') + 1] if '--view' in argv else None
+    from light import WORK, fresh, front, finish, relief
+    for name in names:
+        build, x, width = HOUSES[name]
+        fresh()
+        k = Kit()
+        k.join(build(), (x, 0, 0))
+        lo, hi, verts, tris = k.size()
+        print(f'{name}: {np.round(lo, 2)} to {np.round(hi, 2)}, {verts} vertices, {tris} triangles')
+        for mat, (v, f, _) in sorted(k.parts.items()):
+            print(f'   {mat:12} {sum(map(len, v)):6} vertices')
+        ob = k.to_object(name, COLOURS[name])
+        if folder:
+            front(name, folder, lo, hi)
+        if '--relief' in argv:
+            relief(name, x, x + width, 14.5)
+        if '--draft' not in argv:
+            samples = int(argv[argv.index('--samples') + 1]) if '--samples' in argv else 1024
+            finish(ob, MODELS / f'{name}.glb', samples, WORK / 'sky.exr', skip=(name,))
+
+
+if __name__ == '__main__':
+    main(sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else [])
