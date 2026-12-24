@@ -362,7 +362,7 @@ def ripples():
 
 
 DRAW = {f.__name__: f for f in (stucco, wood, tile, azulejo, losango, concrete, asphalt, earth, bank, sky, ripples)}
-HOUSES = {'casa5': 0.75, 'casa6': 0.35, 'casa7': 0.45, 'casa8': 0.7, 'casa9': 0.6, 'casa10': 0.6}  # the red one had been painted not long before the photograph
+HOUSES = {'casa5': 0.75, 'casa6': 0.35, 'casa7': 0.45, 'casa8': 0.7, 'casa9': 0.6, 'casa10': 0.6, 'casa11': 0.55}  # the red one had been painted not long before the photograph
 
 if __name__ == '__main__':
     for name in sys.argv[1:] or [*DRAW, *HOUSES]:

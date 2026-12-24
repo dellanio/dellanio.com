@@ -866,6 +866,15 @@ def verge(k, mat, x0, x1, eave, ridge, foot, up=0.2):
     k.block(mat, (x0, y - 0.1, z - 0.05), (x1, y + up, z), skip='z- x- x+ y- y+', cell=1)
 
 
+def shouldered(k, mat, c, op, half, jamb, ear, foot, y0, y1, arch=0.17, z=0.05):
+    """White strips up both sides of an opening, wider above y0, and a band that follows the arch between them."""
+    for s in (-1, 1):
+        p = points([(half, foot), (jamb, foot), (jamb, y0), (ear, y0 + 0.14), (ear, y1), (half, y1)]) * [s, 1] + [c, 0]
+        k.raised(mat, p if s > 0 else p[::-1], 0, z, cell=0.5)
+    k.raised(mat, np.vstack([op[1:-1], op[1:-1][::-1] + [0, arch]])[::-1], 0, z, cell=0.5)
+    return points([(c - jamb, foot), (c - jamb, y0), (c - ear, y0 + 0.14), (c - ear, y1), (c + ear, y1), (c + ear, y0 + 0.14), (c + jamb, y0), (c + jamb, foot)])
+
+
 def casa7():
     """The blue one: three windows with a balcony each, white surrounds with a blue frieze, an arched crest with a flower."""
     k = Kit()
@@ -1297,6 +1306,112 @@ def casa10():
     return k
 
 
+def casa11():
+    """The mint one: three storeys of low arches between white shoulders, a long balcony and a roof as tall as a storey."""
+    k = Kit()
+    W = 7.7
+    trim, grey, sash = 'trim', 'trim2', 'shutter'
+    bays = [1.18, 3.57, 5.98]
+    holes, lines = [], []
+    sides = lambda c, a, b: [sorted((c + s * a, c + s * b)) for s in (-1, 1)]
+    half, rise = 0.66, 0.12
+
+    def head(c, op, foot, y0, y1, shape, y, tall=0.13):
+        """Shoulders, and on the wall between them a white tablet, square or shaped like an eye."""
+        lines.append(shouldered(k, trim, c, op, half, 0.88, 0.94, foot, y0, y1))
+        if shape == 'tablet':
+            k.raised(trim, rect(c - 0.6, y - tall, c + 0.6, y + tall), 0, 0.03, cell=0.6)
+        else:
+            q = np.linspace(-1, 1, 9)
+            k.raised(trim, np.vstack([np.column_stack([c + 0.6 * q, y - tall * (1 - q * q) - 0.01]), np.column_stack([c + 0.6 * q[::-1], y + tall * (1 - q * q) + 0.01])]), 0, 0.03, cell=0.6)
+
+    def pane(p, z, *parts):
+        """The glass of one hole, some of it showing the shutter behind: (share of the width, material)."""
+        x0, x1 = p[:, 0].min(), p[:, 0].max()
+        top = lambda x: float(np.interp(x, *p[2:][::-1].T)) if len(p) > 4 else p[2, 1]
+        for share, m in parts:
+            x = x0 + (x1 - x0) * share
+            k.wall(m, under(top, x0, x, p[0, 1], 3), z=z, cell=0.5)
+            x0 = x
+        return p, None
+
+    # --- ground floor: a panelled door, the entrance standing open, a plain shutter
+    for i, c in enumerate(bays):
+        op = opening(c, 0.0, 2.49, half, rise, 10)
+        holes.append(op)
+        z = -0.16
+        k.reveal(trim, op, 0.05, -0.4 if i == 1 else z - 0.06)
+        head(c, op, 0.0, 1.94, 3.18, 'tablet', 2.95, 0.14)
+        hood(k, trim, c, 1.03, 3.18, 0.18, 0.15)
+        k.block('stone', (c - 0.8, -0.2, -0.4), (c + 0.8, 0.07, 0.09), skip='z- x- x+ y-', cell=0.4)
+        if i == 1:
+            hollow(k, 'hall', (c - 0.95, 0.06, -4.2), (c + 0.95, 3.0, -0.4), cell=0.6)
+            k.wall('dark', rect(c - 0.6, 0.06, c + 0.6, 2.3), z=-4.18, cell=0.9)
+            for s in (-1, 1):  # the leaves folded back
+                x0, x1 = sorted((c + s * 0.65, c + s * 0.6))
+                k.block(sash, (x0, 0.08, -1.0), (x1, 2.45, -0.42), skip='y-', cell=0.6)
+        else:
+            rows = ((0.2, 0.95), (1.05, 1.92), (2.06, 2.26)) if i == 0 else ()
+            fill(k, sash, op, [], [rect(x0, a, x1, b) for x0, x1 in sides(c, 0.1, 0.55) for a, b in rows], z)
+            k.block(sash, (c - 0.02, 0.07, z), (c + 0.02, 2.58, z + 0.018), cell=0.9)
+
+    # --- first floor: French windows on one long balcony
+    floor, z = 4.66, -0.1
+    for i, c in enumerate(bays):
+        op, top = opening(c, floor, 7.43, half, rise, 10), over(c, 7.43, half, rise)
+        holes.append(op)
+        k.reveal(trim, op, 0.05, -0.2)
+        head(c, op, floor, 6.6, 8.14, 'tablet' if i == 1 else 'eye', 7.92, 0.1)
+        hood(k, trim, c, 1.02, 8.14, 0.19, 0.17)
+        shut, dark = [(1, 'curtain')], [(1, 'glass')]
+        ajar, slit = [(0.8, 'curtain'), (1, 'glass')], [(0.28, 'glass'), (1, 'curtain')]
+        behind = ((shut, dark), (ajar, dark), (ajar, slit))[i]
+        fan = [under(lambda x: top(x) - 0.08, x0, x1, 7.03) for x0, x1 in sides(c, 0.1, 0.57)]
+        leaf = [rect(x0, 5.6, x1, 6.73) for x0, x1 in sides(c, 0.1, 0.54)]
+        fill(k, sash, op, [pane(p, z - 0.04, *b) for p, b in zip(fan + leaf, behind * 2)], [rect(x0, 4.78, x1, 5.5) for x0, x1 in sides(c, 0.1, 0.54)], z)
+        for p in leaf:
+            glazing(k, sash, p, 1, 3, z)
+        k.block(sash, (c - half, 6.82, z), (c + half, 6.96, z + 0.05), cell=0.7)
+        k.block(sash, (c - 0.035, floor, z), (c + 0.035, 6.82, z + 0.025), cell=0.9)
+    k.mould(grey, [(0.12, 4.44), (7.12, 4.44)], [(0, 0), (0, 0.5), (0.04, 0.55), (0.07, 0.6), (0.17, 0.6), (0.22, 0.57), (0.22, 0)], cell=0.5)
+    k.mould(grey, [(0.36, 4.22), (6.88, 4.22)], [(0, 0), (0, 0.05), (0.05, 0.12), (0.12, 0.28), (0.18, 0.42), (0.23, 0.46), (0.23, 0)], cell=0.6)
+    lines += [[(0.36, 4.22), (6.88, 4.22)]]
+    railing(k, 'iron', 0.15, 7.08, floor, floor + 0.95, 0.54, gap=0.106, rings=False)
+    for y in (4.93, 5.2):
+        k.tube('iron', [(0.15, y, 0.05), (0.15, y, 0.54), (7.08, y, 0.54), (7.08, y, 0.05)], 0.01, 4)
+
+    # --- second floor: windows
+    foot = 10.36
+    for i, c in enumerate(bays):
+        op, top = opening(c, foot, 12.19, half, rise, 10), over(c, 12.19, half, rise)
+        holes.append(op)
+        k.reveal(trim, op, 0.05, -0.2)
+        head(c, op, foot, 11.72, 12.93, 'eye' if i == 1 else 'tablet', 12.7, 0.11)
+        hood(k, trim, c, 0.99, 12.92, 0.1, 0.1)
+        shut, slit = [(1, 'curtain')], [(0.3 if i == 0 else 0.16, 'glass'), (1, 'curtain')]
+        behind = (shut, shut if i == 1 else slit)
+        fan = [under(lambda x: top(x) - 0.07, x0, x1, 11.81) for x0, x1 in sides(c, 0.1, 0.58)]
+        leaf = [rect(x0, 10.49, x1, 11.57) for x0, x1 in sides(c, 0.1, 0.57)]
+        fill(k, sash, op, [pane(p, z - 0.04, *b) for p, b in zip(fan + leaf, behind * 2)], z=z)
+        for p in leaf:
+            glazing(k, sash, p, 1, 3, z)
+        k.block(sash, (c - half, 11.62, z), (c + half, 11.76, z + 0.05), cell=0.7)
+        k.block(trim, (c - 0.88, 10.14, 0), (c + 0.88, foot, 0.05), skip='z-', cell=0.5)
+        k.block(trim, (c - 0.7, 10.29, -0.2), (c + 0.7, foot + 0.01, 0.09), cell=0.5)
+
+    # --- wall and crown; the white strip beside house 12 stops half way down
+    k.wall('wall', rect(0, 0, W, 13.26), holes, cell=0.3, lines=lines)
+    k.block(trim, (7.33, 7.75, 0), (W, 13.24, 0.06), skip='z- y+', cell=0.4)
+    tall_crown(k, W, ((2.05, 2.47), (4.64, 5.05), (7.25, W)), ((0, 2.05), (2.47, 4.64), (5.05, 7.25)))
+
+    # --- roof and body
+    slope = (14.93, -0.3), (19.85, -7.0), (14.95, -13.8)
+    ridged(k, 0, W - 0.2, *slope, 14.2)
+    verge(k, trim, W - 0.22, W, *slope, up=0.12)
+    k.block('wall_side', (0, 0, -14), (W, 14.3, -0.02), skip='y- y+ z+', cell=2.5)
+    return k
+
+
 COLOURS = {
     'casa5': {'wall': '#CCC7BA', 'trim': '#E2DBCC', 'wall_side': '#b9a988', 'wood': '#56423F', 'glass': '#15181b', 'balustrade': '#5E443C', 'scroll': '#CDB79A', 'salmon': '#D2B3A2', 'stone': '#8d857a',
               'cement': '#8E877D', 'tile': '#9A5F45', 'mortar': '#A79E92', 'crest': '#B9A68C', 'crest_blue': '#3D5478', 'crest_red': '#8C5A48', 'crest_green': '#6F7D4E'},
@@ -1310,10 +1425,12 @@ COLOURS = {
               'iron': '#7F8387', 'rail': '#8E9194', 'hall': '#9C9385', 'dark': '#171412', 'stone': '#8d857a', 'mortar': '#8f877b', 'tile': '#AB7254'},
     'casa10': {'wall': '#D2BE6A', 'trim': '#E8E5DC', 'trim2': '#C3C3BC', 'wall_side': '#B98F54', 'shutter': '#E6DCC4', 'curtain': '#DDD0AE', 'glass': '#15181b', 'iron': '#A4A7A9', 'rail': '#ABAEAF',
                'stone': '#8d857a', 'mortar': '#8f877b', 'tile': '#AB7254'},
+    'casa11': {'wall': '#C3D8B8', 'trim': '#E6E6DE', 'trim2': '#BDBFB8', 'wall_side': '#C9C6BA', 'shutter': '#E4D6B8', 'curtain': '#DCCBA2', 'glass': '#15181b', 'iron': '#6F7376', 'rail': '#7C8083',
+               'hall': '#9C9385', 'dark': '#171412', 'stone': '#8d857a', 'mortar': '#8f877b', 'tile': '#AB7254'},
 }
 # builder, place on the street, width, and the height its relief and wear are drawn to (the same as in ../materials.js)
 HOUSES = {'casa5': (casa5, -20.3, 20.3, 14.5), 'casa6': (casa6, 0.0, 17.5, 14.5), 'casa7': (casa7, 17.5, 9.2, 14.5), 'casa8': (casa8, 26.7, 7.6, 14.5), 'casa9': (casa9, 34.3, 9.7, 14.5),
-          'casa10': (casa10, 44.0, 8.1, 15.5)}
+          'casa10': (casa10, 44.0, 8.1, 15.5), 'casa11': (casa11, 52.1, 7.7, 15.5)}
 
 
 def main(argv):
