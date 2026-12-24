@@ -48,6 +48,8 @@ se o visitante ficar preso sem saber o que está acontecendo.
 5. **A chegada** é na vista "Da outra margem", na mesma direção em que a janela olha, com as três vistas de hoje.
 6. **A volta** é pelo botão "← Voltar ao escritório", por Esc ou pelo voltar do navegador. A mesma porta aparece
    fechada e se abre no escritório. A volta leva sempre ao escritório, mesmo à noite, e conta como escolha do visitante.
+   Aqui a porta é só uma capa sobre a tela de carregamento que o site já tem: a frase "Carregando o escritório…" e o
+   link "Modo texto" continuam à vista, e a luz pulsa sem medir progresso. **[proposta]**
 
 ```
  escritório          escuro              porta fechada             porta abrindo           rua
@@ -59,22 +61,22 @@ se o visitante ficar preso sem saber o que está acontecendo.
                                      luz cresce: progresso        1,8 s
 ```
 
-### Quando algo sai do esperado
+### Quando algo sai do esperado, na ida
 
 | Situação | O que acontece |
 |---|---|
 | Demora mais de 6 s | aparece "Carregando a rua… 45%" e "Voltar ao escritório" |
-| Um arquivo falha | a porta continua fechada, com uma frase curta, "Tentar de novo" e "Voltar ao escritório" |
-| Aparelho sem WebGL 2 | o mesmo aviso, só com "Voltar ao escritório" |
+| Um arquivo falha, até o próprio programa da rua | a porta continua fechada, com uma frase curta, "Tentar de novo" (recarrega a página inteira) e "Voltar ao escritório" |
+| Aparelho sem WebGL 2, que só chega por endereço direto | o mesmo aviso, com "Ver o site em texto": o escritório também não abriria |
 | Movimento reduzido no aparelho | sem voo e sem giro das folhas: a porta clareia e dissolve |
-| Voltar do navegador com o escritório ainda na memória | o escritório aparece na hora, sem ficar preso no escuro |
+| Voltar do navegador com o escritório ainda na memória | no computador, o escritório aparece na hora, sem porta e sem ficar preso no escuro; no celular a memória dele é liberada na saída e a porta aparece |
 | Leitor de tela e teclado | o aviso de carregamento é anunciado; os botões recebem foco na ordem |
 
 ## 4. Caminhos considerados
 
 | Caminho | A favor | Contra |
 |---|---|---|
-| **Página separada, com a porta nos dois lados** (escolhido **[proposta]**) | o escritório não corre risco; a memória dele é liberada, o que ajuda no celular; endereço próprio e voltar do navegador funcionam sozinhos | na volta o escritório se prepara de novo, atrás da porta |
+| **Página separada, com a porta nos dois lados** (escolhido **[proposta]**) | o escritório não corre risco; no celular a memória dele é liberada; endereço próprio e voltar do navegador funcionam sozinhos | na volta o escritório se prepara de novo, atrás da porta |
 | Mesma página, a rua carregada por cima | volta instantânea | duas cenas na memória; exige separar as peças internas que os dois lados mudam, mexendo no escritório inteiro |
 | Mesma página, a rua dentro de um quadro (`iframe`) | isola as peças | duas cenas na memória; teclado, voltar e tela cheia ficam frágeis no celular |
 
@@ -94,17 +96,23 @@ casas.
 - **Idiomas:** textos da rua em português e inglês, no idioma já escolhido no site.
 - **Créditos:** a rua ganha um link "Créditos" com autor, licença e endereço de cada foto consultada (a tabela de
   `src/street/NOTAS.md`) e a base da Prefeitura do Recife (ODbL). **Sem ele a rua não pode ir ao ar.**
+  Eles entram no modo texto do site só com os painéis, no fim da etapa 3.
 - **Endereço:** `/rua.html`, que não exige mudança no servidor. Substitui o `?lugar=aurora` do desenho anterior.
   **[proposta]** Segue fora dos buscadores até a etapa 3 terminar.
+- **Versão antiga guardada:** o servidor não manda o navegador revalidar `/rua.html`, como faz com a página inicial.
+  Depois de uma publicação, uma cópia velha pediria arquivos que não existem mais. Por isso o escritório chama a rua com
+  o número da versão no endereço, e "Tentar de novo" busca a página outra vez. **[proposta]**
 - **O escritório e o boteco não mudam** em nada além do cristal na janela, do item no menu e da porta na volta.
 - **three.js 0.169 e nenhuma biblioteca nova.** Nada em `deploy/`.
 - **Esta etapa precisa mexer** no que a anterior proibia: `src/scene/` (cristal e voo até a janela), `src/App.jsx`,
-  `src/Hud.jsx`, `content/site.json`, `index.html` e `vite.config.js` (a rua passa a entrar em `dist/`).
+  `src/Hud.jsx`, `content/site.json`, `index.html`, `vite.config.js` (a rua passa a entrar em `dist/`) e `seo.js`, que
+  hoje escreve o currículo em toda página gerada e não pode fazer isso na rua.
 
 ## 6. Fora desta entrega
 
 - A caminhada **em linha pela calçada** **[Dellanio]**, os quatro painéis e a travessia do rio: vêm depois, como no
   desenho aprovado.
+- Tratar falhas de carregamento do próprio escritório, que hoje não existe.
 - Som na porta, porta diferente para o boteco e entrada pela noite.
 - Baixar a qualidade sozinha durante o passeio: depende do teste de fluidez no computador do Dellanio.
 - Publicar, juntar branches ou mexer na main: só a pedido.
