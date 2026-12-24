@@ -1,7 +1,7 @@
 # Rua da Aurora: de onde vem cada coisa
 
 Etapa 1 (amostra aprovada): casas 5 (o palácio creme) e 6 (a vermelha), rua, beira do rio, água e amanhecer.
-Etapa 2, em andamento: as outras dez casas. Prontas: 7 (a azul), 8 (a de azulejo), 9 (a rosa), 10 (a amarela),
+Etapa 2, em andamento: as outras dez casas. Prontas: 4 (a azul bem clara), 7 (a azul), 8 (a de azulejo), 9 (a rosa), 10 (a amarela),
 11 (a menta) e 12 (o prédio público azul).
 A página é `rua.html` e só existe no servidor local (`npm run dev`); não entra em `npm run build`.
 
@@ -57,10 +57,18 @@ A cumeeira ficou a 4,8 m da fachada, pela perspectiva da foto, e a 18,5 m do ch�
 A platibanda continua a da casa 10, com os mesmos losangos. A cumeeira ficou a 6,7 m da fachada e a 19,9 m do chão.
 
 **Casa 12**: a metade esquerda foi medida na foto 46 e o resto na foto 5, que mostra o prédio inteiro; as duas concordam na
-parte em comum. A frente reta tem uns 28 m nas fotos e 25,3 m na base da Prefeitura: ficou 25,3 m, com janelas e
+parte em comum. A frente reta tem de 28 a 30 m nas fotos e 25,3 m na base da Prefeitura: ficou 25,3 m, com janelas e
 pilastras no tamanho da foto e a parede entre elas uns 9% mais estreita. A quina cortada vai além disso, mais 2,5 m. São
 sete colunas de janelas (duas, uma, uma, uma e duas), e não oito. A altura saiu da foto, 18 m, descontando que a calçada
 ali está uns 55 cm acima da calçada da casa 6; na cena a rua é plana.
+
+**Casas 1 a 4**: medidas nas fotos 5 e 8, em cópias de 3840 pixels. As duas foram tiradas de lado, então foram antes
+endireitadas por script: a foto 5 pelos pontos já conhecidos das casas 5, 6 e 9 (erro de 1 pixel, uns 6 cm) e a foto 8
+pelas medidas da casa 4 na foto 5. As larguras assim obtidas batem com as da Prefeitura, menos a da casa 3 (ver abaixo).
+
+**Casa 4**: três andares e cinco vãos. O relevo é o da foto 8, mais nítida; a pintura é a de 2022, da foto 5: moldura e
+frisos quase na cor da parede e só um filete branco em volta dos vãos. O térreo tem três janelas e duas portas (a
+terceira e a quarta), como em 2022; na foto 8, mais antiga, eram cinco portas e a casa era vermelha.
 
 ## O que foi deduzido, porque nenhuma foto mostra bem
 
@@ -81,6 +89,8 @@ ali está uns 55 cm acima da calçada da casa 6; na cena a rua é plana.
   junto da casa 12, que na foto para no meio da altura; a água do telhado dos fundos.
 - **Casa 12**: o ângulo da quina (45°) e a largura dela, vistos só de lado na foto 5; a porta da quina, escondida por um
   ônibus; o lado que dá para a ponte, liso; quais janelas estão abertas.
+- **Casa 4**: o miolo dos arremates curvos sobre os vãos; o desenho das grades; o pedestal da esquerda na platibanda, igual
+  ao da direita; a posição da cumeeira; quais janelas estão abertas.
 - **Rua**: altura e fiação dos postes, tampas e remendos do asfalto, a grama em cada ponto da beira.
 - **Luz**: o sol a 13° de altura e 38° para o norte é uma manhã possível de abril ou agosto, escolhida porque dá
   relevo às fachadas. O céu é calculado, não é fotografia.
@@ -89,12 +99,12 @@ ali está uns 55 cm acima da calçada da casa 6; na cena a rua é plana.
 
 ## O que ainda é volume simples
 
-As casas 1 a 4 têm só largura, altura, cor e número de vãos aproximados; os prédios do fundo são blocos com
+As casas 1 a 3 têm só largura, altura, cor e número de vãos aproximados; os prédios do fundo são blocos com
 janelas desenhadas. A Ponte Princesa Isabel está no lugar, mas o número de arcos, a altura e os postes dela não foram
 conferidos. Ficaram de fora: pessoas, carros, o abrigo de ônibus, a placa da agência na casa 6 e, na casa 7, o letreiro,
 a faixa e a luminária da porta; na casa 8, a plaquinha ao lado da porta e o painel pintado que a cobre; na
 casa 9, a placa de pedra com letras, as duas luminárias e um cartaz; na casa 11, o letreiro, o brasão e os cartazes ao lado da entrada; na casa 12, o
-letreiro do alto e os dois emblemas da quina.
+letreiro do alto e os dois emblemas da quina; na casa 4, o letreiro e a construção branca que aparece atrás do telhado.
 
 ## Como refazer
 
@@ -149,4 +159,3 @@ vãos em `ROW` foi aproximado e em alguns casos discorda desta lista: **confira 
 | 1 | esquina modernizada: andar de cima pêssego com duas janelas quadradas de moldura branca; abaixo, grade branca de faixas e pilares com janelas de venezianas; portas de enrolar na rua; cornija branca simples |
 | 2 | reboco envelhecido; três vãos por andar, com arco abatido nos dois andares de cima; sacada de ferro comprida no primeiro; porta larga de enrolar e porta estreita no térreo; telhado alto e íngreme atrás |
 | 3 | a mais alta das quatro: quatro andares, três vãos entre pilastras, coroas em relevo sob as janelas do alto, sacadas pequenas e frontão curvo com volutas |
-| 4 | três andares, cinco vãos por andar com moldura branca em curva e contracurva, sacadas de ferro corridas nos dois andares de cima, platibanda de balaústres com frontão pequeno e redondo no meio |

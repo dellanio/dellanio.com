@@ -11,6 +11,7 @@ const MODELS = {
   casa10: new URL('./models/casa10.glb', import.meta.url).href,
   casa11: new URL('./models/casa11.glb', import.meta.url).href,
   casa12: new URL('./models/casa12.glb', import.meta.url).href,
+  casa4: new URL('./models/casa4.glb', import.meta.url).href,
   rua: new URL('./models/rua.glb', import.meta.url).href,
   vizinhas: new URL('./models/vizinhas.glb', import.meta.url).href,
 }
@@ -34,6 +35,7 @@ const SINGLE = {
   casa10_wear: new URL('./maps/casa10_wear.webp', import.meta.url).href,
   casa11_wear: new URL('./maps/casa11_wear.webp', import.meta.url).href,
   casa12_wear: new URL('./maps/casa12_wear.webp', import.meta.url).href,
+  casa4_wear: new URL('./maps/casa4_wear.webp', import.meta.url).href,
   sky: new URL('./maps/sky.webp', import.meta.url).href,
   window: new URL('./maps/window.webp', import.meta.url).href,
   ripples: new URL('./maps/ripples.webp', import.meta.url).href,

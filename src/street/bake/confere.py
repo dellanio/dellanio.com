@@ -43,7 +43,8 @@ def runs(name, y, test, narrowest, bridge=0.12):
     return [(x0 + a / m, x0 + b / m) for a, b in out if (b - a) / m >= narrowest]
 
 
-# What the photographs show of the houses modelled after the first two, read off photo 46 (see ../NOTAS.md): metres, with x
+# What the photographs show of the houses modelled after the first two, read off photo 46, or 5 and 8 for houses 1 to 4 (see
+# ../NOTAS.md): metres, with x
 # from the house's left corner. The photo gives where an opening lies as a share of the façade; the width is the city's.
 #   rows   height, centres of the openings there, their width, and True where one looks through a door, metres deep
 #   edges  x, a height inside the opening, and its foot and top; behind a balcony the foot that shows is the handrail
@@ -58,6 +59,8 @@ PHOTO = {
                    edges=[(4.03, 11.0, 10.47, 12.34), (4.03, 6.5, 5.61, 8.04), (1.74, 2.0, 0.72, 3.31), (4.03, 2.0, 0.07, 3.31)], vertices=25_000, weight=450),
     'casa11': dict(width=7.7, top=19.9, rows=[(11.2, (1.15, 3.56, 5.98), 1.32, False), (6.4, (1.19, 3.58, 6.01), 1.35, False), (1.5, (1.19, 5.99), 1.35, False), (1.5, (3.58,), 1.3, True)],
                    edges=[(3.56, 11.2, 10.33, 12.3), (3.58, 6.4, 5.6, 7.55), (1.19, 1.5, 0.07, 2.61), (3.58, 1.5, 0.07, 2.61)], vertices=25_000, weight=450),
+    'casa4': dict(width=13.1, top=16.1, rows=[(10.4, (1.33, 3.81, 6.36, 8.83, 11.34), 1.27, False), (1.7, (1.28, 3.8, 6.3, 8.8, 11.3), 1.27, False)],
+                  edges=[(1.35, 10.4, 9.84, 11.76), (6.35, 1.4, 0.07, 2.46), (3.85, 1.4, 0.62, 2.46), (11.35, 6.0, 5.41, 7.27)], vertices=25_000, weight=450),
     # 25.3 m of straight front, and the corner cut at 45 degrees beyond it
     'casa12': dict(width=27.85, top=17.98, rows=[(7.3, (1.57, 3.79, 7.81, 12.27, 16.82, 21.20, 23.24), 1.37, False), (3.5, (1.57, 3.79, 7.81, 12.27, 16.82, 21.20, 23.24), 1.37, False)],
                    edges=[(1.4, 7.3, 6.36, 8.33), (12.0, 11.5, 10.65, 12.6), (16.6, 3.3, 2.63, 4.27), (7.5, 15.3, 14.63, 15.97)], vertices=45_000, weight=700),
