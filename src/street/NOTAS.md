@@ -32,8 +32,10 @@ A posição e a altura dos 75 prédios do fundo (`bake/predios.csv`) e a largura
 Larguras, alturas, número e posição de janelas, portas, colunas e sacadas das casas 5 e 6 (erro de uns 0,3 m na
 altura). `python -I src/street/bake/confere.py` confere o arquivo final contra essas medidas.
 
-**Casa 7**: medida na foto 46 numa cópia de 2576 pixels de largura (uns 27 por metro), porque a Wikimedia recusou o
-original a esta máquina. A escala vem das alturas já conhecidas da casa 6. O que a foto corrigiu no volume antigo: três
+**Casas 7 a 12**: medidas na foto 46, numa cópia de 3840 pixels de largura (uns 41 por metro), a maior que a Wikimedia
+entrega pronta. A escala vem das alturas já conhecidas da casa 6.
+
+**Casa 7**: O que a foto corrigiu no volume antigo: três
 sacadas separadas, e não uma corrida; uma porta só, a da direita; a pilastra da esquerda é da casa 6. Na foto a frente
 tem uns 8,5 m e na base da Prefeitura 9,2 m: ficou 9,2 m, com janelas e molduras no tamanho da foto e a parede entre
 elas uns 8% mais larga.
@@ -43,9 +45,9 @@ elas uns 8% mais larga.
 - **Casa 6**: o desenho dos anéis no alto da grade da sacada; o corredor atrás do portão; a divisão exata dos vidros.
 - **Casa 5**: a marcenaria do térreo; o miolo do brasão e das guirlandas; as volutas dos consoles; a inclinação dos
   telhados atrás do frontão e da platibanda.
-- **Casa 7**: o desenho do relevo nos frisos sobre os vãos (a foto só mostra uma palma no meio e ramos brancos sobre
-  fundo azul) e do ornamento comprido da platibanda; as pétalas da flor do medalhão são oito por aproximação; o desenho
-  das barras da sacada; a soleira e o rodapé, escondidos por carros; o interior atrás da porta; o telhado, que não se vê.
+- **Casa 7**: o miolo do relevo nos frisos sobre os vãos (a foto mostra a palma no meio, uma voluta redonda de cada lado
+  e duas folhas que descem até a ponta, sem os detalhes) e do ornamento comprido da platibanda; as pétalas de baixo da
+  flor do medalhão, que tem oito; o desenho das barras da sacada; a soleira e o rodapé, escondidos por carros; o interior atrás da porta; o telhado, que não se vê.
 - **Rua**: altura e fiação dos postes, tampas e remendos do asfalto, a grama em cada ponto da beira.
 - **Luz**: o sol a 13° de altura e 38° para o norte é uma manhã possível de abril ou agosto, escolhida porque dá
   relevo às fachadas. O céu é calculado, não é fotografia.

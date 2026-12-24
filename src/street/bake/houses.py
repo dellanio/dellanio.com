@@ -707,14 +707,18 @@ def petal(k, mat, at, angle, start, end, wide, thick=0.45):
 
 
 def scroll(k, mat, cx, cy, half, z, tall):
-    """Low stucco relief in a frieze `tall` high: a palmette in the middle and a stem that dips and curls up to each side."""
-    for q in (-68, -34, 0, 34, 68):
-        petal(k, mat, (cx, cy - tall * 0.42, z), math.radians(90 + q), 0.02, tall * (0.88 - 0.0022 * abs(q)), 0.034)
+    """Low stucco relief in a frieze `tall` high: a palmette as tall as the panel, a round curl at each side of it, then a
+    broad leaf and a smaller one that run down to a point near the end of the panel."""
+    at = lambda s, x, y: (cx + s * half * x, cy + tall * y, z)
+    for q in (-40, 0, 40):
+        petal(k, mat, at(1, 0, -0.44), math.radians(90 + q), 0, tall * (0.9 - 0.004 * abs(q)), 0.04)
     for s in (-1, 1):
-        stem = [(0.1, 0.1), (0.24, 0.12), (0.4, -0.08), (0.58, -0.28), (0.76, -0.3), (0.89, -0.14), (0.9, 0.1), (0.82, 0.18), (0.76, 0.06)]
-        k.tube(mat, [(cx + s * half * x, cy + tall * y, z) for x, y in stem], np.linspace(0.034, 0.021, len(stem)), 4, squash=(1, 0.6))
-        for x, y, turn, long in ((0.4, -0.06, 62, 0.42), (0.58, -0.26, 74, 0.5), (0.26, 0.08, -60, 0.4)):
-            petal(k, mat, (cx + s * half * x, cy + tall * y, z), math.radians(turn if s > 0 else 180 - turn), 0, tall * long, 0.032)
+        k.ball(mat, at(s, 0.225, -0.1), (tall * 0.21, tall * 0.21, 0.02), 9, 4)
+        k.tube(mat, [at(s, x, y) for x, y in ((0.36, -0.42), (0.24, -0.43), (0.13, -0.24), (0.14, 0.12), (0.23, 0.27), (0.32, 0.14), (0.32, -0.08))], np.linspace(0.024, 0.015, 7), 4, squash=(1, 0.7))
+        k.tube(mat, [at(s, x, y) for x, y in ((0.3, -0.42), (0.6, -0.43), (0.88, -0.42))], [0.024, 0.021, 0.008], 4, squash=(1, 0.7))
+        for x, leaf in ((0.36, ((78, 0.82), (54, 0.88), (30, 0.9), (10, 0.95))), (0.64, ((66, 0.6), (36, 0.68), (10, 0.8)))):
+            for turn, long in leaf:
+                petal(k, mat, at(s, x, -0.4), math.radians(turn if s > 0 else 180 - turn), 0, tall * long, 0.038)
 
 
 def surround(k, mat, c, op, half, jamb, ear, foot, y0, y1, frieze, hood=0.09, z=0.055, ground='wall'):
@@ -753,16 +757,21 @@ def casa7():
         k.reveal(trim, op, 0.055, -0.2)
         lines += surround(k, trim, c, op, half, 0.84, 0.91, floor, 7.03, 8.22, (7.93, 8.15))
         z = -0.1
-        panes = [(rect(x0, 7.3, x1, 7.65), 'glass') for x0, x1 in sides(c, 0.085, 0.55)]
-        panes += [(rect(x0, 5.7, x1, 6.97), 'glass' if (i, s) == (1, 0) else 'curtain_pale') for s, (x0, x1) in enumerate(sides(c, 0.1, 0.52))]
+        panes = [rect(x0, 7.3, x1, 7.65) for x0, x1 in sides(c, 0.085, 0.55)] + [rect(x0, 5.7, x1, 6.97) for x0, x1 in sides(c, 0.1, 0.52)]
         low = [rect(x0, 4.92, x1, 5.57) for x0, x1 in sides(c, 0.1, 0.52)]
-        k.wall(sash, op, [p for p, _ in panes] + low, z=z, cell=0.5)
-        for p, m in panes:
+        k.wall(sash, op, panes + low, z=z, cell=0.5)
+        for n, p in enumerate(panes):
             k.reveal(sash, p[::-1], z, z - 0.04, closed=True, cell=0.6)
-            k.wall(m, p, z=z - 0.04, cell=0.5)
+            x0, y0, x1, y1 = *p[0], *p[2]
+            if (i, n) == (1, 2):  # the only dark panes upstairs: two of this leaf
+                x = (x0 + x1) / 2
+                k.wall('glass', rect(x, y0, x1, 6.55), z=z - 0.04, cell=0.5)
+                k.wall('curtain_pale', rect(x, 6.55, x1, y1), z=z - 0.04, cell=0.5)
+                x1 = x
+            k.wall('curtain_pale', rect(x0, y0, x1, y1), z=z - 0.04, cell=0.5)
         for p in low:
             panel(k, sash, *p[0], *p[2], z)
-        for p, _ in panes[2:]:  # glazing bars: two panes across, three up
+        for p in panes[2:]:  # glazing bars: two panes across, three up
             x = (p[0, 0] + p[1, 0]) / 2
             k.block(sash, (x - 0.011, 5.7, z - 0.04), (x + 0.011, 6.97, z - 0.012), skip='z- y- y+', cell=2)
             for y in (6.12, 6.55):
@@ -781,7 +790,7 @@ def casa7():
 
     # --- ground floor: two barred windows and, at the right, the door
     half, sill, spring, rise = 0.62, 0.69, 2.61, 0.17
-    for c in bays[:2]:
+    for i, c in enumerate(bays[:2]):
         op, top = opening(c, sill, spring, half, rise, 10), over(c, spring, half, rise)
         holes.append(op)
         k.reveal(trim, op, 0.055, -0.2)
@@ -792,7 +801,7 @@ def casa7():
         fan = [under(lambda x: top(x) - 0.06, x0, x1, 2.24) for x0, x1 in sides(c, 0.085, 0.55)]
         leaf, low, gap = rect(c - 0.53, 1.66, c - 0.27, 2.0), rect(c - 0.53, 0.82, c - 0.27, 1.54), rect(c - 0.17, 0.73, c + 0.58, 2.06)
         k.wall(sash, op, fan + [leaf, low, gap], z=z, cell=0.45)
-        for p, m in ((fan[0], 'glass'), (fan[1], 'glass'), (leaf, 'glass')):
+        for p, m in ((fan[0], 'curtain_pale' if i else 'glass'), (fan[1], 'glass'), (leaf, 'curtain_pale')):
             k.reveal(sash, p[::-1], z, z - 0.04, closed=True, cell=0.6)
             k.wall(m, p, z=z - 0.04, cell=0.5)
         panel(k, sash, *low[0], *low[2], z)
@@ -831,6 +840,8 @@ def casa7():
     outline = np.vstack([[(0, 0), (W, 0), (W, 10.86), (mid + 1.4, 10.86)], crown[::-1], [(mid - 1.4, 10.86), (0, 10.86)]])
     k.wall('wall', outline, holes, cell=0.27, lines=lines + [[(face, 0.05), (face, 8.95)], [(0.1, 4.65), (face, 4.65)], [(0.1, 4.77), (face, 4.77)], [(0.1, 8.95), (W - 0.1, 8.95)], [(0.1, 9.3), (W - 0.1, 9.3)], [(0.1, 9.46), (W - 0.1, 9.46)], [(0.1, 9.82), (W - 0.1, 9.82)], [(0.1, 10.12), (face, 10.12)]])
     k.block(trim, (face, 0, 0), (W, 8.95, 0.07), skip='z- y- y+', cell=0.3)
+    k.block(trim, (face - 0.02, 8.83, 0), (W, 8.95, 0.1), skip='z- y+', cell=0.5)
+    k.block(trim, (face + 0.33, 9.29, 0), (W, 9.47, 0.07), skip='z- y- y+', cell=0.5)  # the blue band stops half way over the pilaster
     k.mould(trim, [(0, 8.95), (W, 8.95)], [(0, 0), (0, 0.09), (0.12, 0.09), (0.12, 0.115), (0.27, 0.115), (0.3, 0.15), (0.35, 0.15), (0.35, 0)])
     k.mould(trim, [(0, 9.46), (W, 9.46)], [(0, 0), (0, 0.08), (0.05, 0.11), (0.09, 0.18), (0.12, 0.29), (0.14, 0.38), (0.21, 0.39), (0.23, 0.43), (0.3, 0.46), (0.33, 0.46), (0.36, 0)])
     k.block(trim, (0, 9.8, 0), (face, 10.12, 0.06), skip='z- y-', cell=0.4)
@@ -843,8 +854,8 @@ def casa7():
     k.mould(trim, [(0, 10.72), (mid - 1.27, 10.72)], cap)
     k.mould(trim, [(mid + 1.27, 10.72), (face, 10.72)], cap)
     k.mould(trim, arc(mid, centre, r, 170, 10, 26), [(0, 0), (0, 0.035), (0.075, 0.045), (0.085, 0.09), (0.18, 0.1), (0.215, 0.07), (0.215, -0.3)], cell=1)
-    k.block(trim, (face, 9.8, -0.34), (W, 10.93, 0.1), skip='y-', cell=0.5)  # the pier over the pilaster
-    k.block(trim, (face - 0.04, 10.9, -0.38), (W, 11.02, 0.14), skip='', cell=0.5)
+    k.block(trim, (face, 9.8, -0.34), (W, 10.88, 0.1), skip='y-', cell=0.5)  # the pier over the pilaster, under the same coping as casa8
+    k.mould(trim, [(face - 0.03, 10.86), (W, 10.86)], [(0, 0), (0, 0.1), (0.16, 0.11), (0.17, 0.14), (0.2, 0.17), (0.29, 0.17), (0.3, 0.14), (0.31, -0.34)], cell=0.4)
     for x in ((0.17 + mid - 1.43) / 2, (face + mid + 1.43) / 2):  # in each panel a long ornament, thicker in the middle
         k.raised('crest', points([(x - 0.84, 10.41), (x - 0.66, 10.34), (x + 0.66, 10.34), (x + 0.84, 10.41), (x + 0.66, 10.48), (x - 0.66, 10.48)]), 0, 0.025, cell=0.5)
         k.ball('crest', (x, 10.41, 0.02), (0.2, 0.145, 0.045), 12, 6)
