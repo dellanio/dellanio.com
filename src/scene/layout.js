@@ -17,7 +17,7 @@ export const CAMERAS = {
   day: {
     pos: [-2.17, 1.59, 7.71], target: [-0.23, 1.15, 3.13], fov: 25.6,
     // phones held upright: closer and aimed at the desk, so the monitor doesn't shrink away
-    portrait: { pos: [-2.17, 1.85, 8.03], target: [0.05, 1.35, 2.8] },
+    portrait: { pos: [-2.17, 1.72, 8.03], target: [0.05, 1.35, 2.8] },
   },
 }
 
@@ -34,10 +34,10 @@ export const LAYOUT = {
   nightSign: { position: [1.6, 2.4, -4.48], scale: 0.93 },
   poster: { position: [-0.33, 1.71, -4.455] }, // under the fan, in front of the tile trim
   tv: { position: [1.1, 2.45, -1.7], rotation: [0, FACE_CAMERA, 0], scale: 0.74 },
-  crates: { position: [4.0, 0, -4.2], scale: [1.08, 1.18, 1.08] }, // labels to the front of the room
+  crates: { position: [4.0, 0, -4.2], scale: 1.08 }, // labels to the front of the room
   floorCrate: { position: [3.75, 0, -3.8] },
   arcade: { position: [1.7, 0, -4.08] }, // against the back wall, where the photo calendar hung
-  beerFridge: { position: [4.56, 0, -2.95], rotation: [0, -Math.PI / 2, 0], scale: [1.12, 1.3, 1.12] }, // back to the bar wall, door facing into the room
+  beerFridge: { position: [4.56, 0, -2.95], rotation: [0, -Math.PI / 2, 0] }, // back to the bar wall, door facing into the room
   chalkboard: { position: [4.93, 2.12, -1.39], rotation: BAR_WALL, scale: [0.85, 0.82, 1] },
   bottleShelf: { position: [4.8, 0, 0.05], rotation: BAR_WALL },
   bottleShelf2: { position: [4.8, 0, 1.5], rotation: BAR_WALL },
@@ -57,10 +57,10 @@ export const LAYOUT = {
   dayFan: { position: [-1.19, 2.64, -4.5] },
   dayCalendar: { position: [-1.13, 1.77, -4.49] },
   desk: { position: [0.18, 0, 3.0], rotation: [0, 0.478, 0], scale: [0.92, 0.86, 1.05] },
-  chair: { position: [0.32, 0, 3.75], rotation: [0, 0.478, 0], scale: 0.88 },
+  chair: { position: [0.32, 0, 3.75], rotation: [0, 0.478, 0], scale: 0.96 },
   rug: { position: [0.12, 0, 1.85], rotation: [0, 0.478, 0] }, // under the desk, its back half in the window's sun
   pegboard: { position: [-0.215, 1.55, -4.5] }, // pegboard origin at the wall behind the spacers
-  daySign: { position: [1.71, 2.86, -4.48], scale: 1.12 }, // centred over the window
+  daySign: { position: [1.71, 2.86, -4.5] }, // centred over the window
   screen: { position: [3.08, 2.81, -4.45] },
   retroFridge: { position: [4.54, 0, -3.78], rotation: BAR_WALL, scale: [1.12, 1, 1.12] }, // at the end of the sideboard, door to the room
   portfolio: { position: [4.93, 2.19, -2.34], rotation: BAR_WALL, scale: [1.3, 1.02, 1] },

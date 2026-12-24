@@ -4,7 +4,6 @@ import { CameraControls } from '@react-three/drei'
 import * as THREE from 'three'
 import { Room, ROOM } from './Room'
 import { Lighting } from './Lighting'
-import { Contacts } from './Contacts'
 import { Effects } from './Effects'
 import { SelectContext, QualityContext, PracticalLights } from './primitives'
 import { Objects } from './objects'
@@ -30,7 +29,7 @@ function fitToAspect(view, aspect) {
   return { pos, target }
 }
 
-export function Experience({ selected, onSelect, low, mode, preparing }) {
+export function Experience({ selected, onSelect, low, tier, mode, preparing }) {
   const controls = useRef()
   // while a match is on, pointer drags aim the cue instead of orbiting the camera
   const { playing } = usePool()
@@ -130,8 +129,7 @@ export function Experience({ selected, onSelect, low, mode, preparing }) {
         <PracticalLights>
           <Objects mode={mode} preparing={preparing} />
         </PracticalLights>
-        <Contacts low={low} />
-        <Effects low={low} />
+        <Effects tier={tier} />
       </SelectContext.Provider>
     </QualityContext.Provider>
   )

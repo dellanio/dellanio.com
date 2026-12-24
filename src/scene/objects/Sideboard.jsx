@@ -1,6 +1,6 @@
 import React from 'react'
 import * as THREE from 'three'
-import { woodTexture } from '../textures'
+import { surfaceMaps } from '../render/surfaces'
 import { Model } from '../Model'
 import { Box, Cyl, Morph, PhaseLight } from '../primitives'
 import { LAYOUT } from '../layout'
@@ -70,11 +70,12 @@ const cone = new THREE.LatheGeometry([
   [0.81, 0.26], [0.87, 0.28], [0.94, 0.21], [1, 0.2], [1, 0],
 ].map(p => new THREE.Vector2(...p)), 28).rotateX(Math.PI / 2)
 
+const cabinet = surfaceMaps('wood', [0.18, 0.6])
 function Speaker(props) {
   return (
     <group {...props}>
       <Box radius={0.009} size={[0.176, 0.303, 0.119]} position-y={0.155}
-        mat={{ map: woodTexture(), color: '#ffdbaf', roughness: 0.41 }} />
+        mat={{ map: cabinet.map, normalMap: cabinet.relief, roughness: 0.9, defines: { STANDARD: '', OFFICE_RELIEF: '' } }} />
       <Box radius={0.005} size={[0.15, 0.288, 0.014]} position={[0, 0.155, 0.061]} color="#8c8880" />
       <Box size={[0.15, 0.006, 0.106]} position-y={0.003} color="#252423" />
       {[[0.11, 0.063], [0.236, 0.035]].map(([y, r]) => (

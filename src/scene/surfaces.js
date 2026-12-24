@@ -25,23 +25,6 @@ function surface(size, repeat, sample) {
   return map
 }
 
-// A shallow rounded shoulder meets the matte joint. Larger patches of wear
-// keep the sheen legible when the finer pores have disappeared into mipmaps.
-export function ceramic(repeat, floor = false) {
-  const period = floor ? 256 : 128
-  const edge = (n) => Math.abs(((n + period / 2 + 0.5) % period) - period / 2)
-  return surface(period * (floor ? 2 : 1), repeat, (x, y, noise) => {
-    const d = Math.min(edge(x), edge(y))
-    const glaze = THREE.MathUtils.smoothstep(d, floor ? 0.5 : 2, floor ? 4 : 6)
-    const wear = Math.sin(x * 0.049 + Math.sin(y * 0.098)) * Math.cos(y * 0.049)
-    const polish = floor ? 0.54 + wear * 0.063 + noise * 0.12 : 0.27 + wear * 0.03
-    return [0.1 + glaze * 0.74 + noise * 0.08 + wear * 0.04, 0.94 + (polish - 0.94) * glaze]
-  })
-}
-
-export const plasterGrain = surface(256, [9, 3], (x, y, n) => [
-  0.5 + n * 0.7 + 0.09 * Math.sin(x * 0.49) * Math.sin(y * 0.39), 0.89 + n * 0.14,
-])
 export const satin = surface(256, [2, 2], (x, y, n) => {
   const grain = Math.sin(y * 1.7 + 2 * Math.cos(x * 0.049) + Math.sin(y * 0.22))
   return [0.5 + 0.1 * grain, 0.74 + 0.09 * grain + 0.19 * n]
@@ -52,14 +35,18 @@ export const cloth = surface(128, [6, 6], (x, y, n) => [
 
 // Keep the Blender albedo and normals. Material variants are shared across
 // repeated GLBs (both bottle shelves and all six folding chairs).
+// OFFICE_* defines add fibres, weave and translucent leaves by day (render/shading.js).
+const leaf = { defines: { OFFICE_LEAF: '' } }
 const finishes = {
-  oak_wood_planks: { roughnessMap: satin, roughness: 0.92 },
-  black_walnut_veneer_02: { roughnessMap: satin, roughness: 0.65, clearcoat: 0.18, clearcoatRoughness: 0.37 },
+  oak_wood_planks: { roughnessMap: satin, roughness: 0.92, defines: { OFFICE_FIBRE: 'vec3(9.0, 420.0, 420.0)' } },
+  black_walnut_veneer_02: { roughnessMap: satin, roughness: 0.65, clearcoat: 0.18, clearcoatRoughness: 0.37, defines: { OFFICE_FIBRE: 'vec3(420.0, 9.0, 420.0)' } },
+  walnut_flat: { defines: { OFFICE_FIBRE: 'vec3(420.0, 420.0, 9.0)' } },
+  mahogany_flat: { roughness: 0.5, defines: { OFFICE_FIBRE: 'vec3(420.0, 9.0, 420.0)' } },
+  chair_fabric: { defines: { OFFICE_WEAVE: '520.0' } },
+  potted_plant_01_leaves: leaf, potted_plant_02_leaves: leaf, pothos_leaf: leaf, pothos_leaf_light: leaf,
   dark_wood: { roughnessMap: satin, roughness: 0.63, clearcoat: 0.36, clearcoatRoughness: 0.28 },
   pocket_dark: { color: new THREE.Color('#100d0d'), roughness: 0.97 },
   mint_enamel: { roughness: 0.24, clearcoat: 0.9, clearcoatRoughness: 0.14 },
-  fridge_red: { roughness: 0.28, clearcoat: 0.72, clearcoatRoughness: 0.17 },
-  fridge_sign: { emissive: new THREE.Color('#bfe9ff'), emissiveIntensity: 0.68 },
   case_glass: { roughness: 0.08, opacity: 0.14, clearcoat: 1, clearcoatRoughness: 0.065 },
   jar_glass: { roughness: 0.09, clearcoat: 0.75, clearcoatRoughness: 0.1 },
 }
@@ -78,7 +65,9 @@ export function finishMaterial(source, override) {
       THREE.MeshStandardMaterial.prototype.copy.call(mat, source)
       mat.defines.PHYSICAL = ''
     }
-    cache.set(props, Object.assign(mat, props))
+    const { defines, ...rest } = props
+    Object.assign(mat.defines, defines)
+    cache.set(props, Object.assign(mat, rest))
   }
   return cache.get(props)
 }

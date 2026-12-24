@@ -1,12 +1,13 @@
 import React, { useMemo } from 'react'
 import * as THREE from 'three'
 import { Model } from '../Model'
-import { FridgeBottles } from './NightWall'
+import { SauceBottle, Tumbler } from './Glassware'
+import { surfaceMaps } from '../render/surfaces'
 import { ShelfRadio } from './Radio'
 import { Backlight } from './AccentLights'
-import { Box, Ball, Cyl, Morph, Panel, PhaseLight } from '../primitives'
-import { crateLabel } from '../textures'
+import { Box, Ball, Cyl, Morph, PhaseLight } from '../primitives'
 import { LAYOUT } from '../layout'
+import { Wood } from '../Wood'
 
 const GLASS = { transparent: true, opacity: 0.22, roughness: 0.05, metalness: 0.1, depthWrite: false }
 const BOTTLES = ['#5a2e0e', '#2e5a1e', '#6b3a10', '#c9b27a', '#3b1f0b', '#7a1c1c', '#d8c8a0']
@@ -28,7 +29,7 @@ function SnackCase(props) {
     <group {...props}>
       <Model name="snackCase" fallback={<SnackCaseFallback />} />
       <Box size={[0.87, 0.012, 0.026]} position={[0, 0.345, 0.16]} shadows={false}>
-        <meshBasicMaterial color={[5, 2.25, 0.54]} />
+        <meshBasicMaterial color={[5, 2.25, 0.54]} userData={{ lamp: true }} />
       </Box>
       <PhaseLight slot={0} phase="night" position={[0, 0.31, 0.11]} color="#ffac45" intensity={0.73} distance={1.55} />
     </group>
@@ -69,12 +70,29 @@ function Jar({ fill, ...props }) {
   )
 }
 
-// Tiled bar counter with granite top, same footprint as the day sideboard.
+// Bar counter: dark planks, a thick worn wooden top and a brass foot rail.
+const COUNTER = {
+  granite_polished: { visible: false }, // the old top, under the boards of bar_top.glb
+  dark_wood: { visible: false }, // and its thin slats, behind the wide planks
+  chrome: { color: new THREE.Color('#b08a4a'), roughness: 0.34 },
+}
+const board = (color, roughness, relief = 1.8) => ({
+  get map() { return surfaceMaps('desk', [0.6, 1.1]).map },
+  get normalMap() { return surfaceMaps('desk', [0.6, 1.1]).relief },
+  color: new THREE.Color(...color), roughness, normalScale: new THREE.Vector2(relief, relief), defines: { OFFICE_RELIEF: '' },
+})
+// the desk's oak stained dark brown and worn; the blue takes out its own orange
+const BOARDS = { bar_top: board([0.15, 0.125, 0.17], 0.74), bar_front: board([0.46, 0.72, 1.15], 1, 1) }
+
+// the sink's swan-neck tap
+const tap = new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 0, 0], [0, 0.2, 0], [0, 0.27, 0.02], [0, 0.305, 0.075], [0, 0.29, 0.135], [0, 0.25, 0.15]].map((p) => new THREE.Vector3(...p))), 24, 0.0095, 12)
+
 export function BarCounter() {
   return (
     <Morph phase="night" delay={0.04} {...LAYOUT.bar}>
       <Model
         name="barCounter"
+        materials={COUNTER}
         fallback={
           <>
             <Box radius={0.02} size={[3.0, 0.98, 0.64]} position={[0, 0.49, 0]} color="#5a3a26" />
@@ -82,11 +100,13 @@ export function BarCounter() {
           </>
         }
       />
+      <Model name="barTop" materials={BOARDS} />
       <group position={[0, 1.04, 0]}>
         <SnackCase position={[-0.92, 0, 0]} />
         {/* conservas: ovos de codorna and pepino with pimenta, in brine (Blender) */}
         <Model
           name="jars"
+          position={[0.72, 0, -0.02]}
           fallback={
             <>
               <Jar fill="#f4f1de" position={[0.1, 0, 0.05]} />
@@ -94,13 +114,19 @@ export function BarCounter() {
             </>
           }
         />
-        <Bottle color="#e63946" h={0.18} r={0.02} position={[0.62, 0, 0.12]} />
-        <Bottle color="#f2c230" h={0.18} r={0.02} position={[0.72, 0, 0.1]} />
+        {/* what the photo shows waiting on the wood */}
+        <SauceBottle position={[-0.3, 0, 0.02]} rotation={[0, 0.25, 0]} />
+        <Tumbler position={[-0.13, 0, 0.12]} />
+        <Tumbler position={[0.0, 0, 0.06]} />
+        <Tumbler position={[0.075, 0, 0.14]} />
+        <Model name="steel" position={[0.42, 0, 0.05]} rotation={[0, -0.12, 0]} />
         {/* napkin box, glass jar and the sink tap near the corner */}
-        <Box size={[0.3, 0.02, 0.2]} position={[-1.64, 0.01, 0.1]} color="#6b4a2b" />
-        <Box size={[0.22, 0.14, 0.14]} position={[-1.9, 0.07, 0.05]} color="#2a2a2a" />
-        <Cyl r={0.012} h={0.3} color="#cfcfcf" position={[-2.1, 0.15, -0.2]} mat={{ metalness: 0.9, roughness: 0.2 }} />
-        <Cyl r={0.01} h={0.18} color="#cfcfcf" position={[-2.1, 0.3, -0.12]} rotation={[Math.PI / 2, 0, 0]} mat={{ metalness: 0.9, roughness: 0.2 }} />
+        <Wood tone="oak" size={[0.3, 0.02, 0.2]} position={[-1.64, 0.011, 0.1]} rotation={[0, 0.12, 0]} />
+        <Box radius={0.008} size={[0.2, 0.13, 0.12]} position={[-1.92, 0.067, 0.05]} color="#c9c7c2" mat={{ metalness: 1, roughness: 0.32 }} />
+        <Box radius={0.003} size={[0.15, 0.09, 0.012]} position={[-1.92, 0.07, 0.108]} color="#f2eee4" mat={{ roughness: 0.95 }} />
+        <mesh position={[-2.1, 0, -0.2]} geometry={tap} castShadow receiveShadow>
+          <meshStandardMaterial color="#d2d0cb" metalness={1} roughness={0.2} />
+        </mesh>
       </group>
     </Morph>
   )
@@ -155,128 +181,6 @@ function BottleShelfFallback() {
         <Cyl r={0.025} h={0.02} color="#d8c8a0" position={[0.11, 0.12, 0.075]} rotation={[Math.PI / 2, 0, 0]} />
         <Cyl r={0.004} h={0.3} color="#999" position={[0.12, 0.33, 0]} rotation={[0, 0, -0.4]} />
       </group>
-    </>
-  )
-}
-
-// Glass-door beer fridge, lit from inside.
-// Frosted door glass: clear in the middle with a light fog, frost creeping in
-// from the frame (heaviest at the bottom corners) and a scatter of droplets.
-let frost
-function frostTexture() {
-  if (frost) return frost
-  const w = 256
-  const h = 512
-  const c = document.createElement('canvas')
-  c.width = w
-  c.height = h
-  const g = c.getContext('2d')
-  let s = 7
-  const rnd = () => ((s = (s * 9301 + 49297) % 233280) / 233280)
-  g.fillStyle = 'rgba(232,244,255,0.06)'
-  g.fillRect(0, 0, w, h)
-  const edge = (x0, y0, x1, y1, a) => {
-    const grad = g.createLinearGradient(x0, y0, x1, y1)
-    grad.addColorStop(0, `rgba(240,248,255,${a})`)
-    grad.addColorStop(1, 'rgba(240,248,255,0)')
-    g.fillStyle = grad
-    g.fillRect(0, 0, w, h)
-  }
-  edge(0, 0, w * 0.22, 0, 0.55)
-  edge(w, 0, w * 0.78, 0, 0.55)
-  edge(0, 0, 0, h * 0.12, 0.45)
-  edge(0, h, 0, h * 0.72, 0.75)
-  // feathery frost crystals along the frame
-  for (let i = 0; i < 900; i++) {
-    const side = rnd()
-    const x = side < 0.5 ? (side < 0.25 ? rnd() * w * 0.16 : w - rnd() * w * 0.16) : rnd() * w
-    const y = side < 0.5 ? rnd() * h : h - rnd() ** 2 * h * 0.3
-    const len = 3 + rnd() * 9
-    const a = rnd() * Math.PI
-    g.strokeStyle = `rgba(250,253,255,${0.15 + rnd() * 0.35})`
-    g.lineWidth = 1
-    g.beginPath()
-    g.moveTo(x, y)
-    g.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len)
-    g.stroke()
-  }
-  // condensation droplets
-  for (let i = 0; i < 160; i++) {
-    const x = rnd() * w
-    const y = rnd() * h
-    const r = 0.8 + rnd() * 2.4
-    g.fillStyle = `rgba(255,255,255,${0.18 + rnd() * 0.25})`
-    g.beginPath()
-    g.arc(x, y, r, 0, Math.PI * 2)
-    g.fill()
-  }
-  frost = new THREE.CanvasTexture(c)
-  frost.colorSpace = THREE.SRGBColorSpace
-  return frost
-}
-
-// Glass-door beer cooler: four shelves of amber long-necks, two deep, lit by a
-// faint cold-white light, behind a frosted, fogged door.
-const FRIDGE_SCALE = LAYOUT.beerFridge.scale
-const BOTTLE_K = 0.82
-// the cabinet is scaled unevenly; undo it so the bottles keep their shape
-const BOTTLE_SCALE = [BOTTLE_K / FRIDGE_SCALE[0], BOTTLE_K / FRIDGE_SCALE[1], BOTTLE_K / FRIDGE_SCALE[2]]
-
-const FRIDGE_ROWS = [0.24, 0.54, 0.84, 1.14]
-
-export function BeerFridge() {
-  return (
-    <Morph phase="night" delay={0.02} {...LAYOUT.beerFridge}>
-      <Model name="beerFridge" fallback={<Box radius={0.04} size={[0.76, 1.85, 0.64]} position={[0, 0.925, 0]} color="#b3201c" />} />
-      {/* cool, softly lit back wall and two LED strips down the sides */}
-      <Box size={[0.6, 1.3, 0.01]} position={[0, 0.84, -0.2]} color="#cfdbe2" shadows={false} mat={{ emissive: '#d8e6ee', emissiveIntensity: 0.34 }} />
-      {[-0.29, 0.29].map((x) => (
-        <Box key={x} size={[0.012, 1.2, 0.012]} position={[x, 0.84, 0.24]} color="#ffffff" shadows={false} mat={{ emissive: '#b6e5ff', emissiveIntensity: 2.8, toneMapped: false }} />
-      ))}
-      {FRIDGE_ROWS.map((y) => (
-        <Box key={y} size={[0.58, 0.01, 0.38]} position={[0, y, 0.02]} color="#cfd6d8" shadows={false} mat={{ metalness: 0.6, roughness: 0.35 }} />
-      ))}
-      <FridgeBottles rows={FRIDGE_ROWS} scale={BOTTLE_SCALE} />
-      {/* faint cold-white light inside */}
-      <PhaseLight slot={1} phase="night" position={[0, 0.67, 0.5]} color="#92ceff" intensity={1.85} distance={2.65} decay={2} />
-      {/* frosted door glass */}
-      <mesh position={[0, 0.84, 0.305]} renderOrder={3}>
-        <planeGeometry args={[0.62, 1.36]} />
-        <meshPhysicalMaterial map={frostTexture()} color="#f5fcff" transparent roughness={0.12} clearcoat={0.86} clearcoatRoughness={0.08} depthWrite={false} />
-      </mesh>
-    </Morph>
-  )
-}
-
-// Stacked beer crates by the fridge, labelled as in the boteco photo.
-function Crate({ color, label, ...props }) {
-  return (
-    <group {...props}>
-      <Box radius={0.02} size={[0.46, 0.32, 0.36]} position={[0, 0.16, 0]} color={color} mat={{ roughness: 0.55 }} />
-      <Panel size={[0.32, 0.09]} map={crateLabel(label, color)} position={[0, 0.2, 0.181]} />
-      <Box size={[0.12, 0.035, 0.005]} position={[0, 0.27, 0.182]} color="#1a1a1a" shadows={false} />
-    </group>
-  )
-}
-
-export function Crates() {
-  return (
-    <>
-      <Morph phase="night" delay={0.1} {...LAYOUT.crates}>
-        {[0, 1, 2].map((i) => (
-          <Crate key={i} color="#b8261e" label="BRAHMA" position={[-0.25, i * 0.32, 0]} rotation={[0, (i - 1) * 0.03, 0]} />
-        ))}
-        <Crate color="#1f4f9c" label="ANTARCTICA" position={[0.25, 0, 0]} />
-        <Crate color="#1f4f9c" label="ANTARCTICA" position={[0.25, 0.32, 0]} rotation={[0, 0.04, 0]} />
-        <Crate color="#e8b923" label="SKOL" position={[0.25, 0.64, 0.02]} rotation={[0, -0.05, 0]} />
-      </Morph>
-      {/* yellow crate of empties */}
-      <Morph phase="night" delay={0.12} {...LAYOUT.floorCrate}>
-        <Box radius={0.015} size={[0.42, 0.2, 0.3]} position={[0, 0.1, 0]} color="#e8b923" mat={{ roughness: 0.55 }} />
-        {[-0.12, 0, 0.12].map((x) => (
-          <Bottle key={x} color="#5a2e0e" h={0.24} r={0.028} position={[x, 0.05, 0.03]} />
-        ))}
-      </Morph>
     </>
   )
 }

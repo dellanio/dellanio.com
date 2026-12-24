@@ -7,39 +7,11 @@ import { canvasMap } from './sideboardFinish'
 
 // A static reflection of the room's broad warm ceiling, window lights and
 // dark wood below the horizon. No second render of the room on each frame.
-const reflections = canvasMap(512, 256, g => {
-  const room = g.createLinearGradient(0, 0, 0, 256)
-  room.addColorStop(0, '#f3eddb')
-  room.addColorStop(0.31, '#9a938a')
-  room.addColorStop(0.43, '#393b37')
-  room.addColorStop(0.52, '#181918')
-  room.addColorStop(0.56, '#684832')
-  room.addColorStop(0.63, '#262524')
-  room.addColorStop(1, '#aa9471')
-  g.fillStyle = room
-  g.fillRect(0, 0, 512, 256)
-  g.fillStyle = '#fff9ed'
-  for (const x of [27, 286, 421]) {
-    g.fillRect(x, 69, 26, 75)
-    g.fillRect(x + 30, 69, 19, 75)
-    g.fillRect(x + 53, 69, 5, 75)
-    g.fillStyle = '#2e2925'
-    g.fillRect(x, 111, 58, 4)
-    g.fillStyle = '#fff9ed'
-  }
-  g.fillRect(130, 32, 123, 13)
-  g.fillRect(215, 88, 9, 82)
-  g.fillRect(371, 53, 22, 92)
-})
-reflections.mapping = THREE.EquirectangularReflectionMapping
-
 const enamel = new THREE.MeshPhysicalMaterial({
   color: '#8dd7b9', roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.11,
-  envMap: reflections, envMapIntensity: 1.12,
 })
 const chrome = new THREE.MeshStandardMaterial({
   color: '#f6f6f4', metalness: 0.95, roughness: 0.12,
-  envMap: reflections, envMapIntensity: 1.34,
 })
 const rubber = new THREE.MeshStandardMaterial({ color: '#232627', roughness: 0.82 })
 

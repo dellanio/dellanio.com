@@ -1,7 +1,6 @@
 import React from 'react'
 import { Box, Morph, Hotspot } from '../primitives'
 import { LAYOUT } from '../layout'
-import { Backlight } from './AccentLights'
 import { chalkTexture, woodTexture } from '../textures'
 
 const vertical = woodTexture().clone()
@@ -15,7 +14,6 @@ export function Chalkboard() {
   const slate = chalkTexture()
   return (
     <Morph phase="night" delay={0.08} {...LAYOUT.chalkboard}>
-      <Backlight fixture="menu" />
       <Hotspot id="cardapio" label="Cardápio de serviços" marker={[0, 0.78, 0.15]}>
         {/* varnished wood frame around the slate, proportioned like the reference board */}
         <Box size={[1.5, 1.26, 0.03]} position={[0, 0, 0.015]} color="#5c3a1f" />

@@ -43,7 +43,32 @@ function mediumPosts() {
   }
 }
 
+// Development only: receives a room's path-traced light from ?bake (see
+// src/scene/render/bake/bake.js) and stores it next to the code that reads it.
+const BAKED = ['office', 'boteco'].flatMap((room) => [`${room}.webp`, `${room}.bin`, `${room}.json`])
+function lightBake() {
+  return {
+    name: 'light-bake',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/__gi/', (req, res) => {
+        const name = req.url.slice(1)
+        const local = ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress)
+        if (req.method !== 'POST' || !local || !BAKED.includes(name)) return res.writeHead(400).end()
+        const parts = []
+        req.on('data', (part) => parts.push(part))
+        req.on('end', () => {
+          const dir = new URL('./src/scene/render/gi/', import.meta.url)
+          fs.mkdirSync(dir, { recursive: true })
+          fs.writeFileSync(new URL(name, dir), Buffer.concat(parts))
+          res.end('ok')
+        })
+      })
+    },
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), mediumPosts(), seo([mediumPosts()])],
-  server: { port: 5173 },
+  plugins: [react(), mediumPosts(), seo([mediumPosts()]), lightBake()],
+  server: { port: 5173, watch: { ignored: ['**/src/scene/render/gi/**'] } },
 })

@@ -4,8 +4,7 @@ import { Box, Ball, Cyl, Morph } from '../primitives'
 import { LAYOUT } from '../layout'
 import { Model } from '../Model'
 import { Armchair } from './Armchair'
-
-const LEG = '#6e4528'
+import { SideTable } from './SideTable'
 
 // Rust bouclé pouf, after the reference: a soft oval "pebble" with rounded
 // shoulders and a tufted button in the middle of the top. Lathe-turned
@@ -57,29 +56,6 @@ function Pouf(props) {
       <mesh position={[0, POUF_H - 0.024, 0]} scale={[1, 0.55, 1]} material={boucleMaterial()} castShadow>
         <sphereGeometry args={[0.018, 16, 10]} />
       </mesh>
-    </group>
-  )
-}
-
-function SideTableFallback(props) {
-  return (
-    <group {...props}>
-      <Cyl r={0.24} h={0.03} color="#8a5a35" position={[0, 0.5, 0]} />
-      {[0, 1, 2].map((i) => {
-        const a = (i / 3) * Math.PI * 2
-        return <Cyl key={i} r={0.014} h={0.5} color={LEG} position={[Math.cos(a) * 0.14, 0.25, Math.sin(a) * 0.14]} rotation={[Math.sin(a) * 0.15, 0, -Math.cos(a) * 0.15]} />
-      })}
-    </group>
-  )
-}
-
-// Oak side table (Poly Haven, 55cm tall) with a mug and a notebook on top.
-function SideTable(props) {
-  return (
-    <group {...props}>
-      <Model name="sideTable" fallback={<SideTableFallback />} />
-      <Cyl r={0.04} h={0.09} color="#f4f1de" position={[0.08, 0.596, 0.03]} />
-      <Box radius={0.004} size={[0.18, 0.02, 0.13]} position={[-0.08, 0.561, -0.04]} rotation={[0, 0.4, 0]} color="#5fa8d3" />
     </group>
   )
 }

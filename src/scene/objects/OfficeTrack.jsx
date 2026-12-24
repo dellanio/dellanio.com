@@ -1,26 +1,29 @@
-import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import React, { useContext, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { ROOM } from '../Room'
 import { shadowState, smooth, timeState } from '../state'
-import { canvasMap, reflections } from './sideboardFinish'
+import { atlasTile } from '../render/spotShadows'
+import { bounced } from '../render/irradiance'
+import { Morph, QualityContext } from '../primitives'
+import { canvasMap } from './sideboardFinish'
 
-// Two ceiling drops bring the heads just into the existing office sightline.
-const drop = 0.424
+// Low enough to show at the top of the office view, high enough to clear the sign behind.
+const drop = 0.31
 const origin = new THREE.Vector3(1.59, ROOM.height - drop, -1.02)
 const railLength = 1.86
 const pivotY = -0.177
 const lip = 0.098
 const down = new THREE.Vector3(0, -1, 0)
 const black = new THREE.MeshStandardMaterial({
-  color: '#343435', roughness: 0.65, metalness: 0.75, envMap: reflections, envMapIntensity: 1.65,
+  color: '#343435', roughness: 0.65, metalness: 0.75,
 })
 const reflector = new THREE.MeshStandardMaterial({
-  color: '#e9d7b2', roughness: 0.24, metalness: 0.82, envMap: reflections, envMapIntensity: 1.4,
+  color: '#e9d7b2', roughness: 0.24, metalness: 0.82,
 })
-const bulb = new THREE.MeshBasicMaterial({ color: new THREE.Color('#ffeaa7').multiplyScalar(3.5), toneMapped: false })
+const bulb = new THREE.MeshBasicMaterial({ color: [3.5, 2.88, 1.35], toneMapped: false })
 
 // World-space targets: window/sign, desktop, central floor and portfolio.
 const heads = [
@@ -127,13 +130,13 @@ function Copies({ geometry, material, axis = 'head', castShadow = true }) {
   )
 }
 
-export function OfficeTrack() {
+// The lamps stay mounted at night, switched off: their number is part of every shader.
+export function TrackLights() {
   const lights = useMemo(() => heads.map(({ aim, angle, mouth }) => {
     const light = new THREE.SpotLight('#ffe5b4', 0, 8, angle, 0.72, 2)
     light.position.copy(origin).add(mouth)
     light.target.position.set(...aim)
     light.castShadow = true
-    light.shadow.mapSize.set(1024, 1024)
     light.shadow.camera.near = 0.08
     light.shadow.bias = -0.001
     light.shadow.normalBias = 0.003
@@ -142,12 +145,16 @@ export function OfficeTrack() {
   }), [])
   const lastBake = useRef(-1)
   const lastBakeTime = useRef(0)
-  useEffect(() => () => lights.forEach(light => light.dispose()), [lights])
+  const low = useContext(QualityContext)
+  useLayoutEffect(() => {
+    lastBake.current = -1
+    const release = lights.map((light, i) => atlasTile(light, i, low ? 512 : 1024))
+    return () => release.forEach(done => done())
+  }, [lights, low])
   useFrame(() => {
     const t = timeState.t
-    const settled = t === 0 || t === 1
-    const power = 1 - smooth(t * 2) + 0.19 * smooth(t * 2 - 1)
-    bulb.color.setRGB(3.5 + t, 2.88, 1.35)
+    const settled = t === 0
+    const power = 1 - smooth(t * 2)
     // Coalesce bursts of GLB mounts. Each rebake redraws all four maps.
     const now = performance.now()
     const bake = settled && lastBake.current !== shadowState.revision &&
@@ -163,12 +170,24 @@ export function OfficeTrack() {
     }
   })
 
+  return lights.map((light, i) => (
+    <React.Fragment key={i}>
+      <primitive object={light.target} />
+      <primitive object={light} name={'Track ' + (i + 1)} />
+    </React.Fragment>
+  ))
+}
+
+// The rail and its four heads, folding up into the ceiling when the bar opens.
+export function OfficeTrack() {
+  const wash = useRef()
+  useFrame(() => { wash.current.opacity = bounced.ready ? 0 : 1 }) // painted bounce, only where none is traced
   return (
-    <>
-      <group name="OfficeTrack" position={origin}>
+    <Morph phase="day" delay={0.12} position={[origin.x, ROOM.height, origin.z]}>
+      <group name="OfficeTrack" position-y={-drop}>
         <mesh position-y={drop - 0.001} rotation-x={Math.PI / 2} raycast={() => null}>
           <planeGeometry args={[4.8, 3.2]} />
-          <meshBasicMaterial map={bounce} transparent depthWrite={false} />
+          <meshBasicMaterial ref={wash} map={bounce} transparent depthWrite={false} />
         </mesh>
         <mesh geometry={rail} material={black} castShadow receiveShadow />
         <Copies geometry={fork} material={black} axis="swivel" />
@@ -176,12 +195,6 @@ export function OfficeTrack() {
         <Copies geometry={ring} material={reflector} castShadow={false} />
         <Copies geometry={lens} material={bulb} castShadow={false} />
       </group>
-      {lights.map((light, i) => (
-        <React.Fragment key={i}>
-          <primitive object={light.target} />
-          <primitive object={light} name={'Track ' + (i + 1)} />
-        </React.Fragment>
-      ))}
-    </>
+    </Morph>
   )
 }

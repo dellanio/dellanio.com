@@ -46,101 +46,6 @@ function star(g, cx, cy, R, r, color) {
   g.fill()
 }
 
-// Ladrilho hidráulico: 2x2 tiles per texture, alternating terracotta/teal.
-export const floorTexture = () =>
-  cached('floor', () =>
-    canvasTexture(
-      512,
-      512,
-      (g, w) => {
-        const s = w / 2
-        const colors = [
-          ['#c8553d', '#2f6f6a'],
-          ['#2f6f6a', '#c8553d'],
-        ]
-        for (let j = 0; j < 2; j++)
-          for (let i = 0; i < 2; i++) {
-            const x = i * s
-            const y = j * s
-            g.fillStyle = '#efe3cc'
-            g.fillRect(x, y, s, s)
-            g.fillStyle = colors[j][i]
-            g.beginPath()
-            g.moveTo(x + s / 2, y + 10)
-            g.lineTo(x + s - 10, y + s / 2)
-            g.lineTo(x + s / 2, y + s - 10)
-            g.lineTo(x + 10, y + s / 2)
-            g.closePath()
-            g.fill()
-            star(g, x + s / 2, y + s / 2, s * 0.36, s * 0.1, '#efe3cc')
-            star(g, x + s / 2, y + s / 2, s * 0.12, s * 0.04, colors[j][i])
-            for (const [cx, cy] of [
-              [x, y],
-              [x + s, y],
-              [x, y + s],
-              [x + s, y + s],
-            ])
-              star(g, cx, cy, s * 0.16, s * 0.05, '#1f3b4d')
-            g.strokeStyle = 'rgba(120,100,80,0.35)'
-            g.lineWidth = 3
-            g.strokeRect(x, y, s, s)
-          }
-      },
-      [6, 6],
-    ),
-  )
-
-const wallTileCanvas = () =>
-  cached('wallTileCanvas', () => {
-    const c = document.createElement('canvas')
-    c.width = c.height = 128
-    const g = c.getContext('2d')
-    g.fillStyle = '#c9c6bb'
-    g.fillRect(0, 0, 128, 128)
-    const grad = g.createLinearGradient(0, 0, 128, 128)
-    grad.addColorStop(0, '#f4f3ee')
-    grad.addColorStop(1, '#e3e1d8')
-    g.fillStyle = grad
-    g.fillRect(3, 3, 122, 122)
-    return c
-  })
-
-// White wall tiles, ~25cm each. Tile strips carry UVs in metres along the
-// wall, so the repeat is per metre and every strip shares one grid.
-export function wallTileTexture() {
-  return cached('wallTile', () => {
-    const tex = new THREE.CanvasTexture(wallTileCanvas())
-    tex.colorSpace = THREE.SRGBColorSpace
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping
-    tex.repeat.set(1 / 0.25, 1 / 0.25)
-    return tex
-  })
-}
-
-// Day: freshly painted, smooth wall in the same warm tone, with only the
-// faintest roller texture so it doesn't read as flat plastic.
-export const paintTexture = () =>
-  cached('paint', () =>
-    canvasTexture(
-      256,
-      256,
-      (g, w, h) => {
-        const rnd = seeded(19)
-        g.fillStyle = '#efd8a4'
-        g.fillRect(0, 0, w, h)
-        const img = g.getImageData(0, 0, w, h)
-        for (let i = 0; i < img.data.length; i += 4) {
-          const n = (rnd() - 0.5) * 6
-          img.data[i] += n
-          img.data[i + 1] += n
-          img.data[i + 2] += n
-        }
-        g.putImageData(img, 0, 0)
-      },
-      [6, 2],
-    ),
-  )
-
 // Pencil sketches pinned on the office pegboard: a colonial facade with a
 // central tower ('facade'), a small church ('church') or the wireframe of a
 // site and an app ('templates', for templates.dellanio.com), on off-white paper.
@@ -300,19 +205,6 @@ export const baizeTexture = () =>
     ),
   )
 
-// Boteco wall tiles: the aged white star-tile atlas (4 x 4 tiles per image).
-// The boteco tile atlas covers 0.9 m of wall; UVs are in metres (see above).
-export function botecoTileTexture() {
-  return cached('botecoTile', () => {
-    const t = new THREE.TextureLoader().load('/textures/boteco_tiles.jpg')
-    t.colorSpace = THREE.SRGBColorSpace
-    t.wrapS = t.wrapT = THREE.RepeatWrapping
-    t.anisotropy = 8
-    t.repeat.set(1 / 0.9, 1 / 0.9)
-    return t
-  })
-}
-
 // Canvas textures with words on them redraw when the site language changes
 // (glTF screen copies listen for 'repaint').
 function translated(tex, draw) {
@@ -382,117 +274,9 @@ function drawTablet(g, w, h) {
   g.fillText('LinkedIn · WhatsApp · GitHub', 412, 404)
 }
 
-export const plasterTexture = () =>
-  cached('plaster', () =>
-    canvasTexture(
-      512,
-      512,
-      (g, w, h) => {
-        const rnd = seeded(7)
-        g.fillStyle = '#f0d699'
-        g.fillRect(0, 0, w, h)
-        for (let i = 0; i < 260; i++) {
-          const light = rnd() > 0.5
-          g.fillStyle = light ? 'rgba(255,240,200,0.06)' : 'rgba(120,80,30,0.05)'
-          g.beginPath()
-          g.arc(rnd() * w, rnd() * h, 10 + rnd() * 60, 0, Math.PI * 2)
-          g.fill()
-        }
-        // grime band just above the tiles (the tile top sits ~58% down this texture)
-        const grime = g.createLinearGradient(0, h * 0.42, 0, h * 0.6)
-        grime.addColorStop(0, 'rgba(90,60,25,0)')
-        grime.addColorStop(1, 'rgba(90,60,25,0.22)')
-        g.fillStyle = grime
-        g.fillRect(0, h * 0.42, w, h * 0.18)
-        // peeled patches showing the grey render underneath
-        for (let i = 0; i < 9; i++) {
-          const cx = rnd() * w
-          const cy = h * (0.5 + rnd() * 0.08) - (rnd() > 0.7 ? rnd() * h * 0.35 : 0)
-          const rx = 14 + rnd() * 40
-          const ry = 6 + rnd() * 16
-          g.beginPath()
-          for (let k = 0; k < 14; k++) {
-            const a = (k / 14) * Math.PI * 2
-            const j = 0.7 + rnd() * 0.5
-            g.lineTo(cx + Math.cos(a) * rx * j, cy + Math.sin(a) * ry * j)
-          }
-          g.closePath()
-          g.fillStyle = 'rgba(176,168,150,0.85)'
-          g.fill()
-          g.strokeStyle = 'rgba(110,80,40,0.5)'
-          g.lineWidth = 2
-          g.stroke()
-        }
-        // faint water streaks running down
-        for (let i = 0; i < 18; i++) {
-          const x = rnd() * w
-          const len = 40 + rnd() * 140
-          const y0 = rnd() * h * 0.4
-          const s = g.createLinearGradient(0, y0, 0, y0 + len)
-          s.addColorStop(0, 'rgba(110,80,40,0.08)')
-          s.addColorStop(1, 'rgba(110,80,40,0)')
-          g.fillStyle = s
-          g.fillRect(x, y0, 3 + rnd() * 6, len)
-        }
-      },
-      [3, 1],
-    ),
-  )
-
-export function signTexture(text, { bg, fg, border, font = 'bold 120px Georgia, serif' }) {
-  return cached(`sign:${text}`, () =>
-    canvasTexture(1024, 288, (g, w, h) => {
-      g.fillStyle = bg
-      g.fillRect(0, 0, w, h)
-      g.strokeStyle = border
-      g.lineWidth = 22
-      g.strokeRect(24, 24, w - 48, h - 48)
-      g.fillStyle = fg
-      g.font = font
-      g.textAlign = 'center'
-      g.textBaseline = 'middle'
-      g.fillText(text, w / 2, h / 2 + 6)
-    }),
-  )
-}
-
 // The Studio Display uses the live desktop canvas, including language updates.
 export const cvTexture = () =>
   cached('cv', () => setupDesktop(canvasTexture(2048, 1120)))
-
-const NAME_FONT = '"Oxanium", "Segoe UI", sans-serif'
-const TEXT_FONT = '"Space Grotesk", "Segoe UI", sans-serif'
-
-// Office wall sign, after the reference: warm cream board, "Dellanio" in bold
-// Oxanium bottle green, and a letter-spaced line of what he does underneath.
-function drawWallSign(g, w, h) {
-  const rnd = seeded(23)
-  g.fillStyle = '#ece6d6'
-  g.fillRect(0, 0, w, h)
-  for (let i = 0; i < 2500; i++) {
-    g.fillStyle = rnd() > 0.5 ? `rgba(255,255,250,${rnd() * 0.08})` : `rgba(120,100,70,${rnd() * 0.05})`
-    g.fillRect(rnd() * w, rnd() * h, 2, 2)
-  }
-  g.fillStyle = '#1d4a35'
-  g.textAlign = 'center'
-  g.textBaseline = 'alphabetic'
-  g.font = `700 262px ${NAME_FONT}`
-  g.fillText('Dellanio', w / 2, h * 0.6)
-  g.font = `700 86px ${TEXT_FONT}`
-  if ('letterSpacing' in g) g.letterSpacing = '6px'
-  g.fillText(tr('ENGENHARIA • PRODUTO • IA', 'ENGINEERING • PRODUCT • AI'), w / 2, h * 0.9)
-  if ('letterSpacing' in g) g.letterSpacing = '0px'
-}
-
-export const wallSignTexture = () =>
-  cached('wall-sign', () => {
-    const tex = canvasTexture(1600, 400, drawWallSign)
-    document.fonts?.load(`700 262px ${NAME_FONT}`).then(() => document.fonts.load(`700 86px ${TEXT_FONT}`)).then(() => {
-      drawWallSign(tex.image.getContext('2d'), 1600, 400)
-      tex.needsUpdate = true
-    })
-    return translated(tex, drawWallSign)
-  })
 
 const LANG_COLORS = { TypeScript: '#3178c6', JavaScript: '#f1e05a', Python: '#3572a5', 'C#': '#178600', AI: '#4fd89a', Web: '#209d94' }
 
@@ -829,21 +613,6 @@ export const posterTexture = () =>
       }
     }),
   )
-
-// Brand stencil on a beer crate.
-export function crateLabel(text, color) {
-  return cached(`crate:${text}`, () =>
-    canvasTexture(384, 108, (g, w, h) => {
-      g.fillStyle = color
-      g.fillRect(0, 0, w, h)
-      g.fillStyle = color === '#e8b923' ? '#c0201c' : '#f7f1e3' // red lettering on the yellow crate
-      g.font = `bold ${text.length > 8 ? 46 : 58}px Arial Black, Arial, sans-serif`
-      g.textAlign = 'center'
-      g.textBaseline = 'middle'
-      g.fillText(text, w / 2, h / 2 + 4)
-    }),
-  )
-}
 
 // Varnished wood for the window shutters and frame: warm brown with long grain
 // streaks, darker figure lines and a little sheen variation.

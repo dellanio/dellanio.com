@@ -1,4 +1,5 @@
 import './scene/shaderSafety' // before any material compiles
+import './scene/render/shading'
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'

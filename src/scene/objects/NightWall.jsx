@@ -1,10 +1,14 @@
 import * as THREE from 'three'
-import React, { useLayoutEffect, useRef } from 'react'
+import React from 'react'
 import { Box, Cyl, Panel, Morph, Hotspot } from '../primitives'
 import { LAYOUT } from '../layout'
-import { signTexture, posterTexture, paintedWoodTexture, paintedWoodBump } from '../textures'
+import { posterTexture, paintedWoodTexture, paintedWoodBump } from '../textures'
 import { Model } from '../Model'
 import { BeerGlass } from './BeerGlass'
+import { BOTTLE_PROFILE, CAP_Y, PX } from './bottles'
+import { finish, surfaceMaps } from '../render/surfaces'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { paper, wrappedPrint } from './prints'
 
 // Calendar poster with a photo, where the window is by day.
 export function NightPoster() {
@@ -24,15 +28,36 @@ export function CueRack() {
   )
 }
 
+// The painted board (render/bake/prints.py) in its wooden frame, under a brass
+// picture lamp. The lamp's light is Lighting.jsx's corner spot.
+const SIGN = {
+  sign_wood: {
+    get map() { return surfaceMaps('wood', [1, 2]).map },
+    get normalMap() { return surfaceMaps('wood', [1, 2]).relief },
+    color: new THREE.Color('#94402c'), roughness: 0.8, normalScale: new THREE.Vector2(1.4, 1.4), defines: { OFFICE_RELIEF: '' },
+  },
+  sign_iron: { color: new THREE.Color('#7d6a4c'), roughness: 0.42 },
+  sign_brass: { color: new THREE.Color('#c08d3e'), roughness: 0.26 },
+  sign_lamp: { color: new THREE.Color('#000000'), emissive: new THREE.Color(1, 0.7, 0.36), emissiveIntensity: 7, userData: { lamp: true } },
+}
+let board
+function signBoard() {
+  if (!board) {
+    const { map, relief } = surfaceMaps('sign')
+    finish((board = new THREE.MeshStandardMaterial()), { map, normalMap: relief, roughness: 1, normalScale: 1.6 }, { OFFICE_RELIEF: '' })
+  }
+  return board
+}
+
 export function NightSign() {
   return (
     <Morph phase="night" delay={0.14} {...LAYOUT.nightSign}>
-      <Box radius={0.015} size={[1.5, 0.42, 0.04]} position={[0, 0, 0.02]} color="#efe3cc" />
-      <Panel
-        size={[1.44, 0.38]}
-        map={signTexture('DELL BAR', { bg: '#efe3cc', fg: '#b3201c', border: '#3f7d3a', font: 'bold 150px Georgia, serif' })}
-        position={[0, 0, 0.042]}
-      />
+      <mesh position={[0, 0, 0.022]} material={signBoard()} receiveShadow>
+        <planeGeometry args={[1.36, 0.618]} />
+      </mesh>
+      <Model name="signFrame" materials={SIGN} />
+      {/* the long lamp washes the wall round the board */}
+      <object3D position={[0, 0.45, 0.2]} userData={{ strip: { length: 1, power: [0.5, 0.33, 0.15] } }} />
     </Morph>
   )
 }
@@ -40,7 +65,7 @@ export function NightSign() {
 // the GLBs' flat yellow, swapped for painted wood (the colour now comes from the
 // texture); the table's re-exported material carries a ".001"
 const PAINTED_WOOD = {
-  color: new THREE.Color('#ffffff'),
+  color: new THREE.Color('#ead9c4'), // old paint, less yellow than new
   get map() {
     return paintedWoodTexture()
   },
@@ -56,66 +81,23 @@ function PlasticChair({ rotation = 0, ...props }) {
   return <Model name="plasticChair" materials={WOOD_MATERIALS} rotation={[0, rotation, 0]} {...props} />
 }
 
-// Amber long-neck after the reference photo: straight body with a bead under
-// the shoulder and another above the heel, rounded shoulder, long tapering
-// neck, a ring and the crown finish, and a crimped silver cap. No label.
-// Profile traced from the photo in its pixels (radius, height from the
-// photo's top), scaled to a 29 cm bottle.
-const PX = 0.29 / 1435
-const BOTTLE_PROFILE = [
-  [0, 1450], [185, 1450], [203, 1436], [207, 1405], [207, 1300], [203, 1292], [207, 1284], [207, 760], [202, 752],
-  [207, 744], [205, 680], [196, 630], [178, 590], [150, 560], [118, 540], [98, 520], [90, 450], [80, 330], [72, 200],
-  [68, 150], [75, 135], [82, 116], [80, 96], [68, 82], [66, 70], [74, 58], [0, 58],
-].map(([r, y]) => new THREE.Vector2(r * PX, (1450 - y) * PX))
 const bottleGeometry = new THREE.LatheGeometry(BOTTLE_PROFILE, 40)
-const CAP_Y = (1450 - 37) * PX
 // a faint amber glow stands in for light passing through the glass
 const amberGlass = new THREE.MeshPhysicalMaterial({
-  color: '#4e1d08', emissive: '#6b2406', emissiveIntensity: 0.45, roughness: 0.05, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.6,
+  color: '#35140a', emissive: '#6b2406', emissiveIntensity: 0.035, roughness: 0.05, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.6,
 })
 const capMetal = new THREE.MeshStandardMaterial({ color: '#d4d7db', metalness: 0.9, roughness: 0.28, flatShading: true })
 
-// The 44 long-necks behind frosted glass share two indexed meshes. A
-// 12-sided silhouette suffices at this distance. Table bottles stay detailed.
-const stockGlass = new THREE.LatheGeometry(BOTTLE_PROFILE, 12)
-const stockCap = new THREE.CylinderGeometry(86 * PX, 90 * PX, 40 * PX, 12).translate(0, CAP_Y, 0)
+const beerLabels = ['caramelo', 'recife'].map((kind) => mergeGeometries([
+  wrappedPrint('label_' + kind, [0.008, 0.008, 0.984, 0.594], 0.045, 0.116, 0.0423, 0.0423, 0.116),
+  wrappedPrint('label_' + kind, [0.078, 0.727, 0.844, 0.247], 0.186, 0.2045, 0.0204, 0.0191, 0.062),
+]))
 
-export function FridgeBottles({ rows, scale }) {
-  const glass = useRef()
-  const caps = useRef()
-  const count = rows.length * 11
-  useLayoutEffect(() => {
-    const bottle = new THREE.Object3D()
-    bottle.scale.set(...scale)
-    let index = 0
-    for (const y of rows) {
-      for (const [n, z, yaw] of [[5, -0.08, 1.7], [6, 0.11, 2.3]]) {
-        for (let i = 0; i < n; i++) {
-          bottle.position.set((i - (n - 1) / 2) * 0.1, y + 0.005, z)
-          bottle.rotation.y = i * yaw
-          bottle.updateMatrix()
-          glass.current.setMatrixAt(index, bottle.matrix)
-          caps.current.setMatrixAt(index++, bottle.matrix)
-        }
-      }
-    }
-    for (const mesh of [glass.current, caps.current]) {
-      mesh.instanceMatrix.needsUpdate = true
-      mesh.computeBoundingSphere()
-    }
-  }, [rows, scale])
-  return (
-    <>
-      <instancedMesh ref={glass} args={[stockGlass, amberGlass, count]} castShadow />
-      <instancedMesh ref={caps} args={[stockCap, capMetal, count]} castShadow />
-    </>
-  )
-}
-
-export function BeerBottle(props) {
+export function BeerBottle({ label = 0, ...props }) {
   return (
     <group {...props}>
       <mesh geometry={bottleGeometry} material={amberGlass} castShadow />
+      <mesh geometry={beerLabels[label]} material={paper()} receiveShadow />
       {/* crown cap: 21 crimps around the skirt, flat top */}
       <mesh position={[0, CAP_Y, 0]} material={capMetal} castShadow>
         <cylinderGeometry args={[86 * PX, 90 * PX, 40 * PX, 21]} />
@@ -151,13 +133,13 @@ function Plate(props) {
   )
 }
 
-function PlasticTable({ seats = [0, Math.PI / 2, Math.PI], ...props }) {
+function PlasticTable({ seats = [0, Math.PI / 2, Math.PI], label, ...props }) {
   return (
     <group {...props}>
       <Model name="plasticTable" materials={WOOD_MATERIALS} />
       <group position={[0, 0.735, 0]}>
         {/* a beer bottle, two glasses and a plate of peanuts */}
-        <BeerBottle position={[0.05, 0, 0.05]} rotation={[0, 0.6, 0]} />
+        <BeerBottle label={label} position={[0.05, 0, 0.05]} rotation={[0, 0.6, 0]} />
         <BeerGlass position={[-0.15, 0, 0.1]} />
         <BeerGlass position={[0.18, 0, -0.12]} halfFull />
         <Plate position={[-0.08, 0, -0.15]} />
@@ -175,7 +157,7 @@ export function PlasticTables() {
     <Morph phase="night" delay={0.03} {...LAYOUT.plastic}>
       <Hotspot id="mesa" label="Senta aí" marker={[0, 1.35, 0]}>
         {LAYOUT.plasticTables.map((t, i) => (
-          <PlasticTable key={i} {...t} />
+          <PlasticTable key={i} label={i % 2} {...t} />
         ))}
       </Hotspot>
     </Morph>
@@ -188,7 +170,8 @@ export function FluorescentTube() {
     <Morph phase="night" delay={0.16} {...LAYOUT.tube}>
       {/* slim dark batten with a long warm tube, as in the reference */}
       <Box radius={0.01} size={[2.6, 0.04, 0.07]} color="#2b2622" mat={{ metalness: 0.5, roughness: 0.45 }} />
-      <Cyl r={0.017} h={2.45} color="#ffd9a0" position={[0, -0.03, 0.025]} rotation={[0, 0, Math.PI / 2]} mat={{ emissive: '#ffcf8a', emissiveIntensity: 2.5 }} />
+      <Cyl r={0.017} h={2.45} color="#ffd9a0" position={[0, -0.03, 0.025]} rotation={[0, 0, Math.PI / 2]} mat={{ emissive: '#ffcf8a', emissiveIntensity: 9, userData: { lamp: true } }} />
+      <object3D position={[0, -0.03, 0.025]} userData={{ strip: { length: 2.45, power: [5.2, 3.9, 2.2] } }} />
       {[-1.2, 1.2].map((x) => (
         <Cyl key={x} r={0.02} h={0.03} color="#2b2622" position={[x, -0.03, 0.025]} rotation={[0, 0, Math.PI / 2]} />
       ))}

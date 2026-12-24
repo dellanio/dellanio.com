@@ -2,7 +2,7 @@ import React from 'react'
 import { Throw } from './Throw'
 import * as THREE from 'three'
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { woodTexture } from '../textures'
+import { surfaceMaps, finish } from '../render/surfaces'
 import { Cushion } from './Cushion'
 
 // Cloth panels in metres. The broad faces need samples for the stuffing,
@@ -123,7 +123,7 @@ function weave(file, srgb = false) {
 const linen = new THREE.MeshPhysicalMaterial({
   color: '#f1e3c9', vertexColors: true, roughness: 0.91,
   map: weave('fabric_detail.jpg', true), normalMap: weave('fabric_normal.jpg'),
-  normalScale: new THREE.Vector2(0.76, 0.76), sheen: 0.39,
+  normalScale: new THREE.Vector2(1.3, 1.3), sheen: 0.39,
   sheenColor: new THREE.Color('#ffebca'), sheenRoughness: 0.84,
 })
 
@@ -136,7 +136,11 @@ function turnLegs(profile) {
 const legs = turnLegs([[0, 0], [0.021, 0], [0.022, 0.004], [0.023, 0.025],
   [0.035, 0.248], [0.038, 0.273], [0.043, 0.278], [0.043, 0.31], [0, 0.31]])
 const collars = turnLegs([[0.022, 0.009], [0.0235, 0.01], [0.0245, 0.028], [0.023, 0.029]])
-const walnut = new THREE.MeshStandardMaterial({ map: woodTexture(), roughness: 0.39 })
+const walnut = new THREE.MeshStandardMaterial()
+{
+  const { map, relief } = surfaceMaps('wood', [0.31, 0.3], { turned: true }) // the grain runs up the leg
+  finish(walnut, { map, normalMap: relief, roughness: 0.85 }, { OFFICE_RELIEF: '' })
+}
 
 export function Armchair(props) {
   return (

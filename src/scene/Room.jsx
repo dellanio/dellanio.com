@@ -1,9 +1,9 @@
-import React, { useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import React, { useEffect, useMemo, useRef } from 'react'
+import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { Box, Merge, Morph } from './primitives'
-import { floorTexture, plasterTexture, paintTexture, wallTileTexture, botecoTileTexture, woodTexture } from './textures'
-import { ceramic, plasterGrain } from './surfaces'
+import { surfaceMaps, finish, metricBox } from './render/surfaces'
+import { Wood } from './Wood'
 import { timeState } from './state'
 
 // Room is 9m x 9m, origin at floor center. As in both reference pictures, the
@@ -17,65 +17,76 @@ export const WINDOW = { x0: 0.35, x1: 3.07, y0: 0.75, y1: 2.47 }
 const T = 0.2 // wall thickness
 const TRIM = '#2f6f6a'
 
-// One material for every plastered wall (so the merged walls share it): smooth
-// paint by day, the worn boteco plaster by night, swapped mid-transition while
-// the furniture is morphing.
+// One material each for the plastered walls (so the merged walls share it), the
+// tiles and the floor: freshly painted by day, worn by night. They swap
+// mid-transition, while the furniture is morphing. Both finishes use the same
+// defines, so the swap needs no new shader.
 // Kept on globalThis: a hot reload re-runs this module, but the walls <Merge>
 // baked at mount still use the first materials, so those must stay the ones
-// WallFinish updates (otherwise the office keeps the boteco plaster).
-const WALLS = (globalThis.__roomWalls ??= { plaster: new THREE.MeshStandardMaterial({ roughness: 0.95 }), tiles: [] })
-const plasterMaterial = WALLS.plaster
-plasterMaterial.bumpMap = plasterGrain
-plasterMaterial.bumpScale = 0.0028
-const glaze = { day: ceramic([4, 4]), night: ceramic([4 / 0.9, 4 / 0.9]) }
+// RoomFinish updates (otherwise the office keeps the boteco plaster).
+const RELIEF = { OFFICE_RELIEF: '' }
+const WHITE = new THREE.Color('#ffffff')
+const only = ({ map, relief }) => ({ map, normalMap: relief })
+const floorRepeat = [((ROOM.right - ROOM.left) / (ROOM.half * 2)) * 10.5, ((ROOM.front + ROOM.half) / (ROOM.half * 2)) * 10.5]
+const lazy = (make) => { let v; return () => (v ??= make()) }
+const FINISHES = {
+  plaster: {
+    day: lazy(() => [{ ...only(surfaceMaps('plaster', [0.5, 0.5], { channel: 1 })), color: WHITE, roughness: 1, normalScale: 0.8 }, RELIEF]),
+    // four metres by two, hung from the ceiling: its bottom hides behind the tiles
+    night: lazy(() => [{ ...only(surfaceMaps('botecoPlaster', [0.25, 0.5], { channel: 1, offset: [0.13, 1 - ROOM.height / 2] })), color: WHITE, roughness: 1, normalScale: 1 }, RELIEF]),
+  },
+  tiles: {
+    day: lazy(() => [{ ...only(surfaceMaps('tiles')), color: WHITE, roughness: 1, normalScale: 1 }, { ...RELIEF, OFFICE_TILED: '4.0' }]),
+    night: lazy(() => [{ ...only(surfaceMaps('botecoTiles', [1 / 0.9, 1 / 0.9])), color: WHITE, roughness: 1, normalScale: 1 }, { ...RELIEF, OFFICE_TILED: '4.0' }]),
+  },
+  floor: {
+    day: lazy(() => [{ ...only(surfaceMaps('floor', floorRepeat)), color: WHITE, roughness: 1, normalScale: 1 }, { ...RELIEF, OFFICE_TILED: '2.0' }]),
+    night: lazy(() => [{ ...only(surfaceMaps('floor', floorRepeat)), color: new THREE.Color('#ece3d6'), roughness: 0.86, normalScale: 1 }, { ...RELIEF, OFFICE_TILED: '2.0' }]),
+  },
+}
+const SHELL = (globalThis.__roomShell ??= Object.fromEntries(Object.keys(FINISHES).map((name) => [name, new THREE.MeshStandardMaterial()])))
 
-function WallFinish() {
-  // checked every frame and per material, so a hot reload or a remount can
-  // never leave the office with the boteco's plaster (or the reverse)
-  useFrame(() => {
-    const day = timeState.t < 0.5
-    const map = day ? paintTexture() : plasterTexture()
-    if (plasterMaterial.map !== map) {
-      plasterMaterial.map = map
-      plasterMaterial.roughness = day ? 0.8 : 0.95
-      plasterMaterial.needsUpdate = true
+function RoomFinish() {
+  // Checked every frame and per material, so a hot reload or a remount can
+  // never leave the office with the boteco's plaster (or the reverse).
+  const dress = (phase) => {
+    for (const [name, m] of Object.entries(SHELL)) {
+      const [props, defines] = FINISHES[name][phase]()
+      if (m.userData.finish !== props) finish(m, props, defines)
+      m.userData.finish = props
     }
-    for (const m of tileMaterials) {
-      const tiles = day ? m.userData.day : m.userData.night
-      if (m.map !== tiles) {
-        m.map = tiles
-        m.bumpMap = m.roughnessMap = day ? glaze.day : glaze.night
-        m.roughness = day ? 1 : 1.28
-        m.needsUpdate = true
+  }
+  useMemo(() => dress(timeState.t < 0.5 ? 'day' : 'night'), [])
+  useFrame(() => dress(timeState.t < 0.5 ? 'day' : 'night'))
+  // Have the other finish's images in memory before the first switch asks for them.
+  const gl = useThree((state) => state.gl)
+  useEffect(() => {
+    const wait = setTimeout(() => {
+      for (const name in FINISHES) {
+        const { map, normalMap } = FINISHES[name][timeState.t < 0.5 ? 'night' : 'day']()[0]
+        for (const texture of [map, normalMap]) if (texture.image) gl.initTexture(texture)
       }
-    }
-  })
+    }, 6000)
+    FINISHES.plaster[timeState.t < 0.5 ? 'night' : 'day']()
+    FINISHES.tiles[timeState.t < 0.5 ? 'night' : 'day']()
+    return () => clearTimeout(wait)
+  }, [gl])
   return null
 }
 
-function Plaster({ size, ...props }) {
-  return (
-    <mesh castShadow receiveShadow material={plasterMaterial} {...props}>
-      <boxGeometry args={size} />
-    </mesh>
-  )
+// `up` is the height of the piece's centre, when its position isn't in the room's own axes.
+function Plaster({ size, up, ...props }) {
+  // a second set of UVs, in metres across the whole wall
+  const geometry = useMemo(() => {
+    const [x, y, z] = props.position
+    return metricBox(size, { shift: [x + z, up ?? y], channel: 'uv1' })
+  }, [...size, ...props.position, up])
+  return <mesh castShadow receiveShadow material={SHELL.plaster} geometry={geometry} {...props} />
 }
 
-// Tile strips swap with the wall finish: clean white tiles by day, the aged
-// star tiles of the boteco by night.
-const tileMaterials = WALLS.tiles
-
-// All strips share one material. `origin` is where the strip's bottom-left
+// All tile strips share one material. `origin` is where the strip's bottom-left
 // corner sits on its wall, in metres (along the wall, up from the floor): the
 // UVs are laid out from it, so neighbouring strips continue the same tile grid.
-const tileMaterial = (() => {
-  const m = new THREE.MeshStandardMaterial({ map: wallTileTexture(), bumpMap: glaze.day, roughnessMap: glaze.day, bumpScale: 0.0024, roughness: 1 })
-  m.userData.day = m.map
-  m.userData.night = botecoTileTexture()
-  tileMaterials.push(m)
-  return m
-})()
-
 function TileStrip({ width, height, origin = [0, 0], ...props }) {
   const geometry = useMemo(() => {
     const geo = new THREE.PlaneGeometry(width, height)
@@ -83,7 +94,7 @@ function TileStrip({ width, height, origin = [0, 0], ...props }) {
     for (let i = 0; i < uv.count; i++) uv.setXY(i, origin[0] + uv.getX(i) * width, origin[1] + uv.getY(i) * height)
     return geo
   }, [width, height, origin[0], origin[1]])
-  return <mesh receiveShadow material={tileMaterial} geometry={geometry} {...props} />
+  return <mesh receiveShadow material={SHELL.tiles} geometry={geometry} {...props} />
 }
 
 // Thin strips along a wall; local x runs along the wall, +z points into the room.
@@ -187,15 +198,9 @@ function Floor() {
   // runs out past the front so the day camera, further back, never sees its edge
   const { half, front, left, right } = ROOM
   const depth = front + half
-  const [map, relief] = useMemo(() => {
-    const tiles = floorTexture().clone()
-    tiles.repeat.set(((right - left) / (half * 2)) * 10.5, (depth / (half * 2)) * 10.5)
-    return [tiles, ceramic(tiles.repeat.toArray(), true)]
-  }, [right, left, half, depth])
   return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(right + left) / 2, 0, (front - half) / 2]} receiveShadow>
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[(right + left) / 2, 0, (front - half) / 2]} material={SHELL.floor} receiveShadow>
       <planeGeometry args={[right - left, depth]} />
-      <meshStandardMaterial color="#e5dfd6" map={map} bumpMap={relief} bumpScale={0.002} roughnessMap={relief} roughness={1} />
     </mesh>
   )
 }
@@ -282,16 +287,6 @@ function Window() {
   )
 }
 
-// Varnished wood finish shared by the frame and shutters.
-function Wood({ size, ...props }) {
-  return (
-    <mesh castShadow receiveShadow {...props}>
-      <boxGeometry args={size} />
-      <meshStandardMaterial map={woodTexture()} color="#f0c49a" roughness={0.56} />
-    </mesh>
-  )
-}
-
 // Casement frame and sashes: sill, jambs, head, a centre post and glazing bars.
 function WoodFrame({ x0, x1, y0, y1, z }) {
   const w = x1 - x0
@@ -355,7 +350,7 @@ function WindowPatch() {
   const w = x1 - x0
   return (
     <Morph phase="night" delay={0.02} position={[cx, y0, -ROOM.half - T / 2]}>
-      <Plaster size={[w + 0.02, y1 - y0, T - 0.01]} position={[0, (y1 - y0) / 2, 0]} />
+      <Plaster size={[w + 0.02, y1 - y0, T - 0.01]} up={(y0 + y1) / 2} position={[0, (y1 - y0) / 2, 0]} />
       <TileStrip width={w} height={tileHeight - y0} origin={[x0 - ROOM.right, y0]} position={[0, (tileHeight - y0) / 2, T / 2 + 0.006]} />
       <Trim length={w} y={tileHeight - y0} position={[0, 0, T / 2]} />
     </Morph>
@@ -365,7 +360,7 @@ function WindowPatch() {
 export function Room() {
   return (
     <Merge>
-      <WallFinish />
+      <RoomFinish />
       <Floor />
       <Ceiling />
       <Cornice />

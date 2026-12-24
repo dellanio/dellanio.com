@@ -2,7 +2,7 @@ import React from 'react'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { Box, Hotspot } from '../primitives'
-import { canvasMap, reflections } from './sideboardFinish'
+import { canvasMap } from './sideboardFinish'
 
 // Local modelling units are millimetres, with +Z pointing out of the face.
 // Parts with the same finish are batched by the sideboard's existing Merge.
@@ -11,11 +11,10 @@ const cross = [-20, -16]
 const buttons = [[43, 17], [31, 5], [55, 5], [43, -7]]
 const system = [[0, 21], [-12, 4], [12, 4], [0, -9]]
 
-const finish = { envMap: reflections, envMapIntensity: 1.65 }
-const rubber = { ...finish, roughness: 0.72 }
-const graphite = { ...finish, roughness: 0.34, metalness: 0.13 }
-const black = { ...finish, roughness: 0.44 }
-const socket = { ...finish, roughness: 0.53 }
+const rubber = { roughness: 0.72 }
+const graphite = { roughness: 0.34, metalness: 0.13 }
+const black = { roughness: 0.44 }
+const socket = { roughness: 0.53 }
 
 // Colour and baked occlusion follow the moulding, including the short soft
 // shadow of each raised thumbstick. Fine stippling softens into the mipmaps.
@@ -165,7 +164,7 @@ const keys = Array.from({ length: 8 }, (_, i) => {
   }
   return geo
 })
-const keyFinish = { ...finish, envMapIntensity: 3.8, map: print, emissiveMap: print, emissive: '#ffffff', emissiveIntensity: 0.44, roughness: 0.16 }
+const keyFinish = { map: print, emissiveMap: print, emissive: '#ffffff', emissiveIntensity: 0.44, roughness: 0.16 }
 const rim = turned([[1.12, -0.5], [1.12, 0.025], [1.08, 0.11], [1, 0.11], [0.98, 0.01]], 28)
 
 // Raised cross with recessed, sloping diagonals on the hybrid D-pad.
@@ -225,7 +224,7 @@ function Gamepad({ dark, x }) {
     <group position={[x, 0.094, 0.005]} rotation={[1.2 - Math.PI / 2, 0, 0]} scale={0.001}>
       <Part geometry={rear} color={dark ? '#292b30' : '#f1f1e8'} mat={rubber} />
       <Part geometry={gasket} color="#101015" />
-      <Part geometry={front} color={color} mat={{ ...finish, map: mould, roughness: 0.56 }} />
+      <Part geometry={front} color={color} mat={{ map: mould, roughness: 0.56 }} />
       {/* Shoulder buttons and triggers sit proud of the faceplate. */}
       {[-1, 1].map((s, i) => (
         <group key={s} position={[42 * s, 34, 2]}>

@@ -8,13 +8,12 @@ import { finishMaterial } from './surfaces'
 export const DRACO = '/draco/'
 export const MODELS = {
   armchair: '/models/armchair.glb',
-  sideTable: '/models/side_table.glb',
   plantTall: '/models/plant_tall.glb',
   plantWide: '/models/plant_wide.glb',
   succulent: '/models/succulent.glb',
   tvCrt: '/models/tv_crt.glb',
   desk: '/models/desk.glb',
-  officeChair: '/models/office_chair.glb',
+  officeChair: '/models/task_chair.glb',
   poolTable: '/models/pool_table.glb',
   jars: '/models/jars.glb',
   espresso: '/models/espresso.glb',
@@ -26,7 +25,11 @@ export const MODELS = {
   retroFridge: '/models/retro_fridge.glb',
   beanbag: '/models/beanbag.glb',
   barCounter: '/models/bar_counter.glb',
-  beerFridge: '/models/beer_fridge.glb',
+  barTop: '/models/bar_top.glb',
+  cooler: '/models/cooler.glb',
+  crate: '/models/crate.glb',
+  steel: '/models/steel.glb',
+  signFrame: '/models/sign_frame.glb',
   plasticChair: '/models/plastic_chair.glb',
   plasticTable: '/models/plastic_table.glb',
   bookshelf: '/models/bookshelf.glb',
@@ -106,8 +109,8 @@ export function Model({ name, fallback = null, ...props }) {
 
 const MODELS_BY_ROOM = {
   day: ['desk', 'sideboard', 'plantTall', 'plantWide', 'officeChair', 'wallFan', 'succulent',
-    'espresso', 'deskLamp', 'pothos', 'cockatiel', 'bookshelf', 'sideTable'],
-  night: ['poolTable', 'barCounter', 'beerFridge', 'plasticChair', 'plasticTable', 'bottleShelf',
+    'espresso', 'deskLamp', 'pothos', 'cockatiel', 'bookshelf'],
+  night: ['poolTable', 'barCounter', 'barTop', 'cooler', 'crate', 'steel', 'signFrame', 'plasticChair', 'plasticTable', 'bottleShelf',
     'snackCase', 'cueRack', 'wallFan', 'jars', 'dog', 'arcade', 'plantWide'],
 }
 

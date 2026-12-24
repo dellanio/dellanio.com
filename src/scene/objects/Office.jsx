@@ -9,13 +9,15 @@ import { Sideboard } from './Sideboard'
 import { Bookshelf } from './Bookshelf'
 import { RetroFridge } from './RetroFridge'
 import { Pegboard } from './Pegboard'
-import { Calendar, DaySign } from './LeftWall'
+import { Calendar } from './LeftWall'
+import { DaySign } from './OfficeSign'
 import { Lounge, Plant, HangingPlant, PlantShelf, PendantLamp } from './Lounge'
 import { Sunbeam } from './Sunbeam'
 import { WalkingCockatiel } from './Cockatiel'
 import { WallDetails } from './WallDetails'
 import { StudioFan } from './StudioFan'
 import { ReadingLamp } from './AccentLights'
+import { OfficeTrack } from './OfficeTrack'
 
 export default function Office() {
   return (
@@ -55,6 +57,7 @@ export default function Office() {
       <DaySign />
       <Lounge />
       <ReadingLamp />
+      <OfficeTrack />
     </>
   )
 }

@@ -6,6 +6,7 @@ import { Html, RoundedBox } from '@react-three/drei'
 import { timeState, smooth } from './state'
 import { useLang } from '../i18n'
 import { HOTSPOT_LABELS } from '../content'
+import { Icon } from '../Icon'
 
 // radius > 0 gives softly rounded edges (furniture); plain boxes stay cheap.
 export function Box({ size = [1, 1, 1], color = '#ffffff', mat, shadows = true, radius = 0, children, ...props }) {
@@ -95,7 +96,7 @@ export function Morph({ phase, delay = 0, scale = 1, children, ...props }) {
     const p = timeState.t
     const s = Math.max(phase === 'day' ? 1 - smooth((p - delay) / 0.35) : smooth((p - 0.5 - delay) / 0.35), 0.0001)
     ref.current.scale.set(base[0] * s, base[1] * s, base[2] * s)
-    ref.current.visible = s > 0.002
+    ref.current.visible = s > 0.002 || !!ref.current.userData.preview
   })
   return (
     // noMerge: an enclosing <Merge> must not bake this group, it scales on its own
@@ -127,14 +128,15 @@ function materialKey(m) {
     m.depthWrite,
     m.flatShading,
     m.blending,
+    JSON.stringify(m.defines),
   ].join('|')
 }
 
 const ATTRS = ['position', 'normal', 'uv']
 
-function normalized(geometry, matrix) {
+function normalized(geometry, matrix, attrs) {
   const g = geometry.index ? geometry.toNonIndexed() : geometry.clone()
-  for (const name of Object.keys(g.attributes)) if (!ATTRS.includes(name)) g.deleteAttribute(name)
+  for (const name of Object.keys(g.attributes)) if (!attrs.includes(name)) g.deleteAttribute(name)
   if (!g.attributes.uv) g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2))
   if (!g.attributes.normal) g.computeVertexNormals()
   g.morphAttributes = {}
@@ -165,7 +167,8 @@ export function Merge({ children }) {
     const hidden = []
     for (const meshes of buckets.values()) {
       if (meshes.length < 2) continue
-      const geometry = mergeGeometries(meshes.map((m) => normalized(m.geometry, toLocal.clone().multiply(m.matrixWorld))))
+      const attrs = meshes.every((m) => m.geometry.attributes.uv1) ? [...ATTRS, 'uv1'] : ATTRS
+      const geometry = mergeGeometries(meshes.map((m) => normalized(m.geometry, toLocal.clone().multiply(m.matrixWorld), attrs)))
       if (!geometry) continue
       const mesh = new THREE.Mesh(geometry, meshes[0].material)
       mesh.castShadow = meshes[0].castShadow
@@ -194,48 +197,105 @@ export const SelectContext = createContext({ select: () => {} })
 // true on phones / weak GPUs: fewer particles, smaller shadow maps, no AO.
 export const QualityContext = createContext(false)
 
-// Diamond marker shaded from deep navy (bottom) to sky blue (top).
-let diamondGeometry
-function diamond() {
-  if (!diamondGeometry) {
-    const g = new THREE.OctahedronGeometry(0.07)
-    const pos = g.attributes.position
-    const colors = []
-    const low = new THREE.Color('#16367d')
-    const mid = new THREE.Color('#1687ff')
-    const high = new THREE.Color('#57cfff').multiplyScalar(1.9)
-    const c = new THREE.Color()
-    for (let i = 0; i < pos.count; i++) {
-      const t = (pos.getY(i) / 0.07 + 1) / 2
-      if (t < 0.5) c.lerpColors(low, mid, t * 2)
-      else c.lerpColors(mid, high, (t - 0.5) * 2)
-      const facet = 0.79 + 0.32 * g.attributes.normal.getX(i) + 0.18 * g.attributes.normal.getZ(i)
-      colors.push(c.r * facet, c.g * facet, c.b * facet)
-    }
-    g.scale(1, 1.09, 1)
-    g.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
-    diamondGeometry = g
+// The gem over everything that can be opened: a slim crystal cut in six, lit by
+// the shader itself so that it reads the same in both rooms, in a soft halo.
+const GEM = 0.165 // height of the crystal below, in metres
+let gem
+function gemParts() {
+  if (gem) return gem
+  const points = []
+  const at = (i, y) => [0.049 * Math.cos(i * Math.PI / 3), y, 0.049 * Math.sin(i * Math.PI / 3)]
+  for (let i = 0; i < 6; i++) {
+    const a = at(i, 0.012), b = at(i + 1, 0.012), c = at(i, 0.004), d = at(i + 1, 0.004)
+    points.push(...b, ...a, 0, 0.075, 0, ...a, ...b, ...c, ...b, ...d, ...c, ...c, ...d, 0, -0.09, 0)
   }
-  return diamondGeometry
+  const crystal = new THREE.BufferGeometry()
+  crystal.setAttribute('position', new THREE.Float32BufferAttribute(points, 3))
+  crystal.computeVertexNormals()
+  gem = { crystal, halo: new THREE.PlaneGeometry(0.36, 0.36) }
+  return gem
 }
+const gemMaterial = () => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false,
+  uniforms: { gain: { value: 1 }, opacity: { value: 0 } },
+  vertexShader: `
+    varying vec3 vNormal2, vEye;
+    varying float vHeight;
+    void main() {
+      vec4 p = modelViewMatrix * vec4(position, 1.0);
+      vNormal2 = normalMatrix * normal;
+      vEye = -p.xyz;
+      vHeight = position.y / 0.09;
+      gl_Position = projectionMatrix * p;
+    }`,
+  fragmentShader: `
+    uniform float gain, opacity;
+    varying vec3 vNormal2, vEye;
+    varying float vHeight;
+    void main() {
+      vec3 n = normalize(vNormal2), v = normalize(vEye), l = normalize(vec3(-0.45, 0.75, 0.5));
+      float lit = 0.5 + 0.5 * dot(n, l), rim = pow(1.0 - abs(dot(n, v)), 3.0);
+      vec3 colour = mix(vec3(0.012, 0.07, 0.42), vec3(0.03, 0.34, 1.0), smoothstep(0.15, 0.7, lit));
+      colour = mix(colour, vec3(0.30, 0.78, 1.0), smoothstep(0.6, 1.0, lit) * 0.85);
+      colour += vec3(0.05, 0.28, 0.75) * smoothstep(-0.1, -1.0, vHeight) * 0.5; // light gathered at the tip
+      colour += vec3(0.35, 0.75, 1.0) * rim * 0.7 + pow(max(dot(reflect(-v, n), l), 0.0), 30.0) * 1.6;
+      gl_FragColor = vec4(colour * gain, opacity);
+    }`,
+})
+const haloMaterial = () => new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  uniforms: { gain: { value: 1 }, opacity: { value: 0 } },
+  vertexShader: `
+    varying vec2 vAt;
+    void main() {
+      vAt = uv * 2.0 - 1.0;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }`,
+  fragmentShader: `
+    uniform float gain, opacity;
+    varying vec2 vAt;
+    void main() {
+      float d = length(vAt * vec2(1.25, 1.0));
+      gl_FragColor = vec4(vec3(0.03, 0.22, 0.75) * exp(-d * d * 7.0) * (1.0 - smoothstep(0.7, 1.0, d)) * gain, opacity);
+    }`,
+})
+const aside = { noMerge: true, noBake: true }
+const where = new THREE.Vector3(), stretch = new THREE.Vector3(), turn = new THREE.Quaternion()
 
-// Clickable object with a floating blue diamond and a hover label.
+// Clickable object with its gem and, under the pointer, its name.
 export function Hotspot({ id, label, marker = [0, 1, 0], children }) {
   const { select, selected } = useContext(SelectContext)
   const focused = selected === id
   const lang = useLang()
   const [hover, setHover] = useState(false)
-  const diamondRef = useRef()
-  useFrame((state, delta) => {
-    const d = diamondRef.current
-    if (!d) return
-    d.rotation.y += delta * (hover ? 1.45 : 0.7)
-    d.position.y = marker[1] + Math.sin(state.clock.elapsedTime * 1.75 + marker[0]) * 0.033
-    const target = hover ? 1.5 : 1
-    d.scale.setScalar(THREE.MathUtils.damp(d.scale.x, target, 10, delta))
+  const [body] = useState(gemMaterial)
+  const [glow] = useState(haloMaterial)
+  const anchor = useRef()
+  const crystal = useRef()
+  const halo = useRef()
+  const grown = useRef(1)
+  useFrame(({ camera, clock, size }, delta) => {
+    const a = anchor.current
+    if (!a) return
+    const { t } = timeState
+    a.parent.matrixWorld.decompose(where, turn, stretch)
+    where.set(...marker).applyMatrix4(a.parent.matrixWorld)
+    // About the same size on screen wherever it hangs: a little smaller far away, never large up close.
+    const away = camera.position.distanceTo(where)
+    const pixel = 2 * away * Math.tan(camera.fov * Math.PI / 360) / size.height
+    const height = THREE.MathUtils.clamp((42 - 1.6 * Math.min(away, 10)) * pixel, 0.05, 0.215)
+    grown.current = THREE.MathUtils.damp(grown.current, hover ? 1.3 : 1, 12, delta)
+    const k = height / GEM * grown.current * Math.abs(2 * t - 1)
+    a.scale.set(k / stretch.x, k / stretch.y, k / stretch.z)
+    a.position.y = marker[1] + Math.sin(clock.elapsedTime * 1.75 + marker[0]) * 0.12 * height / stretch.y
+    crystal.current.rotation.y += delta * (hover ? 1.6 : 0.6)
+    halo.current.quaternion.copy(turn).invert().multiply(camera.quaternion)
     // Preserve the raycast target when the camera flies up to a display.
-    d.material.opacity = THREE.MathUtils.damp(d.material.opacity, focused ? 0 : 0.92, 12, delta)
-    d.material.color.setScalar((hover ? 2.8 : 1.62) + 0.14 * timeState.t)
+    const { opacity, gain } = body.uniforms
+    opacity.value = THREE.MathUtils.damp(opacity.value, focused ? 0 : 0.97, 12, delta)
+    gain.value = THREE.MathUtils.damp(gain.value, (hover ? 2.3 : 1.55) * (1 - 0.36 * t), 12, delta)
+    glow.uniforms.opacity.value = opacity.value
+    glow.uniforms.gain.value = (hover ? 1.1 : 0.55) * (1 - 0.55 * t)
   })
   return (
     <group
@@ -256,14 +316,15 @@ export function Hotspot({ id, label, marker = [0, 1, 0], children }) {
       {children}
       {marker && (
         // after the window's view and glass (renderOrder 1 to 3), which would paint over it
-        <mesh ref={diamondRef} position={marker} geometry={diamond()} renderOrder={4} userData={{ noMerge: true }}>
-          <meshBasicMaterial vertexColors transparent depthWrite={false} opacity={0.92} toneMapped={false} />
-        </mesh>
-      )}
-      {hover && !focused && marker && (
-        <Html position={[marker[0], marker[1] + 0.2, marker[2]]} center style={{ pointerEvents: 'none' }}>
-          <div className="hotspot-label">{HOTSPOT_LABELS[lang][id] ?? label}</div>
-        </Html>
+        <group ref={anchor} position={marker} userData={aside}>
+          <mesh ref={halo} geometry={gemParts().halo} material={glow} renderOrder={4} userData={aside} />
+          <mesh ref={crystal} geometry={gemParts().crystal} material={body} renderOrder={5} userData={aside} />
+          {hover && !focused && (
+            <Html position={[0, 0.2, 0]} center style={{ pointerEvents: 'none' }}>
+              <div className="hotspot-label"><Icon name={id} />{HOTSPOT_LABELS[lang][id] ?? label}</div>
+            </Html>
+          )}
+        </group>
       )}
     </group>
   )

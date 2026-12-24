@@ -4,7 +4,7 @@ import { toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.j
 import { Box, Cyl } from '../primitives'
 import { LAYOUT } from '../layout'
 import { cvTexture } from '../textures'
-import { canvasMap, reflections } from './sideboardFinish'
+import { canvasMap } from './sideboardFinish'
 
 // Millimetres in the same frame as the keyboard. Keep the display aligned
 // with the original screen plane and the Mac clear of the bird's path.
@@ -22,7 +22,6 @@ const brushed = canvasMap(256, 256, g => {
 brushed.wrapS = brushed.wrapT = THREE.RepeatWrapping
 const silver = new THREE.MeshStandardMaterial({
   color: '#eff1f4', map: brushed, roughnessMap: brushed, roughness: 0.43, metalness: 0.53,
-  envMap: reflections, envMapIntensity: 1.45,
 })
 
 function outline(w, h, r, path = new THREE.Shape(), cy = 0) {
@@ -95,13 +94,12 @@ function StudioDisplay() {
       <group position={[0, 516, -300]}>
         <mesh geometry={housing} material={silver} position-z={-19} castShadow receiveShadow />
         <mesh geometry={glass} position-z={-1.75} receiveShadow>
-          <meshPhysicalMaterial color="#090a0d" roughness={0.23} clearcoat={0.75} clearcoatRoughness={0.12}
-            envMap={reflections} envMapIntensity={0.24} />
+          <meshPhysicalMaterial color="#090a0d" roughness={0.23} clearcoat={0.75} clearcoatRoughness={0.12} />
         </mesh>
         <mesh position-z={0.5}>
           <planeGeometry args={[914, 508]} />
-          <meshPhysicalMaterial color="#07090d" roughness={0.44} clearcoat={0.12} clearcoatRoughness={0.34}
-            emissive="#ffffff" emissiveMap={cvTexture()} emissiveIntensity={1.25} />
+          <meshPhysicalMaterial color="#07090d" roughness={0.6} specularIntensity={0.35}
+            emissive="#ffffff" emissiveMap={cvTexture()} emissiveIntensity={0.85} />
         </mesh>
         <Cyl r={5.4} h={0.6} position={[0, 263, 0.3]} rotation-x={Math.PI / 2} color="#233047"
           mat={{ metalness: 0.34, roughness: 0.14 }} castShadow={false} />

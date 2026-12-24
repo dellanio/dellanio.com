@@ -1,6 +1,7 @@
 import React from 'react'
 import { Box, Cyl, Panel, Hotspot } from '../primitives'
-import { tabletTexture, woodTexture } from '../textures'
+import { tabletTexture } from '../textures'
+import { Wood } from '../Wood'
 
 const CAPSULE_COLORS = ['#c0392b', '#2e86c1', '#d4ac0d', '#7d3c98', '#1e8449', '#a04000', '#212f3d', '#b9770e']
 
@@ -10,23 +11,17 @@ export function CapsuleBox(props) {
   const d = 0.2
   return (
     <group {...props}>
-      <Box size={[w, 0.012, d]} position={[0, 0.006, 0]}>
-        <meshStandardMaterial map={woodTexture()} color="#f6d2ad" roughness={0.6} />
-      </Box>
+      <Wood size={[w, 0.012, d]} position={[0, 0.006, 0]} />
       {[
         [[w, 0.07, 0.012], [0, 0.041, d / 2 - 0.006]],
         [[w, 0.07, 0.012], [0, 0.041, -d / 2 + 0.006]],
         [[0.012, 0.07, d], [w / 2 - 0.006, 0.041, 0]],
         [[0.012, 0.07, d], [-w / 2 + 0.006, 0.041, 0]],
       ].map(([size, position], i) => (
-        <Box key={i} size={size} position={position}>
-          <meshStandardMaterial map={woodTexture()} color="#f6d2ad" roughness={0.6} />
-        </Box>
+        <Wood key={i} size={size} position={position} />
       ))}
       <group position={[0, 0.076, -d / 2]} rotation={[-1.9, 0, 0]}>
-        <Box size={[w, 0.012, d]} position={[0, 0, d / 2]}>
-          <meshStandardMaterial map={woodTexture()} color="#f6d2ad" roughness={0.6} />
-        </Box>
+        <Wood size={[w, 0.012, d]} position={[0, 0, d / 2]} />
       </group>
       {Array.from({ length: 4 }, (_, j) =>
         Array.from({ length: 6 }, (_, i) => (

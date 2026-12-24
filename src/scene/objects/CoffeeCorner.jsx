@@ -2,7 +2,7 @@ import React, { useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { useFrame } from '@react-three/fiber'
 import { Model } from '../Model'
-import { Box, Cyl, PhaseLight } from '../primitives'
+import { Box, Cyl } from '../primitives'
 
 // Soft wisp sprite: a blurred blob with ragged density, so overlapping puffs read as vapour.
 function wispTexture() {
@@ -83,12 +83,8 @@ export function Espresso(props) {
   )
 }
 
-// Matte black articulated desk lamp (Blender), switched on.
+// Matte black articulated desk lamp (Blender), switched off: a frosted bulb in its shade.
+const OFF = { lamp_bulb: { color: new THREE.Color('#d9d4c8'), emissive: new THREE.Color(0, 0, 0), roughness: 0.35 } }
 export function DeskLamp(props) {
-  return (
-    <group {...props}>
-      <Model name="deskLamp" />
-      <PhaseLight slot={1} phase="day" position={[0.39, 0.2, 0]} color="#ffcf8a" intensity={0.5} distance={1.4} decay={2} />
-    </group>
-  )
+  return <Model name="deskLamp" materials={OFF} {...props} />
 }

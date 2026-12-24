@@ -118,7 +118,7 @@ function Bird() {
   })
 
   return (
-    <group ref={root} userData={{ noMerge: true }}>
+    <group ref={root} userData={{ noMerge: true, mover: true }}>
       <primitive object={bird} />
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.002, -0.03]} scale={[0.13, 0.26, 1]} renderOrder={1}>
         <planeGeometry />

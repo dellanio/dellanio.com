@@ -10,6 +10,7 @@ import { DeskPeripherals } from './DeskPeripherals'
 import { PencilCup } from './PencilCup'
 import { DeskBooks } from './DeskBooks'
 import { DeskMat, Coaster, UnderDesk } from './DeskFinishes'
+import { surfaceMaps } from '../render/surfaces'
 
 const WOOD = '#6b4226'
 const METAL = '#2b2b2b'
@@ -80,7 +81,31 @@ function omitDisplay(mesh) {
   mesh.visible = false
   mesh.raycast = () => null
 }
+// The planked top, with its own colour and relief drawn over the whole board:
+// the edges carry on from the top, as solid wood does.
+const BOARD = [2.76, 1.4]
+function planks(mesh) {
+  const g = (mesh.geometry = mesh.geometry.clone())
+  g.computeBoundingBox()
+  const { min, max } = g.boundingBox
+  const { position: p, normal: n } = g.attributes
+  const uv = new Float32Array(p.count * 2)
+  for (let i = 0; i < p.count; i++) {
+    const drop = max.y - p.getY(i)
+    uv[i * 2] = (p.getX(i) + n.getX(i) * drop - (min.x + max.x) / 2) / BOARD[0] + 0.5
+    uv[i * 2 + 1] = (p.getZ(i) + n.getZ(i) * drop - (min.z + max.z) / 2) / BOARD[1] + 0.5
+  }
+  g.setAttribute('uv', new THREE.BufferAttribute(uv, 2))
+}
+const board = surfaceMaps('desk')
+const DESK_FINISH = {
+  oak_wood_planks: {
+    map: board.map, normalMap: board.relief, normalScale: new THREE.Vector2(1, 1), roughnessMap: null, metalnessMap: null,
+    color: new THREE.Color('#ffffff'), roughness: 1, metalness: 0, defines: { OFFICE_RELIEF: '', OFFICE_FIBRE: 'vec3(9.0, 420.0, 420.0)' },
+  },
+}
 const DESK_MESHES = {
+  oak_wood_planks: planks,
   aluminium: omitDisplay, monitor_back: omitDisplay, monitor_bezel: omitDisplay, screen: omitDisplay,
 }
 
@@ -89,7 +114,7 @@ export function Desk() {
     <Morph phase="day" {...LAYOUT.desk}>
       {/* the display's top edge is at 1.71: the diamond floats clear of it, even enlarged on hover */}
       <Hotspot id="curriculo" label="Currículo" marker={[0, 1.88, -0.3]}>
-        <Model name="desk" meshes={DESK_MESHES} fallback={<DeskTop />} />
+        <Model name="desk" meshes={DESK_MESHES} materials={DESK_FINISH} fallback={<DeskTop />} />
         <Clutter />
         <UnderDesk />
         <PhaseLight slot={0} phase="day" position={[0, 1.21, -0.06]} color="#b5deff" intensity={0.13} distance={1.1} />
@@ -144,26 +169,53 @@ function appleLogoTexture() {
   return appleLogo
 }
 
+// The chair's net after the photo: a brown-grey elastic weave you can see through.
+let weave
+function netWeave() {
+  if (weave) return weave
+  const c = document.createElement('canvas')
+  c.width = c.height = 64
+  const g = c.getContext('2d')
+  g.fillStyle = '#a8a8a8'
+  g.fillRect(0, 0, 64, 64)
+  for (let i = 0; i < 8; i++) {
+    g.fillStyle = i % 2 ? '#f4f4f4' : '#dcdcdc' // bands across, holes between them
+    g.fillRect(0, i * 8, 64, 5)
+    g.fillStyle = '#5a5a5a'
+    for (let j = 0; j < 8; j++) g.fillRect(j * 8 + (i % 2) * 4, i * 8 + 5, 4, 3)
+  }
+  weave = new THREE.CanvasTexture(c)
+  weave.wrapS = weave.wrapT = THREE.RepeatWrapping
+  weave.repeat.set(55, 55) // 18 mm a tile: the UVs are in metres
+  weave.anisotropy = 8
+  return weave
+}
+const CHAIR = {
+  chair_frame: { color: new THREE.Color('#2f2e2d'), roughness: 0.46 },
+  chair_pad: { color: new THREE.Color('#262524'), roughness: 0.62 },
+  chair_net: { get alphaMap() { return netWeave() }, color: new THREE.Color('#5a4c40'), transparent: true, opacity: 0.94, roughness: 0.7 },
+}
+
 export function OfficeChair() {
   return (
     <Morph phase="day" delay={0.05} {...LAYOUT.chair}>
-      <Model name="officeChair" fallback={<OfficeChairFallback />} />
+      <Model name="officeChair" materials={CHAIR} fallback={<OfficeChairFallback />} />
     </Morph>
   )
 }
 
 // Chunky jute/sisal rug: rows of twisted cords in a herringbone (our own
-// generated colour + normal maps, about 48 cm per tile) inside a cotton binding.
+// generated colour + normal maps, about 72 cm per tile) inside a cotton binding.
 const RUG = [3.8, 2.8]
 // Plain sisal colour until the maps arrive (an unloaded map samples black).
 let jute
 function juteMaterial() {
   if (!jute) {
-    jute = new THREE.MeshPhysicalMaterial({ color: '#b39468', sheen: 0.22, sheenColor: new THREE.Color('#ecd6ac'), roughness: 0.96, normalScale: new THREE.Vector2(0.75, 0.75) })
+    jute = new THREE.MeshPhysicalMaterial({ color: '#b39468', sheen: 0.22, sheenColor: new THREE.Color('#ecd6ac'), roughness: 0.96, normalScale: new THREE.Vector2(1.5, 1.5) })
     const load = (url, key) =>
       new THREE.TextureLoader().load(url, (t) => {
         t.wrapS = t.wrapT = THREE.RepeatWrapping
-        t.repeat.set((RUG[0] - 0.1) / 0.48, (RUG[1] - 0.1) / 0.48)
+        t.repeat.set((RUG[0] - 0.1) / 0.72, (RUG[1] - 0.1) / 0.72)
         t.anisotropy = 8
         if (key === 'map') {
           t.colorSpace = THREE.SRGBColorSpace

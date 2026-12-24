@@ -1,11 +1,12 @@
-import React, { useEffect, useMemo, useRef } from 'react'
+import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Environment, Lightformer, useProgress } from '@react-three/drei'
 import * as THREE from 'three'
 import { timeState, shadowState, lerp, smooth } from './state'
 import { LAYOUT } from './layout'
 import { WINDOW } from './Room'
-import { OfficeTrack } from './objects/OfficeTrack'
+import { TrackLights } from './objects/OfficeTrack'
+import { atlasTile } from './render/spotShadows'
 
 const DAY_BG = new THREE.Color('#e6d6b8')
 const NIGHT_BG = new THREE.Color('#0d0a08')
@@ -15,22 +16,23 @@ const NIGHT_HEMI_SKY = new THREE.Color('#9098d8')
 const WIN_CENTER = [(WINDOW.x0 + WINDOW.x1) / 2, (WINDOW.y0 + WINDOW.y1) / 2]
 // Where the morning sun lands on the floor (just in front of the desk).
 export const SUN_SPOT = [-0.73, 0, 2.42]
+// Irradiance of the direct morning sun, in the scene's own units.
+const SUN = 7.5
 // The reading corner's armchair (lounge position): warm side light lands here.
 const ARMCHAIR = [-1.33, 0.45, -0.97]
+// Mouth of the picture light over the bar's sign (NightWall.jsx).
+const SIGN_LAMP = [LAYOUT.nightSign.position[0], LAYOUT.nightSign.position[1] + 0.405, LAYOUT.nightSign.position[2] + 0.2]
 
 // Parallel rays through the actual opening. The walls, sash bars and
 // shutters form the mask, so the shadows also line up on raised surfaces.
-// Night: warm lamp over the pool table, fluorescent tube over the bar.
+// Night: warm lamp over the pool table and a picture light on the sign; the
+// fluorescent tube over the bar never moves, so it lives in the traced light.
 export function Lighting({ low }) {
-  const practical = useRef()
   const windowSun = useRef()
   const hemi = useRef()
   const poolLamp = useRef()
-  const barTube = useRef()
-  const shelfGlow = useRef()
-  const fill = useRef()
   const ambient = useRef()
-  const armchairGlow = useRef()
+  const cornerLamp = useRef()
   const { scene } = useThree()
   if (!scene.background) scene.background = DAY_BG.clone()
 
@@ -47,11 +49,14 @@ export function Lighting({ low }) {
   const settle = useRef(0)
   const revision = useRef(-1)
 
-  const armchairTarget = useMemo(() => {
-    const o = new THREE.Object3D()
-    o.position.set(...ARMCHAIR)
-    return o
-  }, [])
+  // Tiles 0 to 3 of the shared spot shadow map belong to the ceiling track.
+  useLayoutEffect(() => {
+    const tile = low ? 512 : 1024
+    const release = [atlasTile(cornerLamp.current, 4, tile), atlasTile(poolLamp.current, 5, tile)]
+    return () => release.forEach((done) => done())
+  }, [low])
+
+  const cornerTarget = useMemo(() => new THREE.Object3D(), [])
 
   // The pool and the pegboard are never lit together. Share the cached
   // spot shadow map and switch targets only when both lights have faded.
@@ -63,37 +68,45 @@ export function Lighting({ low }) {
     return o
   }, [])
 
+  const waited = useRef(0)
   useFrame((_, delta) => {
     if (timeState.t !== timeState.target) settle.current = 3
     const step = Math.min(0.1, delta) * 0.45
     const d = timeState.target - timeState.t
-    timeState.t += Math.abs(d) < step ? d : Math.sign(d) * step
+    // The first visit to the other room waits for its materials, up to a limit
+    // for slow connections (the furniture then arrives when it can).
+    const held = d !== 0 && !timeState.ready[timeState.target > 0.5 ? 'night' : 'day'] && waited.current < 15
+    waited.current = held ? waited.current + Math.min(0.1, delta) : d === 0 ? 0 : waited.current
+    if (!held) timeState.t += Math.abs(d) < step ? d : Math.sign(d) * step
     const t = timeState.t
     const day = 1 - smooth(t * 2)
     const night = smooth(t * 2 - 1)
-
-    // Reuse the same light slot across modes to avoid a shader recompile.
-    const lamp = practical.current
-    if (t < 0.5) {
-      lamp.position.set(1.85, 2.04, -3.22)
-      lamp.color.set('#fff5e9')
-      lamp.intensity = 5.8 * day
-    } else {
-      lamp.position.set(3.19, 0.81, 0.65)
-      lamp.color.set('#ffc381')
-      lamp.intensity = 1.05 * night
-    }
-    windowSun.current.intensity = 5.6 * day
-    armchairGlow.current.intensity = 21 * day
+    // With the traced light loaded a room needs its real lamps only; until then
+    // a plain sky and ambient stand in for everything they bounce.
+    windowSun.current.intensity = SUN * day
     hemi.current.intensity = lerp(0.29, 0.72, 1 - t)
     hemi.current.color.lerpColors(DAY_HEMI_SKY, NIGHT_HEMI_SKY, t)
     ambient.current.intensity = lerp(0.068, 0.15, 1 - t)
-    scene.environmentIntensity = lerp(0.215, 0.43, 1 - t)
+    // Each of these two lamps serves one fixture by day and another by night.
+    const corner = cornerLamp.current
+    if (t < 0.5) {
+      corner.position.set(ARMCHAIR[0] + 1.9, 2.1, ARMCHAIR[2] + 0.15)
+      cornerTarget.position.set(...ARMCHAIR)
+      corner.color.set('#ffd9a8')
+      corner.angle = 0.55
+      corner.intensity = 5 * day
+    } else {
+      corner.position.set(...SIGN_LAMP)
+      cornerTarget.position.set(SIGN_LAMP[0], SIGN_LAMP[1] - 1, SIGN_LAMP[2] - 0.36)
+      corner.color.set('#ffc583')
+      corner.angle = 1.12
+      corner.intensity = 1.5 * night
+    }
     const spot = poolLamp.current
     if (t < 0.5) {
       spot.position.set(-0.055, 2.35, -2.82)
       spotTarget.position.set(...LAYOUT.pegboard.position)
-      spot.intensity = 6.8 * day
+      spot.intensity = 3 * day
       spot.angle = 0.78
       spot.shadow.normalBias = 0.001
     } else {
@@ -103,15 +116,12 @@ export function Lighting({ low }) {
       spot.angle = 0.94
       spot.shadow.normalBias = 0.004
     }
-    barTube.current.intensity = 5.2 * night
-    shelfGlow.current.intensity = 1.65 * night
-    fill.current.intensity = 6.3 * night
     scene.background.lerpColors(DAY_BG, NIGHT_BG, t)
 
     const changing = shadowFrames.current++ < 3 || settle.current > 0 || revision.current !== shadowState.revision
     if (settle.current > 0) settle.current--
     revision.current = shadowState.revision
-    for (const light of [windowSun.current, armchairGlow.current, poolLamp.current]) {
+    for (const light of [windowSun.current, cornerLamp.current, poolLamp.current]) {
       light.shadow.autoUpdate = false
       if (changing && light.intensity > 0) light.shadow.needsUpdate = true
     }
@@ -135,24 +145,20 @@ export function Lighting({ low }) {
       </Environment>
       <hemisphereLight ref={hemi} args={['#fff4e5', '#8a6a4a', 1.0]} />
       <ambientLight ref={ambient} color="#ffe9c8" intensity={0.35} />
-      <pointLight ref={practical} distance={5} decay={2} />
-      <OfficeTrack />
+      <TrackLights />
 
       <primitive object={sunTarget} />
-      {/* soft afternoon light raking across the cream armchair, as in the
-          office reference: wide penumbra, its shadow drawn once like the others */}
-      <primitive object={armchairTarget} />
+      {/* by day the reading corner's lamp, raking across the cream armchair; by
+          night the brass picture light over the bar's sign */}
+      <primitive object={cornerTarget} />
       <spotLight
-        ref={armchairGlow}
-        position={[ARMCHAIR[0] + 1.9, 2.1, ARMCHAIR[2] + 0.15]}
-        target={armchairTarget}
-        angle={0.55}
+        ref={cornerLamp}
+        target={cornerTarget}
         penumbra={1}
         decay={1.6}
         distance={5}
-        color="#ffd9a8"
         castShadow
-        shadow-mapSize={[512, 512]}
+        shadow-camera-near={0.05}
         shadow-bias={-0.0004}
         shadow-normalBias={0.03}
       />
@@ -176,7 +182,7 @@ export function Lighting({ low }) {
 
       <primitive object={spotTarget} />
       <spotLight
-        key={`lamp-${low}`}
+        name="PoolLight"
         ref={poolLamp}
         position={[0, 2.15, 0]}
         angle={0.94}
@@ -185,17 +191,12 @@ export function Lighting({ low }) {
         distance={3.5}
         shadow-camera-near={0.35}
         castShadow
-        shadow-mapSize={low ? [512, 512] : [1024, 1024]}
         // small offsets: a normal bias bigger than a ball (2.75 cm) pushed and
         // shrank the balls' shadows into detached crescents
         shadow-bias={-0.0003}
         shadow-normalBias={0.004}
         target={spotTarget}
       />
-      <pointLight ref={barTube} position={[3.68, 2.72, 0.2]} color="#ffdfae" distance={4.8} />
-      {/* the warm tube over the bottles lights just its own corner */}
-      <pointLight ref={shelfGlow} position={[4.2, 2.95, 0.75]} color="#ffc27a" distance={2.2} decay={2} />
-      <pointLight ref={fill} position={[-0.5, 2.5, -2.72]} color="#ffbd78" distance={4.8} />
     </>
   )
 }

@@ -169,7 +169,7 @@ function AimGuides() {
     }
   })
   return (
-    <group userData={{ noMerge: true }}>
+    <group userData={{ noMerge: true, noBake: true }}>
       <group ref={cue}>
         {/* tip at the local origin side, the butt away from the ball; tilted up like a real stroke */}
         <group rotation={[0, 0, -0.06]}>
@@ -340,7 +340,7 @@ export function Pool3D() {
     }
   })
   return (
-    <group ref={root} userData={{ noMerge: true }}>
+    <group ref={root} userData={{ noMerge: true, noBake: true }}>
       <Balls />
       <AimGuides />
       {playing && <Controls root={root} />}

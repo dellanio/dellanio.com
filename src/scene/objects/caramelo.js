@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { smooth } from '../state.js'
+import { combFur, EYES, growFur, skin } from './fur.js'
 
 // The jaw rests on the forepaws. Follow the connected surface from the
 // nose, cutting at the shoulders, rather than lifting everything in front.
@@ -57,26 +58,30 @@ function headWeights(geometry) {
 
 const pivot = new THREE.Vector3(-0.229, 0.131, 0.216)
 const base = new THREE.Vector3(-0.235, 0.13, 0.073)
-const eyeShape = new THREE.SphereGeometry(1, 16, 10)
-const iris = new THREE.MeshPhysicalMaterial({
-  color: '#391b0b', roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.07,
-})
-const catchlight = new THREE.MeshBasicMaterial({ color: '#ffdfac' })
+const eyeShape = new THREE.SphereGeometry(1, 24, 16)
+const iris = new THREE.MeshPhysicalMaterial({ color: '#4a2410', roughness: 0.12 })
+const pupil = new THREE.MeshStandardMaterial({ color: '#060302', roughness: 0.1 })
+const rim = new THREE.MeshStandardMaterial({ color: '#160c07', roughness: 0.55 })
+const catchlight = new THREE.MeshBasicMaterial({ color: '#cdb893' })
 
+// The scan sleeps, so the open eyes are set over its shut lids: a dark rim, a
+// brown iris and a wide pupil, drooping a little at the outer corner.
 function eyes(head) {
-  return [
-    [-0.251, 0.105, 0.318, -0.26],
-    [-0.175, 0.115, 0.311, 0.67],
-  ].map(([x, y, z, yaw]) => {
+  return [[-0.26, 1], [0.67, -1]].map(([yaw, side], i) => {
     const lid = new THREE.Group()
-    lid.position.set(x, y, z).sub(pivot)
-    lid.rotation.set(-0.13, yaw, 0.115, 'YXZ')
-    const eye = new THREE.Mesh(eyeShape, iris)
-    eye.scale.set(0.014, 0.0085, 0.007)
-    const glint = new THREE.Mesh(eyeShape, catchlight)
-    glint.position.set(-0.0035, 0.0022, 0.0065)
-    glint.scale.setScalar(0.00135)
-    lid.add(eye, glint)
+    lid.position.copy(EYES[i]).sub(pivot)
+    lid.rotation.set(-0.2, yaw, 0.115 + 0.13 * side, 'YXZ')
+    const part = (material, size, at = [0, 0, 0]) => {
+      const m = new THREE.Mesh(eyeShape, material)
+      m.scale.set(...size)
+      m.position.set(...at)
+      m.userData.noBake = true
+      lid.add(m)
+    }
+    part(rim, [0.0152, 0.0112, 0.0068])
+    part(iris, [0.0118, 0.0092, 0.0088])
+    part(pupil, [0.0062, 0.0062, 0.0046], [0, 0.0004, 0.0052])
+    part(catchlight, [0.0011, 0.0011, 0.0008], [-0.003, 0.0034, 0.0086])
     lid.visible = false
     head.add(lid)
     return lid
@@ -84,14 +89,16 @@ function eyes(head) {
 }
 
 // Bind a private copy so the cached GLB and its breath shape stay intact.
-export function rigCaramelo(source) {
+export function rigCaramelo(source, furry) {
   const geometry = source.geometry.clone()
   headWeights(geometry)
+  combFur(geometry)
   const coat = source.material.clone()
   coat.metalness = 0
   coat.roughnessMap = null
   coat.roughness = 0.9
-  coat.color.multiplyScalar(1.22)
+  coat.color.setRGB(1.12, 1.52, 2.4) // the lamps are warm already
+  skin(coat, furry)
   const dog = new THREE.SkinnedMesh(geometry, coat)
   dog.name = 'Caramelo'
   dog.castShadow = dog.receiveShadow = true
@@ -114,10 +121,11 @@ export function rigCaramelo(source) {
   // Include the raised head when the sleeping silhouette leaves the frustum.
   dog.computeBoundingSphere()
   dog.boundingSphere.radius += 0.18
+  if (furry) growFur(dog)
 
-  function pose(lift, turn, nod, open, sway = 0) {
+  function pose(lift, turn, nod, open, sway = 0, tilt = 0) {
     neck.rotation.x = -0.88 * lift
-    head.rotation.set(0.49 * lift + nod, turn, -0.11 * lift - turn * 0.14, 'XYZ')
+    head.rotation.set(0.49 * lift + nod, turn, -0.11 * lift - turn * 0.14 + tilt, 'XYZ')
     ears[0].rotation.z = 0.31 * lift + sway
     ears[1].rotation.z = -0.14 * lift + sway
     for (const lid of lids) {
@@ -128,17 +136,31 @@ export function rigCaramelo(source) {
   return { dog, pose }
 }
 
-export const lookDuration = 6.4
-export function lookAround(pose, t, direction) {
+// Awake he lies with his head up, looking round and blinking; every so often
+// he puts it down on his paws and dozes. Time runs in seconds from waking.
+const AWAKE = 52, DOZE = 19
+export const cycle = AWAKE + DOZE
+export const wakeAt = AWAKE + DOZE - 2.1 // where a click takes a sleeping dog
+export const asleep = (t) => t > AWAKE + 1.2 && t < wakeAt
+const GLANCES = [[0, 0, 0], [5, 0.3, 0.03], [10.5, -0.22, -0.02], [17, 0.02, 0.05], [24, -0.34, 0.02], [29, 0.12, -0.03], [36, 0.3, 0.06], [42, 0, 0.01], [AWAKE, 0, 0.04]]
+export function live(pose, t, attention) {
   const ramp = (start, end) => smooth((t - start) / (end - start))
-  const lift = ramp(0.22, 1.57) - ramp(4.78, 6.24)
-  const turn = direction * (0.31 * (ramp(1.24, 2.18) - ramp(2.7, 3.94))
-    - 0.35 * (ramp(2.7, 3.94) - ramp(4.49, 5.47)))
-  const nod = 0.052 * (ramp(1.63, 2.32) - ramp(2.76, 3.6))
-    - 0.062 * (ramp(3.61, 4.22) - ramp(4.48, 5.15))
-  const blink = ramp(2.79, 2.89) - ramp(2.89, 3.05)
-  const open = (ramp(0, 0.46) - ramp(5.28, 6.02)) * (1 - blink)
-  const sway = 0.1 * direction * (ramp(1.35, 1.94) - ramp(1.94, 2.45)
-    - ramp(2.8, 3.63) + ramp(3.63, 4.19))
-  pose(lift, turn, nod, open, sway)
+  const down = ramp(AWAKE, AWAKE + 3.2) * (1 - ramp(cycle - 2, cycle))
+  let turn = 0, nod = 0
+  for (let i = 0; i < GLANCES.length - 1; i++) {
+    const [at, a, b] = GLANCES[i], [next, c, d] = GLANCES[i + 1]
+    if (t < at || t > next) continue
+    const k = smooth((t - at) / 1.3)
+    const [, a0, b0] = GLANCES[Math.max(i - 1, 0)]
+    turn = a0 + (a - a0) * k
+    nod = b0 + (b - b0) * k
+    if (i === GLANCES.length - 2) { turn = a + (c - a) * k; nod = b + (d - b) * k }
+  }
+  let blink = 0
+  for (const [every, shift] of [[4.7, 1.3], [7.9, 3.1]]) blink = Math.max(blink, 1 - Math.abs(((t + shift) % every) - 0.11) / 0.11)
+  const drowsy = ramp(AWAKE - 5, AWAKE + 1.6) * (1 - ramp(cycle - 2.1, cycle - 1.5))
+  const open = (1 - Math.max(0, blink)) * (1 - drowsy) * 0.92
+  const twitch = Math.exp(-(((t % 13.7) - 6) ** 2) * 9) * 0.12
+  // `attention` (1 fading to 0) after a click: he lifts his head and tilts it at you
+  pose((0.74 + 0.2 * attention) * (1 - down), (turn * (1 - attention)) * (1 - down), (nod - 0.05 * attention) * (1 - down), Math.max(open, attention * (1 - drowsy)), twitch + 0.1 * attention, 0.2 * attention)
 }

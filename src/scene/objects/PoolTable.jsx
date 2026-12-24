@@ -47,6 +47,8 @@ const CLOTH = {
   felt: {
     map: baizeTexture(), color: new THREE.Color('#14633e'), roughness: 0.98, metalness: 0, flatShading: true,
     bumpMap: cloth, bumpScale: 0.0009, sheen: 0.24, sheenColor: new THREE.Color('#5f9e85'), sheenRoughness: 0.84,
+    // its bounce, spread over the light volume's cells, would dye the wood round it
+    userData: { bounce: 0.3 },
   },
 }
 
@@ -78,7 +80,7 @@ const TABLE_MESHES = { brass: trimPocketRims }
 export function PoolTable() {
   const { playing } = usePool()
   return (
-    <Morph phase="night" {...LAYOUT.pool}>
+    <Morph phase="night" {...LAYOUT.pool} userData={{ noMerge: true, morph: true, noProbe: true }}>
       <Hotspot id="sinuca" label="Jogar sinuca 🎱" marker={playing ? null : [0, 1.3, 0]}>
         <Model name="poolTable" materials={CLOTH} meshes={TABLE_MESHES} fallback={<Table />} />
       </Hotspot>
@@ -95,12 +97,12 @@ export function PoolLamp() {
       <DustMotes position={[0, -0.72, 0]} count={48} scale={[1.6, 0.96, 0.85]} size={0.96} opacity={0.36} speed={0.38} />
       <Box radius={0.04} size={[1.7, 0.14, 0.38]} color="#151515" mat={{ roughness: 0.4, metalness: 0.3 }} />
       <Box size={[1.61, 0.012, 0.325]} position={[0, -0.068, 0]} shadows={false}>
-        <meshBasicMaterial color={[3.1, 2.35, 1.23]} />
+        <meshBasicMaterial color={[3.1, 2.35, 1.23]} userData={{ lamp: true }} />
       </Box>
       {[-0.55, 0, 0.55].map((x) => (
         <mesh key={x} position={[x, -0.09, 0]} rotation={[Math.PI / 2, 0, 0]}>
           <planeGeometry args={[0.45, 0.26]} />
-          <meshBasicMaterial color={[1.9, 1.75, 1.45]} toneMapped={false} />
+          <meshBasicMaterial color={[1.9, 1.75, 1.45]} toneMapped={false} userData={{ lamp: true }} />
         </mesh>
       ))}
       {[-0.7, 0.7].map((x) => (

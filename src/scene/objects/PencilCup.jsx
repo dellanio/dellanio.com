@@ -2,11 +2,10 @@ import React from 'react'
 import * as THREE from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { LAYOUT } from '../layout'
-import { canvasMap, reflections } from './sideboardFinish'
+import { canvasMap } from './sideboardFinish'
 
 // Model in millimetres, compensating for the desk's non-uniform scale.
 const scale = LAYOUT.desk.scale.map((s) => 0.001 / s)
-const finish = { envMap: reflections, envMapIntensity: 1.65 }
 
 // A seamless diamond weave on an open, tapered wall. The mipmaps average
 // the fine wires in the room view without adding thousands of thin triangles.
@@ -141,18 +140,18 @@ export function PencilCup(props) {
         <meshBasicMaterial map={contact} transparent depthWrite={false} />
       </mesh>
       <mesh geometry={frame} castShadow receiveShadow>
-        <meshStandardMaterial {...finish} color="#4c535c" roughness={0.29} metalness={0.49} />
+        <meshStandardMaterial color="#4c535c" roughness={0.29} metalness={0.49} />
       </mesh>
       <mesh position={[0, 50, 0]} receiveShadow>
         <cylinderGeometry args={[42.7, 37, 82, 64, 1, true]} />
-        <meshStandardMaterial {...finish} map={weave} transparent depthWrite={false} side={THREE.DoubleSide} roughness={0.46} metalness={0.33} />
+        <meshStandardMaterial map={weave} transparent depthWrite={false} side={THREE.DoubleSide} roughness={0.46} metalness={0.33} />
       </mesh>
       <group rotation-y={-0.94}>
         <mesh geometry={tools} castShadow receiveShadow>
-          <meshStandardMaterial {...finish} vertexColors roughness={0.49} />
+          <meshStandardMaterial vertexColors roughness={0.49} />
         </mesh>
         <mesh geometry={trim} castShadow receiveShadow>
-          <meshStandardMaterial {...finish} envMapIntensity={2.6} vertexColors roughness={0.25} metalness={0.67} />
+          <meshStandardMaterial vertexColors roughness={0.25} metalness={0.67} />
         </mesh>
       </group>
     </group>

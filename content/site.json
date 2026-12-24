@@ -430,11 +430,11 @@
       "sobre": "Sobre",
       "contato": "Contato",
       "templates": "Templates",
-      "games": "Games 🎮",
-      "sinuca": "Jogar sinuca 🎱",
+      "games": "Games",
+      "sinuca": "Jogar sinuca",
       "cardapio": "Cardápio de serviços",
       "tv": "TV de tubo",
-      "fliperama": "Fliperama 🕹️",
+      "fliperama": "Fliperama",
       "mesa": "Senta aí"
     },
     "en": {
@@ -443,11 +443,11 @@
       "sobre": "About",
       "contato": "Contact",
       "templates": "Templates",
-      "games": "Games 🎮",
-      "sinuca": "Play pool 🎱",
+      "games": "Games",
+      "sinuca": "Play pool",
       "cardapio": "Services menu",
       "tv": "Retro TV",
-      "fliperama": "Arcade 🕹️",
+      "fliperama": "Arcade",
       "mesa": "Pull up a chair"
     }
   },

@@ -1,6 +1,8 @@
 // Shared, mutable day/night progress read inside useFrame (no re-renders).
 // t = 0 is full day, t = 1 is full night; t eases toward target.
-export const timeState = { t: 0, target: 0 }
+// `ready` says which rooms have their materials built: the switch waits for the
+// one it goes to with the scene still moving, instead of freezing half-way.
+export const timeState = { t: 0, target: 0, ready: { day: false, night: false } }
 
 // Shadow maps are only redrawn when something moves. Anything that moves a
 // shadow caster under the pool lamp (balls, cue) asks for a few redraws here.

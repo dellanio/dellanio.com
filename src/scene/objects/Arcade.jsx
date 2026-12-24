@@ -5,6 +5,7 @@ import { Morph, Hotspot, PhaseLight } from '../primitives'
 import { timeState } from '../state'
 import { LAYOUT } from '../layout'
 import { Model } from '../Model'
+import { bindOffice } from '../render/shading'
 
 // Upright arcade cabinet (Meshy, from the owner's reference with the screen
 // blanked). The screen is a canvas running an attract mode of our own: a
@@ -129,6 +130,7 @@ function ArcadeScreen() {
 const cabinet = {
   Material_0: {
     onBeforeCompile(shader) {
+      bindOffice(shader)
       shader.vertexShader = 'varying vec3 vCabinet;\n' + shader.vertexShader.replace(
         '#include <begin_vertex>', '#include <begin_vertex>\nvCabinet = position;')
       shader.fragmentShader = 'varying vec3 vCabinet;\n' + shader.fragmentShader.replace(

@@ -72,7 +72,7 @@ function weave(file, srgb = false) {
 const moss = new THREE.MeshPhysicalMaterial({
   color: '#3c6957', roughness: 0.91,
   map: weave('boucle_detail.jpg', true), normalMap: weave('boucle_normal.jpg'),
-  normalScale: new THREE.Vector2(0.83, 0.83),
+  normalScale: new THREE.Vector2(1.4, 1.4),
   sheen: 0.48, sheenColor: new THREE.Color('#b8bc90'), sheenRoughness: 0.84,
 })
 

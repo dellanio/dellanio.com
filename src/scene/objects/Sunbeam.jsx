@@ -187,7 +187,8 @@ export function Sunbeam() {
 
   return (
     <Morph phase="day" delay={0.0}>
-      <mesh geometry={geometry} material={material} position={position} quaternion={quaternion} scale={[1, 1, 0.5]} renderOrder={2} userData={{ noMerge: true }} />
+      {/* the other tiers light the air itself (render/pipeline.js) */}
+      {low && <mesh geometry={geometry} material={material} position={position} quaternion={quaternion} scale={[1, 1, 0.5]} renderOrder={2} userData={{ noMerge: true }} />}
       <DustMotes position={mid} count={low ? 30 : 70} scale={[2.2, 2.2, 3.2]} size={2.2} speed={0.25} opacity={0.6} color="#fff1cf" noise={0.6} />
     </Morph>
   )

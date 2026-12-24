@@ -3,12 +3,12 @@ import * as THREE from 'three'
 import { Box, Cyl, Hotspot, Morph } from '../primitives'
 import { LAYOUT } from '../layout'
 import { sketchTexture } from '../textures'
-import { canvasMap, reflections } from './sideboardFinish'
+import { canvasMap } from './sideboardFinish'
 
-const chrome = { color: '#d5d2cb', metalness: 0.83, roughness: 0.28, envMap: reflections }
-const black = { color: '#27292e', metalness: 0.42, roughness: 0.48, envMap: reflections }
-const graphite = { color: '#42454c', metalness: 0.53, roughness: 0.31, envMap: reflections }
-const leather = { color: '#28292e', roughness: 0.64, envMap: reflections }
+const chrome = { color: '#d5d2cb', metalness: 0.83, roughness: 0.28 }
+const black = { color: '#27292e', metalness: 0.42, roughness: 0.48 }
+const graphite = { color: '#42454c', metalness: 0.53, roughness: 0.31 }
+const leather = { color: '#28292e', roughness: 0.64 }
 const face = [Math.PI / 2, 0, 0]
 const sides = [-1, 1]
 const red = '#db3028'
@@ -352,7 +352,7 @@ const flecks = canvasMap(256, 256, g => {
 })
 
 function Notebook() {
-  const cover = { color: '#304871', map: flecks, roughness: 0.76, envMap: reflections }
+  const cover = { color: '#304871', map: flecks, roughness: 0.76 }
   return (
     <group position={[0.21, -0.42, 0]}>
       <Shade w={0.245} h={0.32} position={[-0.008, -0.013, 0.001]} opacity={0.46} />
@@ -425,7 +425,7 @@ function Shelf() {
       {sides.map(s => <Cyl key={s} r={0.006} h={0.005} rotation={face} mat={chrome} position={[s * 0.12, 0.06, 0.009]} />)}
       <Succulent />
       <group position={[0.076, 0, 0.077]}>
-        <Cyl r={0.048} rTop={0.051} h={0.108} position={[0, 0.054, 0]} mat={{ map: glaze, roughness: 0.24, envMap: reflections }} />
+        <Cyl r={0.048} rTop={0.051} h={0.108} position={[0, 0.054, 0]} mat={{ map: glaze, roughness: 0.24 }} />
         <Cyl r={0.047} h={0.002} position={[0, 0.108, 0]} mat={black} />
         <mesh position={[0, 0.109, 0]} rotation={face} castShadow>
           <torusGeometry args={[0.049, 0.003, 8, 32]} />

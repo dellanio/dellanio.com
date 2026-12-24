@@ -194,7 +194,7 @@ export function Tv() {
         {[-0.26, 0.26].map(x => (
           <Cyl key={x} r={0.019} h={0.79} position={[x, 0.757, -0.07]} color={black} />
         ))}
-        <PhaseLight slot={2} phase="night" position={[0, 0.1, -0.42]} color="#56ee99" intensity={2.3} distance={4.2} />
+        <PhaseLight slot={2} phase="night" position={[0, 0.1, -0.42]} color="#7df0ae" intensity={1.2} distance={4.2} />
       </Hotspot>
     </Morph>
   )

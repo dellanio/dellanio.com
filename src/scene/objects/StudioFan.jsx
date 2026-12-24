@@ -5,14 +5,13 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import { LAYOUT } from '../layout'
 import { Morph } from '../primitives'
 import { timeState, lerp } from '../state'
-import { reflections } from './sideboardFinish'
 
 // 78 cm cage, including the rolled rim. The spindle points along local Z.
 const iron = new THREE.MeshStandardMaterial({
-  color: '#403e39', metalness: 0.57, roughness: 0.52, envMap: reflections, envMapIntensity: 1.3,
+  color: '#403e39', metalness: 0.57, roughness: 0.52,
 })
 const brass = new THREE.MeshStandardMaterial({
-  color: '#e0af64', metalness: 0.76, roughness: 0.34, envMap: reflections, envMapIntensity: 1.6,
+  color: '#e0af64', metalness: 0.76, roughness: 0.34,
 })
 const axial = (r, h, z) => new THREE.CylinderGeometry(r, r, h, 28).rotateX(Math.PI / 2).translate(0, 0, z)
 const ring = (r, gauge, z) => new THREE.TorusGeometry(r, gauge, 4, 56).translate(0, 0, z)
@@ -51,7 +50,7 @@ export function StudioFan() {
   return (
     <Morph phase="day" delay={0.04} {...LAYOUT.dayFan}>
       <mesh geometry={bracket} material={iron} castShadow receiveShadow />
-      <group ref={head} position={[0, 0, 0.19]} rotation-x={0.14} userData={{ noMerge: true }}>
+      <group ref={head} position={[0, 0, 0.19]} rotation-x={0.14} userData={{ noMerge: true, mover: true }}>
         <group position-z={0.156}>
           <mesh geometry={guard} material={iron} castShadow receiveShadow />
           <mesh geometry={trim} material={brass} receiveShadow />

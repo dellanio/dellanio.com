@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react'
 import { BALL_COLORS, groupLabel, playerName } from './pool'
 import { tr, useLang } from '../i18n'
 import { usePool, restart } from './store'
+import { Icon } from '../Icon'
 
 // Scoreboard over the 3D table: players, groups, messages and the power meter.
 // The table itself is played in the scene (Pool3D.jsx).
@@ -35,7 +36,7 @@ export function PoolGame({ onExit }) {
         <div className="pool-players">
           {[0, 1].map((i) => (
             <div key={i} className={`pool-player ${g.current === i && g.phase !== 'over' ? 'turn' : ''}`}>
-              <strong>{i === 1 ? '🤖 ' : ''}{playerName(i)}</strong>
+              <strong>{i === 1 && <Icon name="bot" />}{playerName(i)}</strong>
               <span>{g.groups[i] ? groupLabel(g.groups[i]) : tr('mesa aberta', 'open table')}</span>
               {g.groups[i] && <BallsRow g={g} group={g.groups[i]} />}
             </div>

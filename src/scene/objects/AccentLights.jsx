@@ -1,10 +1,10 @@
 import React from 'react'
 import * as THREE from 'three'
 import { Box, Cyl, Morph, PhaseLight } from '../primitives'
-import { canvasMap, reflections } from './sideboardFinish'
+import { canvasMap } from './sideboardFinish'
 
 // Round the falloff around all four corners so no rectangular cutoff is
-// visible when the camera flies right up to the menu or portfolio.
+// visible when the camera flies right up to the portfolio.
 function halo(width, height) {
   const pad = 0.24
   const w = width + 2 * pad, h = height + 2 * pad
@@ -19,7 +19,6 @@ function halo(width, height) {
 }
 const halos = {
   portfolio: halo(2.56, 1.32),
-  menu: halo(1.5, 1.26),
   books: halo(1.14, 0.08),
   bottles: halo(1.31, 0.08),
 }
@@ -29,7 +28,7 @@ const halos = {
 export function Backlight({ fixture }) {
   const { size, map } = halos[fixture]
   const shelf = fixture === 'books' || fixture === 'bottles'
-  const night = fixture === 'menu' || fixture === 'bottles'
+  const night = fixture === 'bottles'
   return (
     <>
       <mesh position={shelf ? [0, 1.54, -0.138] : [0, 0, -0.012]} raycast={() => null}>
@@ -42,12 +41,13 @@ export function Backlight({ fixture }) {
           <meshBasicMaterial color={[2.45, 1.61, 0.74]} />
         </Box>
       )}
+      {night && <object3D position={[0, 1.515, -0.06]} userData={{ strip: { length: size[0] - 0.5, power: [0.34, 0.2, 0.08] } }} />}
     </>
   )
 }
 
-const enamel = { roughness: 0.54, metalness: 0.56, envMap: reflections }
-const brass = { roughness: 0.32, metalness: 0.73, envMap: reflections, envMapIntensity: 1.45 }
+const enamel = { roughness: 0.54, metalness: 0.56 }
+const brass = { roughness: 0.32, metalness: 0.73 }
 const neck = new THREE.CatmullRomCurve3([
   [0, 1, 0], [0, 1.26, 0], [0.008, 1.37, 0.025], [0.04, 1.43, 0.12], [0.071, 1.45, 0.216],
 ].map(p => new THREE.Vector3(...p)))

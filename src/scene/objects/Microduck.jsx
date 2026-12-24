@@ -2,7 +2,7 @@ import React from 'react'
 import * as THREE from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { mergeGeometries, toCreasedNormals } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { canvasMap, reflections } from './sideboardFinish'
+import { canvasMap } from './sideboardFinish'
 
 // Original display model based on the blue Microduck at
 // https://www.pollen-robotics.com/microduck/ (local +Z faces the room).
@@ -211,7 +211,7 @@ export function Microduck(props) {
     <group {...props} scale={0.001}>
       {pieces.map(({ geometry, finish }) => (
         <mesh key={finish.color} geometry={geometry} castShadow receiveShadow>
-          <meshStandardMaterial {...finish} envMap={reflections} envMapIntensity={2} />
+          <meshStandardMaterial {...finish} />
         </mesh>
       ))}
       {[-48, 48].map((x) => (
