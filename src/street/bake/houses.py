@@ -803,6 +803,69 @@ def ridged(k, x0, x1, eave, ridge, foot, base, mat='wall_side'):
         k.grid(mat, g[::turn])
 
 
+def fanlight(k, mat, c, y, r, left, right, z=-0.1, thick=0.04, lobes=5):
+    """The half round window over a door: two quarters of glass behind ribs that open like a fan, each lobe with a round end.
+    Returns the hole to leave in the board."""
+    for m, a, b in ((right, 0, 90), (left, 90, 180)):
+        k.wall(m, np.vstack([[(c, y)], arc(c, y, r, a, b, 8)]), z=z - thick, cell=0.5)
+    at = lambda deg, q: (c + q * math.cos(math.radians(deg)), y + q * math.sin(math.radians(deg)), z - 0.018)
+    wide = 180 / lobes
+    for i in range(1, lobes):
+        k.tube(mat, [at(i * wide, r * 0.1), at(i * wide, r * 0.62)], 0.014, 4)
+    for i in range(lobes):
+        k.tube(mat, [at((i + q) * wide, r * (0.6 + 0.35 * math.sin(math.pi * q))) for q in np.linspace(0, 1, 7)], 0.013, 4)
+    k.ball(mat, (c, y, z - 0.02), (r * 0.16, r * 0.16, 0.02), 8, 4)
+    return arc(c, y, r, 0, 180, 16)
+
+
+def archivolt(k, mat, c, foot, spring, half, jamb, impost, z=0.05, wide=0.2):
+    """A round arch on two flat jambs, with a small moulding where one meets the other."""
+    k.mould(mat, tails(opening(c, foot, spring, half, half, 16)[1:-1], 0.05), [(0, 0), (0, z), (0.03, z + 0.015), (wide - 0.07, z + 0.015), (wide - 0.06, z + 0.04), (wide, z + 0.04), (wide, 0)], caps=False)
+    for s in (-1, 1):
+        x0, x1 = sorted((c + s * half, c + s * jamb))
+        k.block(mat, (x0, foot, 0), (x1, spring - 0.1, z), skip='z- y- y+', cell=0.5)
+        x0, x1 = sorted((c + s * (half - 0.0), c + s * impost))
+        k.mould(mat, [(x0, spring - 0.14), (x1, spring - 0.14)], [(0, 0), (0, z + 0.015), (0.03, z + 0.03), (0.06, z + 0.06), (0.12, z + 0.07), (0.14, z + 0.05), (0.14, 0)], cell=1)
+    return opening(c, foot, spring, jamb, jamb, 16)
+
+
+def lozenge(k, mat, x, y, half, tall):
+    """A long flat diamond in low relief, the ornament of the two tall parapets."""
+    turn = lambda a, b: points([(x - a, y), (x, y - b), (x + a, y), (x, y + b)])
+    k.raised(mat, turn(half, tall), 0.0, 0.022, cell=0.6)
+    k.raised(mat, turn(half * 0.72, tall * 0.62), 0.022, 0.042, cell=0.6)
+    k.ball(mat, (x, y, 0.04), (0.07, 0.05, 0.025), 8, 4)
+    for s in (-1, 1):
+        x0, x1 = sorted((x + s * half * 0.96, x + s * (half + 0.12)))
+        k.block(mat, (x0, y - 0.012, 0), (x1, y + 0.012, 0.018), cell=1)
+
+
+def tall_crown(k, W, posts, panels, trim='trim', grey='trim2'):
+    """The cornice and parapet that houses 10 and 11 share: plain posts, and a diamond in each painted panel."""
+    k.mould(trim, [(0, 13.22), (W, 13.22)], [(0, 0), (0, 0.06), (0.04, 0.08), (0.1, 0.09), (0.12, 0.05)], cell=0.4, caps=False)
+    k.block(trim, (0, 13.33, 0), (W, 13.66, 0.05), skip='z- y- y+ x- x+', cell=0.4)
+    k.mould(grey, [(0, 13.62), (W, 13.62)], [(0, 0.04), (0.03, 0.09), (0.07, 0.13), (0.1, 0.24), (0.13, 0.33), (0.19, 0.35), (0.22, 0.4), (0.28, 0.42), (0.34, 0)], cell=0.4)
+    k.block(grey, (0, 13.9, 0), (W, 14.23, 0.05), skip='z- y-', cell=0.4)
+    for x0, x1 in posts:
+        k.block(trim, (x0, 13.9, 0), (x1, 14.8, 0.09), skip='z- y- y+', cell=0.4)
+        k.block(grey, (x0 - 0.02, 13.9, 0), (x1 + 0.02, 14.2, 0.115), skip='z- y-', cell=0.5)
+    for x0, x1 in panels:
+        k.wall('wall', rect(x0, 14.2, x1, 14.8), z=0.0, cell=0.35)
+        lozenge(k, trim, (x0 + x1) / 2, 14.49, (x1 - x0) / 2 - 0.16, 0.2)
+    k.mould(trim, [(0, 14.76), (W, 14.76)], [(0, 0), (0, 0.1), (0.04, 0.12), (0.06, 0.16), (0.14, 0.18), (0.19, 0.18), (0.2, 0.12), (0.2, -0.32)], cell=0.4)
+
+
+def verge(k, mat, x0, x1, eave, ridge, foot, up=0.2):
+    """A low wall that runs up the edge of a roof and down the other side. Points are (y, z)."""
+    p = points([eave, ridge, foot])
+    g = lambda x, h: [(x, y + h, z) for y, z in p]
+    k.grid(mat, points([g(x0, up), g(x1, up)]))
+    k.grid(mat, points([g(x0, -0.1), g(x0, up)]))
+    k.grid(mat, points([g(x1, up), g(x1, -0.1)]))
+    (y, z) = eave
+    k.block(mat, (x0, y - 0.1, z - 0.05), (x1, y + up, z), skip='z- x- x+ y- y+', cell=1)
+
+
 def casa7():
     """The blue one: three windows with a balcony each, white surrounds with a blue frieze, an arched crest with a flower."""
     k = Kit()
@@ -1155,6 +1218,85 @@ def casa9():
     return k
 
 
+def casa10():
+    """The yellow one: three storeys of round arches, a fan over every opening, and a steep roof behind a painted parapet."""
+    k = Kit()
+    W, mid = 8.1, 4.04
+    trim, grey, sash = 'trim', 'trim2', 'shutter'
+    bays = [mid - 2.28, mid, mid + 2.28]
+    holes, lines = [], []
+    sides = lambda c, a, b: [sorted((c + s * a, c + s * b)) for s in (-1, 1)]
+    half = 0.605
+
+    def arched(c, foot, spring, z=-0.1):
+        op = opening(c, foot, spring, half, half, 16)
+        holes.append(op)
+        k.reveal(trim, op, 0.05, z - 0.1)
+        lines.append(archivolt(k, trim, c, 0.0 if foot < 1 else foot, spring, half, 0.84, 0.94))
+        k.block(sash, (c - half, spring - 0.16, z), (c + half, spring - 0.03, z + 0.05), cell=0.7)
+        return op
+
+    # --- ground floor: three doors, all shut
+    for i, c in enumerate(bays):
+        foot, spring, z = 0.7 if i == 0 else 0.0, 2.7, -0.16
+        op = arched(c, foot, spring, z)
+        fan = fanlight(k, sash, c, 2.76, 0.47, 'glass', 'glass', z)
+        rows = ((0.8, 1.2), (1.26, 1.62), (1.68, 2.04), (2.1, 2.46)) if i == 0 else ((0.2, 0.78), (0.88, 1.58), (1.7, 2.42))
+        fill(k, sash, op, [(fan, None)], [rect(x0, a, x1, b) for x0, x1 in sides(c, 0.09, 0.52) for a, b in rows], z)
+        k.block(sash, (c - 0.03, foot, z), (c + 0.03, spring - 0.16, z + 0.02), cell=0.9)
+        if i == 0:  # this one stands over a high white step
+            k.block(trim, (c - half, 0, -0.3), (c + half, foot, 0.03), skip='z- y- x- x+', cell=0.4)
+        k.block('stone', (c - 0.75, -0.2, -0.3), (c + 0.75, 0.07, 0.09), skip='z- x- x+ y-', cell=0.4)
+
+    # --- first floor: French windows on one long balcony
+    floor, spring = 4.68, 7.45
+    for c in bays:
+        op = arched(c, floor, spring)
+        fan = fanlight(k, sash, c, 7.52, 0.47, 'glass', 'glass')
+        panes = [(rect(x0, 5.63, x1, 7.17), 'glass') for x0, x1 in sides(c, 0.12, 0.52)]
+        fill(k, sash, op, [(fan, None)] + panes, [rect(x0, 4.8, x1, 5.52) for x0, x1 in sides(c, 0.1, 0.53)])
+        for p, _ in panes:
+            glazing(k, sash, p, 1, 4)
+        k.block(sash, (c - 0.035, floor, -0.1), (c + 0.035, spring - 0.16, -0.075), cell=0.9)
+    k.mould(grey, [(0.78, 4.49), (7.26, 4.49)], [(0, 0), (0, 0.5), (0.04, 0.54), (0.06, 0.58), (0.14, 0.58), (0.19, 0.55), (0.19, 0)], cell=0.5)
+    k.mould(grey, [(0.95, 4.3), (7.09, 4.3)], [(0, 0), (0, 0.05), (0.04, 0.1), (0.1, 0.24), (0.16, 0.38), (0.2, 0.42), (0.2, 0)], cell=0.6)
+    lines += [[(0.95, 4.3), (7.09, 4.3)]]
+    railing(k, 'iron', 0.82, 7.22, floor, floor + 0.93, 0.52, gap=0.12, bar=0.007, rings=False)
+
+    # --- a cornice with a weathered top parts the second floor from the first
+    k.mould(trim, [(0, 8.69), (W, 8.69)], [(0, 0), (0, 0.06), (0.05, 0.075), (0.12, 0.1), (0.18, 0.12), (0.2, 0.1), (0.2, 0)], cell=0.4)
+    k.mould(grey, [(-0.09, 9.19), (W + 0.09, 9.19)], [(0, 0), (0, 0.1), (0.05, 0.13), (0.09, 0.24), (0.13, 0.33), (0.19, 0.35), (0.22, 0.4), (0.3, 0.42), (0.33, 0.4), (0.54, 0)], cell=0.35)
+
+    # --- second floor: windows
+    foot, spring = 10.47, 11.74
+    for i, c in enumerate(bays):
+        op = arched(c, foot, spring)
+        inside = ('curtain', 'curtain') if i else ('curtain', 'glass')
+        fan = fanlight(k, sash, c, 11.8, 0.47, *inside)
+        panes = [(rect(x0, 10.56, x1, 11.55), m) for (x0, x1), m in zip(sides(c, 0.1, 0.52), inside)]
+        fill(k, sash, op, [(fan, None)] + panes)
+        for p, _ in panes:
+            glazing(k, sash, p, 1, 2)
+        k.block(trim, (c - 0.84, 10.16, 0), (c + 0.84, foot, 0.05), skip='z-', cell=0.5)
+        k.block(trim, (c - 0.72, 10.41, -0.2), (c + 0.72, foot + 0.01, 0.1), cell=0.5)
+
+    # --- wall, pilasters, crown
+    k.wall('wall', rect(0, 0, W, 13.26), holes, cell=0.3, lines=lines)
+    for x0, x1 in ((0, 0.56), (7.49, W)):
+        k.block(trim, (x0, 0, 0), (x1, 8.72, 0.07), skip='z- y- y+', cell=0.35)
+        k.block(trim, (x0, 8.85, 0), (x1, 9.22, 0.07), skip='z- y- y+', cell=0.35)
+        k.block(trim, (x0, 9.68, 0), (x1, 13.24, 0.07), skip='z- y- y+', cell=0.35)
+    tall_crown(k, W, ((0, 0.5), (2.66, 3.1), (4.93, 5.36), (7.55, W)), ((0.5, 2.66), (3.1, 4.93), (5.36, 7.55)))
+
+    # --- roof and body
+    slope = (14.93, -0.3), (18.42, -5.1), (14.7, -10.2)
+    ridged(k, 0, W - 0.5, *slope, 14.2)
+    verge(k, trim, W - 0.55, W, *slope, up=0.1)
+    k.block('wall_side', (0, 0, -14), (W, 14.3, -0.02), skip='y- y+ z+', cell=2.5)
+    k.block('mortar', (0, 14.2, -14), (W, 14.3, -0.02), skip='y- z+ x- x+', cell=3)
+    return k
+
+
 COLOURS = {
     'casa5': {'wall': '#CCC7BA', 'trim': '#E2DBCC', 'wall_side': '#b9a988', 'wood': '#56423F', 'glass': '#15181b', 'balustrade': '#5E443C', 'scroll': '#CDB79A', 'salmon': '#D2B3A2', 'stone': '#8d857a',
               'cement': '#8E877D', 'tile': '#9A5F45', 'mortar': '#A79E92', 'crest': '#B9A68C', 'crest_blue': '#3D5478', 'crest_red': '#8C5A48', 'crest_green': '#6F7D4E'},
@@ -1166,9 +1308,12 @@ COLOURS = {
               'dark': '#171412', 'stone': '#8d857a', 'mortar': '#8f877b', 'crest': '#CDBBA8'},
     'casa9': {'wall': '#C1A9AC', 'salmon': '#D2C5C0', 'trim': '#E4DDCD', 'trim2': '#C9C6BB', 'losango': '#C6C3C4', 'wall_side': '#9b9184', 'shutter': '#E4DFC8', 'curtain': '#D6CFAE', 'glass': '#15181b',
               'iron': '#7F8387', 'rail': '#8E9194', 'hall': '#9C9385', 'dark': '#171412', 'stone': '#8d857a', 'mortar': '#8f877b', 'tile': '#AB7254'},
+    'casa10': {'wall': '#D2BE6A', 'trim': '#E8E5DC', 'trim2': '#C3C3BC', 'wall_side': '#B98F54', 'shutter': '#E6DCC4', 'curtain': '#DDD0AE', 'glass': '#15181b', 'iron': '#A4A7A9', 'rail': '#ABAEAF',
+               'stone': '#8d857a', 'mortar': '#8f877b', 'tile': '#AB7254'},
 }
 # builder, place on the street, width, and the height its relief and wear are drawn to (the same as in ../materials.js)
-HOUSES = {'casa5': (casa5, -20.3, 20.3, 14.5), 'casa6': (casa6, 0.0, 17.5, 14.5), 'casa7': (casa7, 17.5, 9.2, 14.5), 'casa8': (casa8, 26.7, 7.6, 14.5), 'casa9': (casa9, 34.3, 9.7, 14.5)}
+HOUSES = {'casa5': (casa5, -20.3, 20.3, 14.5), 'casa6': (casa6, 0.0, 17.5, 14.5), 'casa7': (casa7, 17.5, 9.2, 14.5), 'casa8': (casa8, 26.7, 7.6, 14.5), 'casa9': (casa9, 34.3, 9.7, 14.5),
+          'casa10': (casa10, 44.0, 8.1, 15.5)}
 
 
 def main(argv):

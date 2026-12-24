@@ -1,7 +1,7 @@
 # Rua da Aurora: de onde vem cada coisa
 
 Etapa 1 (amostra aprovada): casas 5 (o palácio creme) e 6 (a vermelha), rua, beira do rio, água e amanhecer.
-Etapa 2, em andamento: as outras dez casas. Prontas: 7 (a azul), 8 (a de azulejo) e 9 (a rosa).
+Etapa 2, em andamento: as outras dez casas. Prontas: 7 (a azul), 8 (a de azulejo), 9 (a rosa) e 10 (a amarela).
 A página é `rua.html` e só existe no servidor local (`npm run dev`); não entra em `npm run build`.
 
 ## Fotos consultadas
@@ -48,6 +48,10 @@ pilastra entre as casas 7 e 8 ficou na 7 e tem por cima a mesma cimalha da plati
 (2022). São quatro portas no térreo, e não duas. Os painéis da platibanda são de azulejo assentado na diagonal (o
 desenho se repete a cada 19 cm). A profundidade do telhado, 2,6 m até a cumeeira, vem da perspectiva da foto.
 
+**Casa 10**: arco inteiro nos três andares, com leque de vidro. As três portas do térreo aparecem fechadas; a da esquerda
+fica sobre um degrau branco de 70 cm. Uma cornija larga, de topo inclinado e escurecido, separa os dois andares de cima.
+A cumeeira ficou a 4,8 m da fachada, pela perspectiva da foto, e a 18,5 m do chão.
+
 ## O que foi deduzido, porque nenhuma foto mostra bem
 
 - **Casa 6**: o desenho dos anéis no alto da grade da sacada; o corredor atrás do portão; a divisão exata dos vidros.
@@ -61,6 +65,8 @@ desenho se repete a cada 19 cm). A profundidade do telhado, 2,6 m até a cumeeir
   pintado no lugar dela; a soleira e o rodapé, escondidos por carros.
 - **Casa 9**: o desenho da grade das sacadas, que na foto parece uma renda fechada; o motivo do azulejo da platibanda; o
   pé das portas, escondido por carros; o interior; a água do telhado que dá para os fundos.
+- **Casa 10**: o desenho exato do leque dos vidros (cinco gomos de ponta redonda); as almofadas das portas; as barras da
+  sacada, quase invisíveis na foto; a parede lateral ocre, que só aparece na foto 5; a água do telhado dos fundos.
 - **Rua**: altura e fiação dos postes, tampas e remendos do asfalto, a grama em cada ponto da beira.
 - **Luz**: o sol a 13° de altura e 38° para o norte é uma manhã possível de abril ou agosto, escolhida porque dá
   relevo às fachadas. O céu é calculado, não é fotografia.
@@ -69,7 +75,7 @@ desenho se repete a cada 19 cm). A profundidade do telhado, 2,6 m até a cumeeir
 
 ## O que ainda é volume simples
 
-As casas 1 a 4 e 10 a 12 têm só largura, altura, cor e número de vãos aproximados; os prédios do fundo são blocos com
+As casas 1 a 4, 11 e 12 têm só largura, altura, cor e número de vãos aproximados; os prédios do fundo são blocos com
 janelas desenhadas. A Ponte Princesa Isabel está no lugar, mas o número de arcos, a altura e os postes dela não foram
 conferidos. Ficaram de fora: pessoas, carros, o abrigo de ônibus, a placa da agência na casa 6 e, na casa 7, o letreiro,
 a faixa e a luminária da porta; na casa 8, a plaquinha ao lado da porta e o painel pintado que a cobre; na
@@ -80,7 +86,7 @@ casa 9, a placa de pedra com letras, as duas luminárias e um cartaz.
 ```
 sh src/street/bake/run.sh sky.py  <pasta>/blender/aurora/sky.exr --width 3072 --seconds 60
 sh src/street/bake/run.sh sky.py  <pasta>/blender/aurora/window.exr --window --width 4096 --samples 400 --seconds 420
-sh src/street/bake/run.sh houses.py casa5 casa6 ... casa9 --relief # e de novo sem --relief para gravar os modelos
+sh src/street/bake/run.sh houses.py casa5 casa6 ... casa10 --relief # e de novo sem --relief para gravar os modelos
 sh src/street/bake/run.sh ground.py rua                         # um de cada vez: ver abaixo
 sh src/street/bake/run.sh ground.py vizinhas
 python src/street/bake/maps.py                                 # texturas, desgaste, céu e ondas
@@ -129,6 +135,5 @@ vãos em `ROW` foi aproximado e em alguns casos discorda desta lista: **confira 
 | 2 | reboco envelhecido; três vãos por andar, com arco abatido nos dois andares de cima; sacada de ferro comprida no primeiro; porta larga de enrolar e porta estreita no térreo; telhado alto e íngreme atrás |
 | 3 | a mais alta das quatro: quatro andares, três vãos entre pilastras, coroas em relevo sob as janelas do alto, sacadas pequenas e frontão curvo com volutas |
 | 4 | três andares, cinco vãos por andar com moldura branca em curva e contracurva, sacadas de ferro corridas nos dois andares de cima, platibanda de balaústres com frontão pequeno e redondo no meio |
-| 10 | três andares, três vãos em arco por andar, com bandeira de vidro; telhado íngreme atrás |
 | 11 | três andares, três vãos em arco abatido por andar, sacada comprida no primeiro, telhado íngreme atrás |
 | 12 | prédio público dos anos 1940, telhado plano: quatro fileiras de janelas retangulares de ferro, pilastras altas e arredondadas entre os vãos (`#8DAAB5`, mais escuras que a parede), faixa lisa no alto; sem letreiro |
