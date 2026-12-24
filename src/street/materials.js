@@ -16,10 +16,10 @@ const plain = (roughness, more) => ({ roughness, ...more })
 
 const PARTS = {
   wall: { ...STUCCO, wall: true, age: 0.62 },
-  wall_side: { ...STUCCO, varied: 2 }, side: { ...STUCCO, varied: 2 }, hall: { ...STUCCO, wear: false },
-  trim: TRIM, frame: { ...TRIM, wear: false }, salmon: { ...TRIM, wall: true, age: 1 }, crest: { ...TRIM, tile: [0.9, 0.9, 0, 0] },
+  wall_side: { ...STUCCO, varied: 2 }, hall: { ...STUCCO, wear: false },
+  trim: TRIM, salmon: { ...TRIM, wall: true, age: 1 }, crest: { ...TRIM, tile: [0.9, 0.9, 0, 0] },
   crest_blue: { ...TRIM, tile: [0.9, 0.9, 0, 0] }, crest_red: { ...TRIM, tile: [0.9, 0.9, 0, 0] }, crest_green: { ...TRIM, tile: [0.9, 0.9, 0, 0] },
-  wood: WOOD, shutter: WOOD, sash: { ...WOOD, wear: false }, balustrade: { ...WOOD, tile: [0.5, 0.5, 0, 0], wear: false }, scroll: { ...WOOD, wear: false },
+  wood: WOOD, shutter: WOOD, balustrade: { ...WOOD, tile: [0.5, 0.5, 0, 0], wear: false }, scroll: { ...WOOD, wear: false },
   curtain: plain(0.16, { glass: true }), curtain_pale: plain(0.16, { glass: true }), glass: plain(0.05, { glass: true, env: 2 }), dark: plain(0.9),
   iron: plain(0.55), rail: plain(0.6), post: plain(0.45), box: plain(0.5), wire: plain(0.7, { wire: true }), insulator: plain(0.25), globe: plain(0.22), drain: plain(0.95),
   tile: { map: 'tile', tile: [2.28, 2.28, 0, 0], base: '#A06a4c', depth: 0.9, roughness: 1, varied: 1 },
@@ -36,7 +36,8 @@ const PARTS = {
 }
 const HOUSES = { casa5: [-20.3, 0, 20.3, 14.5], casa6: [0, 0, 17.5, 14.5], casa7: [17.5, 0, 9.2, 14.5],
   casa8: [26.7, 0, 7.6, 14.5], casa9: [34.3, 0, 9.7, 14.5], casa10: [44.0, 0, 8.1, 15.5], casa11: [52.1, 0, 7.7, 15.5],
-  casa12: [59.8, 0, 25.3, 18.5], casa4: [-33.4, 0, 13.1, 15.5], casa3: [-41.6, 0, 8.2, 20.5], casa2: [-49.3, 0, 7.7, 14.5] } // what each wear map covers
+  casa12: [59.8, 0, 25.3, 18.5], casa4: [-33.4, 0, 13.1, 15.5], casa3: [-41.6, 0, 8.2, 20.5], casa2: [-49.3, 0, 7.7, 14.5],
+  casa1: [-57.5, 0, 8.2, 14.5] } // what each wear map covers
 const SHADOWLESS = /^(tower|far_bank|glass|curtain|dark|hall|walk|road|earth|bank|drain|pebble)/
 
 function make(model, name, assets) {

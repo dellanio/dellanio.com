@@ -1,8 +1,7 @@
 # Rua da Aurora: de onde vem cada coisa
 
 Etapa 1 (amostra aprovada): casas 5 (o palácio creme) e 6 (a vermelha), rua, beira do rio, água e amanhecer.
-Etapa 2, em andamento: as outras dez casas. Prontas: 2 (a de reboco gasto), 3 (a de quatro andares), 4 (a azul bem clara), 7 (a azul), 8 (a de azulejo), 9 (a rosa), 10 (a amarela),
-11 (a menta) e 12 (o prédio público azul).
+Etapa 2: as outras dez casas, modeladas uma a uma com o mesmo nível de detalhe. As doze estão prontas.
 A página é `rua.html` e só existe no servidor local (`npm run dev`); não entra em `npm run build`.
 
 ## Fotos consultadas
@@ -79,6 +78,9 @@ Prefeitura registra 18,9 m, que é a altura dos postes das pontas.
 duas fotos, e uma porta estreita. A cumeeira fica a uns 12 m da fachada e a 19 m do chão: a perspectiva da foto 5 e a
 Prefeitura (19,1 m) concordam.
 
+**Casa 1**: a grade branca tem quatro colunas; em cada uma, de cima para baixo, venezianas de cimento, janela funda e faixa
+pêssego, duas vezes, e mais uma fileira de venezianas. No térreo, duas lojas com porta de aço baixada, como em 2022.
+
 ## O que foi deduzido, porque nenhuma foto mostra bem
 
 - **Casa 6**: o desenho dos anéis no alto da grade da sacada; o corredor atrás do portão; a divisão exata dos vidros.
@@ -105,6 +107,8 @@ Prefeitura (19,1 m) concordam.
   primeira janela do térreo, tapada por um painel pintado em 2022, que ficou de fora.
 - **Casa 2**: o interior do portão; a divisão dos vidros das portas da sacada, escuras nas duas fotos; os anéis da grade; onde
   cai cada mancha do reboco.
+- **Casa 1**: o lado da esquina, que nenhuma das três vistas mostra: ficou liso, sem a grade e as janelas que a foto 8 deixa
+  ver; o pedaço de telhado atrás dela, que pode ser de outro prédio; a profundidade das janelas (uns 50 cm).
 - **Rua**: altura e fiação dos postes, tampas e remendos do asfalto, a grama em cada ponto da beira.
 - **Luz**: o sol a 13° de altura e 38° para o norte é uma manhã possível de abril ou agosto, escolhida porque dá
   relevo às fachadas. O céu é calculado, não é fotografia.
@@ -113,20 +117,20 @@ Prefeitura (19,1 m) concordam.
 
 ## O que ainda é volume simples
 
-A casa 1 tem só largura, altura, cor e número de vãos aproximados; os prédios do fundo são blocos com
+Os prédios do fundo são blocos com
 janelas desenhadas. A Ponte Princesa Isabel está no lugar, mas o número de arcos, a altura e os postes dela não foram
 conferidos. Ficaram de fora: pessoas, carros, o abrigo de ônibus, a placa da agência na casa 6 e, na casa 7, o letreiro,
 a faixa e a luminária da porta; na casa 8, a plaquinha ao lado da porta e o painel pintado que a cobre; na
 casa 9, a placa de pedra com letras, as duas luminárias e um cartaz; na casa 11, o letreiro, o brasão e os cartazes ao lado da entrada; na casa 12, o
 letreiro do alto e os dois emblemas da quina; na casa 4, o letreiro e a construção branca que aparece atrás do telhado; na
-casa 2, os letreiros.
+casa 2, os letreiros; na casa 1, as placas redondas e a pichação das portas.
 
 ## Como refazer
 
 ```
 sh src/street/bake/run.sh sky.py  <pasta>/blender/aurora/sky.exr --width 3072 --seconds 60
 sh src/street/bake/run.sh sky.py  <pasta>/blender/aurora/window.exr --window --width 4096 --samples 400 --seconds 420
-sh src/street/bake/run.sh houses.py casa5 casa6 ... casa12 --relief # e de novo sem --relief para gravar os modelos
+sh src/street/bake/run.sh houses.py casa1 casa2 ... casa12 --relief # e de novo sem --relief para gravar os modelos
 sh src/street/bake/run.sh ground.py rua                         # um de cada vez: ver abaixo
 sh src/street/bake/run.sh ground.py vizinhas
 python src/street/bake/maps.py                                 # texturas, desgaste, céu e ondas
@@ -152,23 +156,15 @@ extensões instaladas no perfil normal (ele as repõe na próxima abertura).
 - No console da página, só em desenvolvimento: `window.__view = [[olho], [alvo], abertura]` põe a câmera em qualquer
   lugar, `window.__stats()` conta triângulos e chamadas, e `window.__street.street.sShow.value = 1` mostra a tinta sem luz.
 
-## Como acrescentar uma casa
+## Como acrescentar ou refazer uma casa
 
 1. `bake/houses.py`: uma função `casaN()` com as peças do `Kit`, com `x = 0` no canto esquerdo e a parede em `z = 0`; as
    tintas em `COLOURS`; lugar e largura em `HOUSES`. O último número de `HOUSES` é a altura gravada no
    relevo, igual à de `materials.js`: 14,5 m nas casas baixas, mais nas altas.
-2. `bake/ground.py`: tirar a casa de `ROW` (o volume simples) e refazer `vizinhas`. O começo de cada casa em `x` está lá.
-3. `bake/light.py`: acertar altura e cor dela em `ROW`, o volume que faz sombra e rebate luz nas vizinhas.
+2. Se ela tem vão aberto, chamar `backing()`: é a face de dentro da parede, que ninguém vê, mas sem ela o sol atravessa a
+   fachada e ilumina o quarto.
+3. `bake/light.py`: acertar lugar, altura e cor dela em `ROW`, o volume que faz sombra e rebate luz nas vizinhas.
 4. `bake/maps.py`: idade da pintura em `HOUSES`, para o desgaste.
 5. `assets.js` (modelo e desgaste), `materials.js` (`HOUSES`: x, base, largura e a mesma altura do relevo; `PARTS`, se
    houver peça nova). `Street.jsx` põe na rua todo modelo listado em `assets.js`.
 6. `bake/confere.py`: as medidas esperadas em `PHOTO`, tiradas da foto e não do script.
-
-## O que as fotos mostram das casas que faltam
-
-Leitura feita nas fotos acima. Larguras, alturas e cores estão na tabela do desenho da cena. O número de andares e de
-vãos em `ROW` foi aproximado e em alguns casos discorda desta lista: **confira na foto antes de modelar.**
-
-| Casa | O que se vê |
-|---|---|
-| 1 | esquina modernizada: andar de cima pêssego com duas janelas quadradas de moldura branca; abaixo, grade branca de faixas e pilares com janelas de venezianas; portas de enrolar na rua; cornija branca simples |

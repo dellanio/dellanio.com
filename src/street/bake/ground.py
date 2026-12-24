@@ -1,10 +1,9 @@
-"""The street itself: pavement, road, river edge, lamp posts, wires, and plain stand-ins for everything not modelled yet.
+"""The street itself: pavement, road, river edge, lamp posts, wires; and what stands around it: the blocks behind, the bridge.
 
     sh src/street/bake/run.sh ground.py [rua] [vizinhas] [--draft] [--samples 400]
 
 Writes src/street/models/rua.glb and vizinhas.glb, and src/street/paints.json with the colour of every material.
-The neighbours only have the measured width and height, the paint and the number of openings of the real houses.
-The blocks behind (predios.csv) come from the city's open map of buildings, turned to the street's axes.
+The blocks behind (predios.csv) are plain and come from the city's open map of buildings, turned to the street's axes.
 """
 import csv
 import json
@@ -16,7 +15,7 @@ import numpy as np
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from kit import Kit, opening, points  # noqa: E402
-from houses import COLOURS, HERE as _, MODELS, railing, rect, roof  # noqa: E402
+from houses import COLOURS, MODELS  # noqa: E402
 
 FROM, TO = -92.0, 112.0  # where the street has posts and wires
 ENDS = -330.0, 430.0  # where it is closed by trees
@@ -105,67 +104,6 @@ def wires(k, posts, z=2.55, h=9.2):
             k.tube('wire', np.column_stack([a + (b - a) * q, y - 4 * sag * q * (1 - q), np.full(n, z + t)]), 0.011 if i < 5 else rand.uniform(0.013, 0.024), 4)
 
 
-def house(n, W, top, floors, bays, arch=0.0, tiled=0.0, doors=(), balcony=(), gable=0.0):
-    """A stand-in: wall, openings with frames and closed shutters, slabs with railings, cornice, parapet or roof."""
-    k = Kit()
-    wall, sash = f'wall{n}', f'sash{n}'
-    cornice = top - (0.45 if tiled else 1.35)
-    first = 4.2 if floors > 1 else cornice
-    rise = (cornice - 0.35 - first) / max(1, floors - 1)
-    step = W / bays
-    half = min(0.56, step * 0.25)
-    holes = []
-    for f in range(floors):
-        y = 0.0 if f == 0 else first + (f - 1) * rise
-        for b in range(bays):
-            c = step * (b + 0.5)
-            door = f > 0 or b in doors
-            sill = y + 0.02 if door else y + 0.95
-            spring = y + (2.65 if f == 0 else min(2.75, rise - 0.75)) - arch * half
-            op = opening(c, sill, spring, half, arch * half, 8)
-            holes.append(op)
-            k.reveal('frame', op, 0.02, -0.17, cell=0.8)
-            k.mould('frame', op if door else np.vstack([op, op[:1]])[:-1], [(0, 0), (0, 0.045), (0.14, 0.055), (0.15, 0)], cell=0.8, caps=False)
-            if not arch:
-                k.mould('frame', [(c - half - 0.22, spring + 0.2), (c + half + 0.22, spring + 0.2)], [(0, 0), (0, 0.08), (0.06, 0.15), (0.1, 0.15), (0.1, 0)], cell=1)
-            panes = []
-            for s in (-1, 1):
-                x0, x1 = sorted((c + s * 0.05, c + s * (half - 0.07)))
-                hi = spring - 0.1
-                panes += [rect(x0, a, x1, b_) for a, b_ in ((sill + (hi - sill) * 0.36, sill + (hi - sill) * 0.66), (sill + (hi - sill) * 0.7, hi))]
-            k.wall(sash, op, panes, z=-0.12, cell=0.8)
-            for p in panes:
-                k.reveal(sash, p[::-1], -0.12, -0.15, closed=True, cell=1)
-                k.wall('glass', p, z=-0.15, cell=1)
-        if f in balcony:
-            k.block('frame', (0.35, y - 0.14, 0), (W - 0.35, y, 0.6), cell=1.2)
-            railing(k, 'iron', 0.42, W - 0.42, y, y + 0.95, 0.54, gap=0.14, rings=False, rail='iron')
-    k.wall(wall, rect(0, 0, W, cornice + 0.05), holes, cell=0.5)
-    for x in (0, W - 0.4):
-        k.block('frame', (x, 0, 0), (x + 0.4, cornice, 0.05), skip='z- y- y+', cell=0.9)
-    k.mould('frame', [(0, cornice), (W, cornice)], [(0, 0), (0, 0.1), (0.08, 0.18), (0.14, 0.34), (0.22, 0.38), (0.32, 0.42), (0.32, 0)], cell=0.8)
-    if not tiled:
-        k.wall(wall, rect(0, cornice + 0.3, W, top), z=0.02, cell=0.6)
-        k.mould('frame', [(0, top - 0.12), (W, top - 0.12)], [(0, 0), (0, 0.1), (0.12, 0.12), (0.14, 0), (0.14, -0.25)], cell=1)
-        for i in range(bays + 1):
-            x = min(max(step * i, 0.16), W - 0.16)
-            k.block('frame', (x - 0.16, cornice + 0.32, 0), (x + 0.16, top + 0.05, 0.08), cell=1)
-        k.block('mortar', (0, top - 0.7, -13), (W, top - 0.6, 0.02), skip='y- z+ x- x+', cell=3)
-    if tiled:
-        low, ridge = cornice + 0.3, cornice + 0.3 + tiled
-        roof(k, 0, W, (low, 0.3), (ridge, -6.5), lambda x: 1.0)
-        back = [(low, -13.3), (ridge, -6.5)]
-        k.grid('tile', points([[(x, *p) for x in np.linspace(0, W, 9)] for p in back]))
-        for x, turn in ((0.0, -1), (W, 1)):  # the walls that carry it
-            ends = points([[(x, cornice - 0.1, z), (x, y - 0.04, z)] for z, y in ((0.0, low), (-3.25, (low + ridge) / 2), (-6.5, ridge), (-13.2, low))])
-            k.grid('side', ends[::turn])
-    if gable:
-        q = np.linspace(0, math.pi, 13)
-        k.raised(wall, np.vstack([[(W * 0.2, top), (W * 0.8, top)], np.column_stack([W / 2 + W * 0.3 * np.cos(q), top + gable * np.sin(q) ** 0.7])[1:-1]]), -0.3, 0.1, cell=0.6)
-    k.block('side', (0, 0, -14), (W, cornice, -0.02), skip='y- y+ z+', cell=3.5)
-    return k
-
-
 def bridge(x=115.0, wide=16.0, spans=7):
     """Ponte Princesa Isabel, just past house 12: a plain stand-in. Drawn as a wall facing us, then turned."""
     k = Kit()
@@ -202,14 +140,7 @@ def bridge(x=115.0, wide=16.0, spans=7):
     return out
 
 
-#        x      width top   floors bays  extras; heights and widths measured, see the design document
-ROW = {
-    1: (-57.5, 8.2, 12.6, 3, 2, {}),
-}
-PLAIN = {'wall1': '#D3A798', 'sash1': '#d8d2c4', 
-         
-         'frame': '#E2DBCC', 'glass': '#15181b', 'iron': '#4d4a46', 'side': '#9b9184', 'tile': '#AB7254', 'mortar': '#8f877b',
-         'tower0': '#b9b2a4', 'tower1': '#a38f63', 'tower2': '#c9c4b8', 'tower3': '#8f979c', 'far_bank': '#6e6354', 'bridge': '#b3a896', 'globe': '#ece8dd'}
+PLAIN = {'tower0': '#b9b2a4', 'tower1': '#a38f63', 'tower2': '#c9c4b8', 'tower3': '#8f979c', 'far_bank': '#6e6354', 'bridge': '#b3a896', 'mortar': '#8f877b', 'iron': '#4d4a46', 'globe': '#ece8dd'}
 GROUND = {'walk': '#978D82', 'road': '#5A5957', 'stone': '#8b8378', 'earth': '#947C65', 'coping': '#7a6b58', 'bank': '#7D7062', 'drain': '#1c1916', 'pebble': '#5c5145', 'block': '#9a9184', 'post': '#7d8386', 'globe': '#ece8dd',
           'pole': '#9a9488', 'iron': '#5d5b57', 'insulator': '#5a4034', 'box': '#7e8285', 'wire': '#141414'}
 
@@ -227,8 +158,6 @@ def rua():
 
 def vizinhas():
     k = Kit()
-    for n, (x, W, top, floors, bays, more) in ROW.items():
-        k.join(house(n, W, top, floors, bays, **more), (x, 0, 0))
     with open(HERE / 'predios.csv', encoding='utf-8') as f:
         blocks = [[float(v) for v in row.values()] for row in csv.DictReader(f)]
     for i, (x0, x1, z0, z1, h) in enumerate(blocks):
@@ -258,7 +187,7 @@ def main(argv):
         print(f'{name}: {np.round(lo, 1)} to {np.round(hi, 1)}, {verts} vertices, {tris} triangles')
         ob = k.to_object(name, paints[name])
         if '--draft' not in argv:
-            finish(ob, MODELS / f'{name}.glb', samples, WORK / 'sky.exr', skip=('ground', 'river') if name == 'rua' else tuple(f'casa{n}' for n in ROW))
+            finish(ob, MODELS / f'{name}.glb', samples, WORK / 'sky.exr', skip=('ground', 'river') if name == 'rua' else ())
 
 
 if __name__ == '__main__':

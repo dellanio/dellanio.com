@@ -1904,6 +1904,69 @@ def casa2():
     return k
 
 
+def casa1():
+    """The modern one on the corner: a white grid of deep windows and slats, two shops, a peach storey under a broad cornice."""
+    k = Kit()
+    W = 8.2
+    trim, sash = 'trim', 'shutter'
+    columns = [(0.55, 1.91), (2.43, 3.87), (4.39, 5.83), (6.35, 7.71)]
+    slats, windows, panels = ((7.98, 8.45), (5.22, 5.7), (2.48, 2.94)), ((6.48, 7.8), (3.7, 5.02)), ((5.9, 6.32), (3.1, 3.52))
+    holes, face = [], 0.04
+
+    for x0, x1 in columns:
+        for y0, y1 in slats:
+            p = rect(x0, y0, x1, y1)
+            holes.append(p)
+            k.reveal(trim, p[::-1], face, -0.16, closed=True, cell=0.7)
+            louvre(k, 'wall2', x0, y0, x1, y1, -0.08, pitch=0.079)
+        for y0, y1 in panels:
+            p = rect(x0, y0, x1, y1)
+            holes.append(p)
+            k.reveal(trim, p[::-1], face, 0, closed=True, cell=0.7)
+            k.wall('wall', p, z=0.0, cell=0.5)
+        for y0, y1 in windows:  # set back the depth of an arm
+            p = rect(x0, y0, x1, y1)
+            holes.append(p)
+            k.reveal(trim, p[::-1], face, -0.52, closed=True, cell=0.7)
+            glass = [(rect(a, y0 + 0.05, b, y1 - 0.05), 'glass') for a, b in ((x0 + 0.05, (x0 + x1) / 2 - 0.03), ((x0 + x1) / 2 + 0.03, x1 - 0.05))]
+            fill(k, sash, p, glass, z=-0.48)
+            for q, _ in glass:
+                glazing(k, sash, q, 1, 5, -0.48, half=0.022)
+
+    # --- two shops with their steel shutters down
+    for x0, x1 in ((0.47, 3.74), (4.28, 7.69)):
+        p = rect(x0, 0, x1, 1.94)[[0, 3, 2, 1]]
+        holes.append(p)
+        k.reveal(trim, p, face, -0.26)
+        louvre(k, 'post', x0, 0.06, x1, 1.94, -0.18, pitch=0.105)
+        k.block('post', (x0, 0, -0.2), (x1, 0.07, -0.15), skip='z- x- x+ y-', cell=0.8)
+    k.wall(trim, rect(0, 0, W, 9.02), holes, z=face, cell=0.4)
+
+    # --- the peach storey
+    high = []
+    for c in (2.2, 6.15):
+        p, out = rect(c - 0.44, 9.68, c + 0.44, 10.78), rect(c - 0.62, 9.5, c + 0.62, 10.96)
+        high.append(p)
+        k.wall(trim, out, [p], z=0.05, cell=0.4)
+        k.reveal(trim, out, 0.05, 0, closed=True)
+        k.reveal(trim, p[::-1], 0.05, -0.16, closed=True, cell=0.6)
+        glass = [(rect(a, 9.72, b, 10.74), 'glass') for a, b in ((c - 0.4, c - 0.025), (c + 0.025, c + 0.4))]
+        fill(k, sash, p, glass, z=-0.1)
+        for q, _ in glass:
+            glazing(k, sash, q, 1, 4, -0.1, half=0.022)
+    k.wall('wall', rect(0.5, 9.0, 7.66, 11.64), high, cell=0.32)
+    for x0, x1 in ((0, 0.55), (7.62, W)):
+        k.block(trim, (x0, 9.0, 0), (x1, 11.64, 0.05), skip='z- y- y+', cell=0.4)
+
+    # --- the cornice, three plain steps that turn the corner, and the flat roof
+    for y0, y1, out in ((11.6, 11.8, 0.14), (11.8, 12.02, 0.32), (12.02, 12.3, 0.54)):
+        k.block(trim, (-out, y0, -14), (W, y1, out), skip='z- x+' + ('' if y1 > 12.2 else ' y+'), cell=0.7)
+    ridged(k, 4.95, W, (12.42, -1.0), (14.45, -5.4), (12.35, -9.8), 12.2)
+    k.block('wall_side', (0, 0, -14), (W, 11.7, -0.1), skip='y- y+ z+', cell=2.5)
+    k.block(trim, (-0.0, 0, -0.55), (0.02, 11.64, 0.03), skip='z- y- y+ x+', cell=0.5)
+    return k
+
+
 COLOURS = {
     'casa5': {'wall': '#CCC7BA', 'trim': '#E2DBCC', 'wall_side': '#b9a988', 'wood': '#56423F', 'glass': '#15181b', 'balustrade': '#5E443C', 'scroll': '#CDB79A', 'salmon': '#D2B3A2', 'stone': '#8d857a',
               'cement': '#8E877D', 'tile': '#9A5F45', 'mortar': '#A79E92', 'crest': '#B9A68C', 'crest_blue': '#3D5478', 'crest_red': '#8C5A48', 'crest_green': '#6F7D4E'},
@@ -1918,7 +1981,7 @@ COLOURS = {
     'casa10': {'wall': '#D2BE6A', 'trim': '#E8E5DC', 'trim2': '#C3C3BC', 'wall_side': '#B98F54', 'shutter': '#E6DCC4', 'curtain': '#DDD0AE', 'glass': '#15181b', 'iron': '#A4A7A9', 'rail': '#ABAEAF',
                'stone': '#8d857a', 'mortar': '#8f877b', 'tile': '#AB7254'},
     'casa11': {'wall': '#C3D8B8', 'trim': '#E6E6DE', 'trim2': '#BDBFB8', 'wall_side': '#C9C6BA', 'shutter': '#E4D6B8', 'curtain': '#DCCBA2', 'glass': '#15181b', 'iron': '#6F7376', 'rail': '#7C8083',
-               'hall': '#9C9385', 'dark': '#171412', 'stone': '#8d857a', 'mortar': '#8f877b', 'tile': '#AB7254'},
+               'hall': '#9C9385', 'dark': '#171412', 'stone': '#8d857a', 'tile': '#AB7254'},
     'casa12': {'wall': '#A6BCC2', 'wall2': '#A39F9F', 'trim': '#C6D0CF', 'trim2': '#B4B2A8', 'trim3': '#8DAAB5', 'trim4': '#9DAEBD', 'wall_side': '#A19C99', 'iron': '#2B4149', 'glass': '#1a2a36',
                'glass2': '#2C4557', 'curtain_pale': '#C9CCC8', 'dark': '#171412', 'stone': '#8d857a', 'mortar': '#8f877b'},
     'casa4': {'wall': '#C0D9E0', 'trim': '#CEE0E4', 'trim2': '#EDEEEB', 'wall_side': '#C9B67C', 'shutter': '#2A3543', 'glass': '#15181b', 'iron': '#39434F', 'rail': '#414B57', 'hall': '#8d857a',
@@ -1927,11 +1990,12 @@ COLOURS = {
               'stone': '#8d857a', 'mortar': '#8f877b'},
     'casa2': {'wall': '#B3ABA2', 'wall2': '#9DA0A1', 'trim': '#B4B2AE', 'trim2': '#7E7973', 'wall_side': '#9b9184', 'shutter': '#6B5A50', 'glass': '#15181b', 'iron': '#4A3F3C', 'rail': '#50443F',
               'hall': '#85827B', 'dark': '#171412', 'stone': '#8d857a', 'tile': '#AB7254'},
+    'casa1': {'wall': '#D3A798', 'wall2': '#A3A6A2', 'trim': '#DDDFDA', 'wall_side': '#D3A798', 'shutter': '#E6E7E3', 'glass': '#15181b', 'post': '#8B8D90', 'tile': '#AB7254'},
 }
 # builder, place on the street, width, and the height its relief and wear are drawn to (the same as in ../materials.js)
 HOUSES = {'casa5': (casa5, -20.3, 20.3, 14.5), 'casa6': (casa6, 0.0, 17.5, 14.5), 'casa7': (casa7, 17.5, 9.2, 14.5), 'casa8': (casa8, 26.7, 7.6, 14.5), 'casa9': (casa9, 34.3, 9.7, 14.5),
           'casa10': (casa10, 44.0, 8.1, 15.5), 'casa11': (casa11, 52.1, 7.7, 15.5), 'casa12': (casa12, 59.8, 25.3, 18.5),
-          'casa4': (casa4, -33.4, 13.1, 15.5), 'casa3': (casa3, -41.6, 8.2, 20.5), 'casa2': (casa2, -49.3, 7.7, 14.5)}
+          'casa4': (casa4, -33.4, 13.1, 15.5), 'casa3': (casa3, -41.6, 8.2, 20.5), 'casa2': (casa2, -49.3, 7.7, 14.5), 'casa1': (casa1, -57.5, 8.2, 14.5)}
 
 
 def main(argv):
