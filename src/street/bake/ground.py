@@ -208,13 +208,12 @@ ROW = {
     2: (-49.3, 7.7, 16.6, 4, 3, dict(balcony=(1,))),
     3: (-41.6, 8.2, 16.4, 4, 3, dict(arch=1.0, balcony=(1, 2), gable=2.2, doors=(1,))),
     4: (-33.4, 13.1, 13.6, 3, 5, dict(arch=1.0, balcony=(1,), doors=(0, 2, 4))),
-    9: (34.3, 9.7, 11.0, 2, 4, dict(balcony=(1,), tiled=1.9, doors=(1, 3))),
     10: (44.0, 8.1, 15.0, 3, 3, dict(arch=1.0, balcony=(1,), tiled=3.2, doors=(1,))),
     11: (52.1, 7.7, 15.4, 3, 3, dict(arch=1.0, balcony=(1,), tiled=3.4, doors=(0,))),
     12: (59.8, 25.3, 17.4, 5, 8, dict(doors=(3,))),
 }
-PLAIN = {'wall1': '#D3A798', 'wall2': '#B3ABA2', 'wall3': '#C9C4AE', 'wall4': '#C0D9E0', 'wall9': '#C1A9AC', 'wall10': '#D2BE6A', 'wall11': '#C3D8B8', 'wall12': '#A6BCC2',
-         'sash1': '#d8d2c4', 'sash2': '#6b5a50', 'sash3': '#5d6b62', 'sash4': '#232E3C', 'sash9': '#e4e0d4', 'sash10': '#5e4a38', 'sash11': '#e4e0d4', 'sash12': '#39536b',
+PLAIN = {'wall1': '#D3A798', 'wall2': '#B3ABA2', 'wall3': '#C9C4AE', 'wall4': '#C0D9E0', 'wall10': '#D2BE6A', 'wall11': '#C3D8B8', 'wall12': '#A6BCC2',
+         'sash1': '#d8d2c4', 'sash2': '#6b5a50', 'sash3': '#5d6b62', 'sash4': '#232E3C', 'sash10': '#5e4a38', 'sash11': '#e4e0d4', 'sash12': '#39536b',
          'frame': '#E2DBCC', 'glass': '#15181b', 'iron': '#4d4a46', 'side': '#9b9184', 'tile': '#AB7254', 'mortar': '#8f877b',
          'tower0': '#b9b2a4', 'tower1': '#a38f63', 'tower2': '#c9c4b8', 'tower3': '#8f979c', 'far_bank': '#6e6354', 'bridge': '#b3a896', 'globe': '#ece8dd'}
 GROUND = {'walk': '#978D82', 'road': '#5A5957', 'stone': '#8b8378', 'earth': '#947C65', 'coping': '#7a6b58', 'bank': '#7D7062', 'drain': '#1c1916', 'pebble': '#5c5145', 'block': '#9a9184', 'post': '#7d8386', 'globe': '#ece8dd',

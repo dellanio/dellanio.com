@@ -1,7 +1,7 @@
 """Draws the street's surfaces: limewashed stucco, painted wood, clay tiles, concrete, asphalt, trodden earth, the
 river wall, and what the weather has done to each façade.
 
-    python src/street/bake/maps.py [stucco|wood|tile|azulejo|concrete|asphalt|earth|bank|sky|ripples|casa5|casa6|casa7 ...]
+    python src/street/bake/maps.py [stucco|wood|tile|azulejo|losango|concrete|asphalt|earth|bank|sky|ripples|casa5|casa6|casa7 ...]
 
 Each surface is a pair in src/street/maps, as in the office (src/scene/render/bake/surfaces.py): <name>.webp holds the
 colour (for stucco and wood a grey around 0.8 that tints the paint) and <name>_relief.jpg slope and roughness.
@@ -141,6 +141,25 @@ def azulejo():
     height = 0.0011 * ((who[..., 2] - 0.5) * (u - 0.5) + (who[..., 3] - 0.5) * (v - 0.5)) + 0.00012 * mid - 0.0009 * joint
     print('azulejo: mean colour', (np.array(base.reshape(-1, 3).mean(0))).round(3))
     return save('azulejo', base, blur(height, 0.5), 0.24 + 0.55 * joint + 0.03 * mid, metre, (78, 72))
+
+
+def losango():
+    # The same tile laid cornerwise: a pale diamond inside a mauve border, the pattern repeating every 19 cm.
+    n, period, metre = 256, 4, 256 / 0.758
+    y, x = np.mgrid[0:n, 0:n] + 0.5
+    u, v = (x + y) / n * period, (x - y) / n * period + period
+    r = np.random.default_rng(9)
+    who = r.uniform(0, 1, (2 * period, 2 * period, 2))[u.astype(int) % period, v.astype(int) % period]
+    e = np.minimum(np.minimum(u % 1, 1 - u % 1), np.minimum(v % 1, 1 - v % 1))
+    border = smooth(0.02, 0.045, e) * (1 - smooth(0.15, 0.19, e))
+    dot = 1 - smooth(0.05, 0.09, np.hypot(u % 1 - 0.5, v % 1 - 0.5))
+    mid, fine = field(n, n, 50, 1.5), field(n, n, 5, 0.8)
+    base = mix(np.broadcast_to(rgb('#DCDAD6'), (n, n, 3)), rgb('#CFCDC9'), who[..., 0])
+    base = mix(base, rgb('#8E8798'), np.clip(0.85 * border + 0.45 * dot, 0, 1) * (0.75 + 0.25 * who[..., 1]))
+    joint = 1 - smooth(0.008, 0.024, e)
+    base = mix(base, rgb('#8f8d88'), 0.8 * joint) * (1 + 0.03 * mid + 0.02 * fine)[..., None]
+    print('losango: mean colour', (np.array(base.reshape(-1, 3).mean(0))).round(3))
+    return save('losango', base, blur(0.00012 * mid - 0.0009 * joint, 0.5), 0.26 + 0.5 * joint + 0.03 * mid, metre, (76, 72))
 
 
 def concrete():
@@ -342,8 +361,8 @@ def ripples():
     print(f'ripples: slope share x {sx.var() / unit ** 2:.2f}, {(OUT / "ripples.webp").stat().st_size // 1024} KB')
 
 
-DRAW = {f.__name__: f for f in (stucco, wood, tile, azulejo, concrete, asphalt, earth, bank, sky, ripples)}
-HOUSES = {'casa5': 0.75, 'casa6': 0.35, 'casa7': 0.45, 'casa8': 0.7}  # the red one had been painted not long before the photograph
+DRAW = {f.__name__: f for f in (stucco, wood, tile, azulejo, losango, concrete, asphalt, earth, bank, sky, ripples)}
+HOUSES = {'casa5': 0.75, 'casa6': 0.35, 'casa7': 0.45, 'casa8': 0.7, 'casa9': 0.6}  # the red one had been painted not long before the photograph
 
 if __name__ == '__main__':
     for name in sys.argv[1:] or [*DRAW, *HOUSES]:

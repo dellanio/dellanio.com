@@ -1,7 +1,7 @@
 # Rua da Aurora: de onde vem cada coisa
 
 Etapa 1 (amostra aprovada): casas 5 (o palácio creme) e 6 (a vermelha), rua, beira do rio, água e amanhecer.
-Etapa 2, em andamento: as outras dez casas. Prontas: 7 (a azul) e 8 (a de azulejo).
+Etapa 2, em andamento: as outras dez casas. Prontas: 7 (a azul), 8 (a de azulejo) e 9 (a rosa).
 A página é `rua.html` e só existe no servidor local (`npm run dev`); não entra em `npm run build`.
 
 ## Fotos consultadas
@@ -13,7 +13,7 @@ antes de ela ir ao ar ([desenho da cena](../../docs/superpowers/specs/2026-12-24
 | Nº | Foto | Autor | Licença | Serve para |
 |---|---|---|---|---|
 | 46 | [Rua da Aurora seen across the Capibaribe River, Recife](https://commons.wikimedia.org/wiki/File:Rua_da_Aurora_seen_across_the_Capibaribe_River,_Recife.jpg) | Wilfredo Rodríguez (Wilfredor) | CC BY-SA 4.0 | casas 5 a 12, a mais nítida. Em x: casa 5 de 3% a 27%, casa 6 de 25% a 45%, casas 7 a 9 de 43% a 73%, casas 10 a 12 de 71% ao fim |
-| 5 | ["Teatro de Santa Isabel - Rua da Aurora, Recife - PE"](https://commons.wikimedia.org/wiki/File:%22Teatro_de_Santa_Isabel_-_Rua_da_Aurora,_Recife_-_PE%22.jpg) | Leonaardog | CC0 | as cores de 2022, a fileira inteira ao fundo (entre 48% e 63% da altura) |
+| 5 | ["Teatro de Santa Isabel - Rua da Aurora, Recife - PE"](https://commons.wikimedia.org/wiki/File:%22Teatro_de_Santa_Isabel_-_Rua_da_Aurora,_Recife_-_PE%22.jpg) | Leonaardog | CC0 | as cores de 2022 e a fileira inteira, de frente (entre 48% e 63% da altura): é a que mostra melhor as casas 1 a 4 e a 12 inteira |
 | 8 | [(10) Rua da Aurora](https://commons.wikimedia.org/wiki/File:%2810%29_Rua_da_Aurora.jpg) | Osvaldo Barreto | CC BY-SA 2.0 | casas 1 a 5, de frente, mas pequena (x de 6% a 86%, y de 10% a 82%) |
 | 39 | [Rua da Aurora com rio Capibaribe1x](https://commons.wikimedia.org/wiki/File:Rua_da_Aurora_com_rio_Capibaribe1x.jpg) | Hansfotos | CC BY-SA 4.0 | casas 1 a 6 vistas de lado (metade esquerda, y de 7% a 37%); postes, borda do rio, luz |
 | 40 | [RuaAuroraRecife-CCBY](https://commons.wikimedia.org/wiki/File:RuaAuroraRecife-CCBY.jpg) | Pernambucanidade | CC BY 2.0 | a fileira inteira de frente; casas 1 a 5 em x de 3% a 55%, y de 43% a 74% |
@@ -44,6 +44,10 @@ elas uns 8% mais larga.
 uma só para as três janelas de cima; no térreo há duas janelas com grade e uma porta de moldura de pedra, à direita. A
 pilastra entre as casas 7 e 8 ficou na 7 e tem por cima a mesma cimalha da platibanda da 8.
 
+**Casa 9**: na foto 46 ela ainda era branca; o rosa, as molduras de filete claro e a platibanda acinzentada são da foto 5
+(2022). São quatro portas no térreo, e não duas. Os painéis da platibanda são de azulejo assentado na diagonal (o
+desenho se repete a cada 19 cm). A profundidade do telhado, 2,6 m até a cumeeira, vem da perspectiva da foto.
+
 ## O que foi deduzido, porque nenhuma foto mostra bem
 
 - **Casa 6**: o desenho dos anéis no alto da grade da sacada; o corredor atrás do portão; a divisão exata dos vidros.
@@ -55,6 +59,8 @@ pilastra entre as casas 7 e 8 ficou na 7 e tem por cima a mesma cimalha da plati
 - **Casa 8**: o motivo do azulejo (a foto só mostra um ponto azul em cada encontro de quatro peças e o miolo claro); o
   relevo branco sobre as janelas de cima; o desenho da grade da sacada; a porta de madeira, porque na foto há um painel
   pintado no lugar dela; a soleira e o rodapé, escondidos por carros.
+- **Casa 9**: o desenho da grade das sacadas, que na foto parece uma renda fechada; o motivo do azulejo da platibanda; o
+  pé das portas, escondido por carros; o interior; a água do telhado que dá para os fundos.
 - **Rua**: altura e fiação dos postes, tampas e remendos do asfalto, a grama em cada ponto da beira.
 - **Luz**: o sol a 13° de altura e 38° para o norte é uma manhã possível de abril ou agosto, escolhida porque dá
   relevo às fachadas. O céu é calculado, não é fotografia.
@@ -63,17 +69,18 @@ pilastra entre as casas 7 e 8 ficou na 7 e tem por cima a mesma cimalha da plati
 
 ## O que ainda é volume simples
 
-As casas 1 a 4 e 9 a 12 têm só largura, altura, cor e número de vãos aproximados; os prédios do fundo são blocos com
+As casas 1 a 4 e 10 a 12 têm só largura, altura, cor e número de vãos aproximados; os prédios do fundo são blocos com
 janelas desenhadas. A Ponte Princesa Isabel está no lugar, mas o número de arcos, a altura e os postes dela não foram
 conferidos. Ficaram de fora: pessoas, carros, o abrigo de ônibus, a placa da agência na casa 6 e, na casa 7, o letreiro,
-a faixa e a luminária da porta; na casa 8, a plaquinha ao lado da porta e o painel pintado que a cobre.
+a faixa e a luminária da porta; na casa 8, a plaquinha ao lado da porta e o painel pintado que a cobre; na
+casa 9, a placa de pedra com letras, as duas luminárias e um cartaz.
 
 ## Como refazer
 
 ```
 sh src/street/bake/run.sh sky.py  <pasta>/blender/aurora/sky.exr --width 3072 --seconds 60
 sh src/street/bake/run.sh sky.py  <pasta>/blender/aurora/window.exr --window --width 4096 --samples 400 --seconds 420
-sh src/street/bake/run.sh houses.py casa5 casa6 casa7 casa8 --relief # e de novo sem --relief para gravar os modelos
+sh src/street/bake/run.sh houses.py casa5 casa6 ... casa9 --relief # e de novo sem --relief para gravar os modelos
 sh src/street/bake/run.sh ground.py rua                         # um de cada vez: ver abaixo
 sh src/street/bake/run.sh ground.py vizinhas
 python src/street/bake/maps.py                                 # texturas, desgaste, céu e ondas
@@ -122,7 +129,6 @@ vãos em `ROW` foi aproximado e em alguns casos discorda desta lista: **confira 
 | 2 | reboco envelhecido; três vãos por andar, com arco abatido nos dois andares de cima; sacada de ferro comprida no primeiro; porta larga de enrolar e porta estreita no térreo; telhado alto e íngreme atrás |
 | 3 | a mais alta das quatro: quatro andares, três vãos entre pilastras, coroas em relevo sob as janelas do alto, sacadas pequenas e frontão curvo com volutas |
 | 4 | três andares, cinco vãos por andar com moldura branca em curva e contracurva, sacadas de ferro corridas nos dois andares de cima, platibanda de balaústres com frontão pequeno e redondo no meio |
-| 9 | dois andares, quatro vãos por andar, sacadas de ferro individuais, platibanda com duas volutas no meio, telhado aparente |
 | 10 | três andares, três vãos em arco por andar, com bandeira de vidro; telhado íngreme atrás |
 | 11 | três andares, três vãos em arco abatido por andar, sacada comprida no primeiro, telhado íngreme atrás |
 | 12 | prédio público dos anos 1940, telhado plano: quatro fileiras de janelas retangulares de ferro, pilastras altas e arredondadas entre os vãos (`#8DAAB5`, mais escuras que a parede), faixa lisa no alto; sem letreiro |

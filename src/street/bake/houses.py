@@ -772,6 +772,37 @@ def pierced(k, mat, outline, op, z, foot=None, cell=0.35):
         k.reveal(mat, outline[::-1], z, 0)
 
 
+def eared(k, flat, edge, c, op, jamb, ear, foot, y0, y1, z=0.035):
+    """A plain surround that steps out to `ear` above y0, in one paint, with a raised fillet around it in another."""
+    path = points([(c - jamb, foot), (c - jamb, y0), (c - ear, y0 + 0.05), (c - ear, y1), (c + ear, y1), (c + ear, y0 + 0.05), (c + jamb, y0), (c + jamb, foot)])
+    k.wall(flat, np.vstack([path, op[::-1]]), z=z, cell=0.35)
+    k.mould(edge, path, [(-0.055, z - 0.005), (-0.05, z + 0.02), (-0.006, z + 0.02), (0, z + 0.012), (0, 0)], cell=0.4)
+    k.mould(edge, op, [(0, -0.01), (0, z + 0.025), (0.07, z + 0.025), (0.085, z + 0.01), (0.085, z - 0.005)], caps=False)
+    return path
+
+
+def hood(k, mat, c, half, y, tall=0.2, out=0.17):
+    """A straight cornice over an opening."""
+    k.mould(mat, [(c - half + 0.09, y), (c + half - 0.09, y)], [(0, 0), (0, out * 0.4), (tall * 0.3, out * 0.55), (tall * 0.35, 0)], cell=0.6)
+    k.mould(mat, [(c - half, y + tall * 0.35), (c + half, y + tall * 0.35)], [(0, 0), (0, out * 0.75), (tall * 0.2, out * 0.95), (tall * 0.5, out), (tall * 0.65, out * 0.85), (tall * 0.65, 0)], cell=0.6)
+
+
+def stadium(cx, y0, y1, r, n=8):
+    """A pane with round ends, counterclockwise."""
+    return np.vstack([arc(cx, y0 + r, r, 180, 360, n), arc(cx, y1 - r, r, 0, 180, n)])
+
+
+def ridged(k, x0, x1, eave, ridge, foot, base, mat='wall_side'):
+    """A roof of clay tiles: the slope to the street, the one behind it down to `foot`, and the gable walls from `base` up.
+    Points are (y, z)."""
+    roof(k, x0, x1, eave, ridge, lambda x: 1.0)
+    k.grid('tile', points([[(x, y, z) for x in np.linspace(x0, x1, 7)] for y, z in (foot, ridge)]))
+    k.tube('tile', [(x, ridge[0] + 0.03, ridge[1]) for x in np.linspace(x0, x1, 9)], 0.1, 7)
+    for x, turn in ((x0, -1), (x1, 1)):
+        g = points([[(x, base, z), (x, y - 0.03, z)] for y, z in (eave, ridge, foot)])
+        k.grid(mat, g[::turn])
+
+
 def casa7():
     """The blue one: three windows with a balcony each, white surrounds with a blue frieze, an arched crest with a flower."""
     k = Kit()
@@ -1016,6 +1047,114 @@ def casa8():
     return k
 
 
+def casa9():
+    """The pink one: four French windows with a balcony each, four doors, and a tiled parapet with two scrolls."""
+    k = Kit()
+    W, mid = 9.7, 4.85
+    trim, sash, flat = 'trim', 'shutter', 'salmon'
+    bays = [mid + (i - 1.5) * 2.455 for i in range(4)]
+    holes, lines = [], []
+    sides = lambda c, a, b: [sorted((c + s * a, c + s * b)) for s in (-1, 1)]
+
+    # --- upper floor
+    half, floor, lintel = 0.66, 4.8, 7.59
+    for i, c in enumerate(bays):
+        op = opening(c, floor, lintel, half, 0)
+        holes.append(op)
+        k.reveal(sash, op, 0.05, -0.2)
+        lines.append(eared(k, flat, trim, c, op, 0.88, 0.94, floor, 7.0, 8.1))
+        hood(k, trim, c, 1.06, 8.1)
+        z, pane = -0.11, 'curtain' if i < 2 else 'glass'  # the first two have their shutters closed behind the glass
+        panes = [(rect(x0, 7.13, x1, 7.37), pane) for x0, x1 in sides(c, 0.1, 0.5)]
+        panes += [(stadium(c + s * 0.285, 5.78, 6.79, 0.17), pane) for s in (-1, 1)]
+        fill(k, sash, op, panes, [rect(x0, 4.93, x1, 5.62) for x0, x1 in sides(c, 0.09, 0.53)], z)
+        k.block(sash, (c - half, 6.91, z), (c + half, 7.03, z + 0.05), cell=0.7)
+        k.block(sash, (c - 0.035, floor, z), (c + 0.035, 6.91, z + 0.025), cell=0.9)
+        a, b = c - 0.95, c + 0.95
+        k.mould(trim, [(a, 4.65), (b, 4.65)], [(0, 0), (0, 0.46), (0.03, 0.5), (0.05, 0.53), (0.12, 0.53), (0.15, 0.5), (0.15, 0)], cell=0.5)
+        k.mould(trim, [(a + 0.12, 4.48), (b - 0.12, 4.48)], [(0, 0), (0, 0.05), (0.04, 0.1), (0.1, 0.22), (0.14, 0.34), (0.18, 0.37), (0.18, 0)], cell=0.5)
+        lines.append([(a + 0.12, 4.48), (b - 0.12, 4.48)])
+        railing(k, 'iron', c - 0.91, c + 0.91, floor, floor + 0.94, 0.47, gap=0.082, bar=0.0115)
+
+    # --- ground floor: four doors
+    for i, c in enumerate(bays):
+        half, lintel = (0.72, 2.66) if i in (0, 3) else (0.655, 2.6)
+        op = opening(c, 0.0, lintel, half, 0)
+        holes.append(op)
+        k.reveal(sash, op, 0.05, -0.32)
+        lines.append(eared(k, flat, trim, c, op, 0.88, 0.94, 0.0, 1.98, 3.1))
+        hood(k, trim, c, 1.06, 3.1, 0.23)
+        k.block('stone', (c - half - 0.1, -0.2, -0.4), (c + half + 0.1, 0.07, 0.09), skip='z- x- x+ y-', cell=0.4)
+        z, shut = -0.2, i in (0, 3)
+        fan = [rect(x0, 2.09, x1, 2.45) for x0, x1 in sides(c, 0.07, 0.54)]
+        leaf = lambda x0, x1: ([rect(x0, 0.72, x1, 1.84)], [rect(x0, 0.2, x1, 0.6)])
+        panes, low, gap = [(p, 'curtain' if shut else 'glass') for p in fan], [], []
+        if shut:
+            for x0, x1 in sides(c, 0.12, 0.5):
+                a, b = leaf(x0, x1)
+                panes += [(a[0], 'curtain')]
+                low += b
+        elif i == 1:  # wide open
+            gap = [(rect(c - 0.56, 0.08, c + 0.6, 1.94), None)]
+        else:  # one leaf open, the other shut
+            gap = [(rect(c - 0.56, 0.08, c + 0.02, 1.94), None)]
+            a, b = leaf(c + 0.13, c + 0.5)
+            panes += [(a[0], 'curtain')]
+            low += b
+        fill(k, sash, op, panes + gap, low, z, thick=0.045)
+        for p, _ in panes[2:]:
+            glazing(k, sash, p, 1, 3, z)
+        k.block(sash, (c - half, 1.95, z), (c + half, 2.05, z + 0.05), cell=0.7)
+        if gap:
+            hollow(k, 'hall', (c - 0.9, 0.06, -3.2), (c + 0.9, 2.9, z - 0.05), cell=0.6)
+            k.wall('dark', rect(c - 0.6, 0.06, c + 0.6, 2.3), z=-3.18, cell=0.9)
+            k.block(sash, (c - 0.6, 0.09, z - 0.62), (c - 0.55, 1.94, z - 0.04), skip='y-', cell=0.6)
+            if i == 1:
+                k.block(sash, (c + 0.59, 0.09, z - 0.62), (c + 0.64, 1.94, z - 0.04), skip='y-', cell=0.6)
+        else:
+            k.block(sash, (c - 0.03, 0.07, z), (c + 0.03, 1.95, z + 0.02), cell=0.9)
+
+    # --- the wall and its cornice, all across
+    k.wall('wall', rect(0, 0, W, 9.0), holes, cell=0.27, lines=lines)
+    k.mould(trim, [(0, 8.96), (W, 8.96)], [(0, 0), (0, 0.04), (0.02, 0.055), (0.24, 0.055), (0.25, 0.08), (0.29, 0.1), (0.33, 0.1), (0.34, 0.06)], cell=0.4, caps=False)
+    k.block(trim, (0, 9.28, 0), (W, 9.64, 0.06), skip='z- y- y+ x- x+', cell=0.4)
+    k.mould(trim, [(0, 9.62), (W, 9.62)], [(0, 0.05), (0.03, 0.09), (0.07, 0.12), (0.11, 0.22), (0.15, 0.31), (0.17, 0.35), (0.24, 0.36), (0.26, 0.39), (0.3, 0.4), (0.34, 0)], cell=0.4, caps=False)
+
+    # --- the parapet: tiled panels between plain posts, and in the middle two scrolls that turn in on themselves
+    grey = 'trim2'
+    k.block(grey, (0, 9.9, 0), (W, 10.3, 0.06), skip='z- y-', cell=0.4)
+    cap = [(0, 0), (0, 0.06), (0.03, 0.09), (0.1, 0.1), (0.12, 0.13), (0.2, 0.16), (0.28, 0.16), (0.3, 0.12), (0.3, -0.32)]
+    for x0, x1, a, b in ((0, 2.05, 1.6, 2.05), (W - 2.05, W, W - 2.05, W - 1.6)):
+        k.wall('losango', rect(x0, 10.28, x1, 10.76), z=0.015, cell=0.35)
+        k.block(grey, (a, 9.9, 0), (b, 10.74, 0.09), skip='z- y-', cell=0.4)
+        k.mould(grey, [(x0, 10.73), (x1, 10.73)], cap, cell=0.4)
+    hole = arc(4.156, 11.52, 0.24, 118, 372, 20)
+    outer = points([(2.05, 10.95), (2.09, 11.17), (2.22, 11.38), (2.53, 11.68), (2.84, 11.88), (3.21, 12.04), (3.6, 12.12), (3.98, 12.12), (4.16, 12.05)])
+    bend = np.column_stack([np.interp(np.linspace(0, 8, 25), range(9), gauss) for gauss in outer.T])  # finer
+    for _ in range(2):
+        bend[1:-1] = (bend[:-2] + 2 * bend[1:-1] + bend[2:]) / 4
+    left = np.vstack([[(2.05, 10.28)], bend, hole, [(4.4, 11.64)]])
+    flip = lambda q: np.column_stack([2 * mid - q[:, 0], q[:, 1]])[::-1]
+    whole = np.vstack([left, flip(left)])
+    k.wall('losango', whole, z=0.015, cell=0.3)
+    k.reveal(grey, whole[::-1], 0.015, -0.3)
+    band = [(-0.2, 0.01), (-0.2, 0.05), (-0.15, 0.065), (-0.06, 0.065), (-0.03, 0.1), (0.02, 0.11), (0.03, 0.08), (0.03, -0.3)]
+    ring = [(-0.23, 0.01), (-0.22, 0.05), (-0.13, 0.085), (-0.04, 0.075), (0.0, 0.05), (0.0, -0.3)]
+    k.mould(grey, bend, band)
+    k.mould(grey, flip(bend), band)
+    k.mould(grey, hole, ring)
+    k.mould(grey, flip(hole), ring)
+    k.block(grey, (mid - 0.2, 9.9, 0), (mid + 0.2, 11.44, 0.13), skip='z- y-', cell=0.4)
+    for y0, y1, w, z in ((11.42, 11.5, 0.27, 0.16), (11.5, 11.6, 0.35, 0.19), (11.6, 11.72, 0.47, 0.23)):
+        k.block(grey, (mid - w, y0, -0.3), (mid + w, y1, z), skip='', cell=0.5)
+
+    # --- roof and body
+    ridged(k, 0, W, (10.98, -0.3), (12.93, -2.9), (10.5, -6.1), 10.3)
+    k.block('wall_side', (0, 0, -14), (W, 10.4, -0.02), skip='y- y+ z+', cell=2.5)
+    k.block('mortar', (0, 10.3, -14), (W, 10.4, -0.02), skip='y- z+ x- x+', cell=3)
+    return k
+
+
 COLOURS = {
     'casa5': {'wall': '#CCC7BA', 'trim': '#E2DBCC', 'wall_side': '#b9a988', 'wood': '#56423F', 'glass': '#15181b', 'balustrade': '#5E443C', 'scroll': '#CDB79A', 'salmon': '#D2B3A2', 'stone': '#8d857a',
               'cement': '#8E877D', 'tile': '#9A5F45', 'mortar': '#A79E92', 'crest': '#B9A68C', 'crest_blue': '#3D5478', 'crest_red': '#8C5A48', 'crest_green': '#6F7D4E'},
@@ -1025,9 +1164,11 @@ COLOURS = {
               'hall': '#9C9385', 'dark': '#171412', 'stone': '#8d857a', 'mortar': '#8f877b', 'crest': '#D6C3B2'},
     'casa8': {'azulejo': '#B5B9C4', 'trim': '#E3E1DB', 'wall_side': '#9b9184', 'shutter': '#E4E3DC', 'curtain_pale': '#C6CEC9', 'glass': '#15181b', 'iron': '#C2C6C8', 'rail': '#A9AFB2',
               'dark': '#171412', 'stone': '#8d857a', 'mortar': '#8f877b', 'crest': '#CDBBA8'},
+    'casa9': {'wall': '#C1A9AC', 'salmon': '#D2C5C0', 'trim': '#E4DDCD', 'trim2': '#C9C6BB', 'losango': '#C6C3C4', 'wall_side': '#9b9184', 'shutter': '#E4DFC8', 'curtain': '#D6CFAE', 'glass': '#15181b',
+              'iron': '#7F8387', 'rail': '#8E9194', 'hall': '#9C9385', 'dark': '#171412', 'stone': '#8d857a', 'mortar': '#8f877b', 'tile': '#AB7254'},
 }
 # builder, place on the street, width, and the height its relief and wear are drawn to (the same as in ../materials.js)
-HOUSES = {'casa5': (casa5, -20.3, 20.3, 14.5), 'casa6': (casa6, 0.0, 17.5, 14.5), 'casa7': (casa7, 17.5, 9.2, 14.5), 'casa8': (casa8, 26.7, 7.6, 14.5)}
+HOUSES = {'casa5': (casa5, -20.3, 20.3, 14.5), 'casa6': (casa6, 0.0, 17.5, 14.5), 'casa7': (casa7, 17.5, 9.2, 14.5), 'casa8': (casa8, 26.7, 7.6, 14.5), 'casa9': (casa9, 34.3, 9.7, 14.5)}
 
 
 def main(argv):

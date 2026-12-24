@@ -24,6 +24,7 @@ const PARTS = {
   iron: plain(0.55), rail: plain(0.6), post: plain(0.45), box: plain(0.5), wire: plain(0.7, { wire: true }), insulator: plain(0.25), globe: plain(0.22), drain: plain(0.95),
   tile: { map: 'tile', tile: [2.28, 2.28, 0, 0], base: '#A06a4c', depth: 0.9, roughness: 1, varied: 1 },
   azulejo: { map: 'azulejo', tile: [1.072, 1.072, -26.7, 0], base: '#BEC2CB', depth: 1, roughness: 1, wear: true, age: 0.5 },
+  losango: { map: 'losango', tile: [0.758, 0.758, -39.15, 0], base: '#B9B6B9', depth: 1, roughness: 1, wear: true, age: 0.6 },
   mortar: STONE, cement: { ...STONE, varied: 2 }, stone: STONE, block: { ...STONE, tile: [1.1, 1.1, 0.3, 0], depth: 0.6 }, pole: { ...STONE, tile: [1.3, 1.3, 0, 0] }, coping: { ...STONE, varied: 1, base: '#8d8376' },
   pebble: { ...STONE, tile: [0.7, 0.7, 0, 0], roughness: 0.7 },
   walk: { ...STONE, depth: 0.45, varied: 2, slab: true }, road: { map: 'asphalt', tile: [1.8, 1.8, 0, 0], base: '#5A5957', depth: 0.4, roughness: 1, varied: 2, road: true },
@@ -34,7 +35,7 @@ const PARTS = {
   tower2: plain(0.8, { tower: [2.6, 3.05, 0.5, 0.42] }), tower3: plain(0.85, { tower: [3.6, 3.1, 0.88, 0.4] }), far_bank: plain(0.95),
 }
 const HOUSES = { casa5: [-20.3, 0, 20.3, 14.5], casa6: [0, 0, 17.5, 14.5], casa7: [17.5, 0, 9.2, 14.5],
-  casa8: [26.7, 0, 7.6, 14.5] } // what each wear map covers
+  casa8: [26.7, 0, 7.6, 14.5], casa9: [34.3, 0, 9.7, 14.5] } // what each wear map covers
 const SHADOWLESS = /^(tower|far_bank|glass|curtain|dark|hall|walk|road|earth|bank|drain|pebble)/
 
 function make(model, name, assets) {
