@@ -24,6 +24,9 @@ partir de `credits.js`: **foto nova entra nos dois lugares**.
 | 12 | [2015-06-15 Rua da Aurora, Recife - Pernambuco](https://commons.wikimedia.org/wiki/File:2015-06-15_Rua_da_Aurora,_Recife_-_Pernambuco.jpg) | guilherme jofili | CC BY 2.0 | luz do começo do dia e reflexo na água |
 | 201 | [Rua da Aurora (2)](https://commons.wikimedia.org/wiki/File:Rua_da_Aurora_(2).jpg) | guilherme jofili | CC BY 2.0 | as casas 2 a 12 de frente, ao amanhecer, em 2015: a mais nítida para o relevo das casas 2, 3 e 4 |
 | 156 | [Ruadaurora](https://commons.wikimedia.org/wiki/File:Ruadaurora.jpg) | Paulo Camelo | CC BY 2.5 | consulta geral |
+| 301 | [2022-07-03 - Ginásio Pernambucano - Assembléia Legislativa](https://commons.wikimedia.org/wiki/File:2022-07-03_-_Gin%C3%A1sio_Pernambucano_-_Assembl%C3%A9ia_Legislativa_de_Pernambuco_na_Rua_da_Aurora,_Recife_(PE).jpg) | LeonaardoG | CC BY-SA 4.0 | o palácio de canto e a ponta sul do ginásio, de perto; a praça, os bancos, as cores de 2022; as pessoas que deram a escala |
+| 302 | [Ginásio Pernambucano](https://commons.wikimedia.org/wiki/File:Gin%C3%A1sio_Pernambucano.jpg) | *falta anotar o autor* | CC BY-SA 4.0 | o ginásio inteiro, de frente |
+| 303 | [AuRora](https://commons.wikimedia.org/wiki/File:AuRora.jpg) | *falta anotar o autor* | CC BY-SA 4.0 | os dois prédios vistos da outra margem |
 
 As imagens geradas por IA serviram só para conversar sobre o clima da cena e não estão no repositório. Onde elas
 discordam das fotos, vale a foto.
@@ -87,6 +90,18 @@ Prefeitura (19,1 m) concordam.
 **Casa 1**: a grade branca tem quatro colunas; em cada uma, de cima para baixo, venezianas de cimento, janela funda e faixa
 pêssego, duas vezes, e mais uma fileira de venezianas. No térreo, duas lojas com porta de aço baixada, como em 2022.
 
+### O ginásio e o palácio, mais ao norte
+
+As fotos 301, 302 e 303 foram resolvidas juntas: um cálculo achou onde cada câmera estava e, com isso, as medidas em metros.
+A escala vem das duas pessoas na calçada da foto 301 (1,73 m). No ginásio, que as três mostram de frente, as fotos concordam
+em 1 a 3 pixels. No palácio, os pontos vistos por duas fotos concordam em menos de 40 cm.
+
+- **Ginásio**: 68,3 m de frente e 12,1 m até o alto da platibanda; 19 vãos por andar; frontão a 14,4 m.
+- **Palácio**: corpo de 35,4 m; frente recuada 11 m em relação à do ginásio, e as alas, 17 m; frontão a 19,8 m; tambor
+  de 9,25 m de raio com 12 janelas, uma delas virada para o rio; 8 óculos; ponta da cúpula a 38,5 m.
+- **Lugar**: o canto sul do ginásio fica em x = 262. O prédio cinza e rosa que aparece atrás dele está na base da
+  prefeitura (altura de 25,5 m; na foto, 26) e dá 260.
+
 ## O que foi deduzido, porque nenhuma foto mostra bem
 
 - **Casa 6**: o desenho dos anéis no alto da grade da sacada; o corredor atrás do portão; a divisão exata dos vidros.
@@ -115,6 +130,14 @@ pêssego, duas vezes, e mais uma fileira de venezianas. No térreo, duas lojas c
   cai cada mancha do reboco.
 - **Casa 1**: o lado da esquina, que nenhuma das três vistas mostra: ficou liso, sem a grade e as janelas que a foto 8 deixa
   ver; o pedaço de telhado atrás dela, que pode ser de outro prédio; a profundidade das janelas (uns 50 cm).
+- **Ginásio**: a face sul, copiada da norte; o fundo; as almofadas da porta. A ala de trás, que aparece ao longe na foto 303,
+  ficou de fora.
+- **Palácio**: a face sul e o segundo vão da ala esquerda, copiados do outro lado; os fundos; o miolo do brasão e das placas
+  da mureta. A escada de serviço da cúpula ficou de fora.
+- **Praça**: o tamanho dela, o lugar dos bancos e dos canteiros. A foto 301 foi tirada de lá, a uns 40 m da fachada, e não
+  mostra a beira do rio. O guarda-corpo de losangos das fotos 302 e 303, mais antigas, ficou de fora. O Edifício Caeté, ao
+  lado do palácio, é um volume simples de lugar aproximado.
+- **Entre as casas e o palácio**: há árvores onde ficam os números 533 a 555, de que não há foto livre.
 - **Rua**: altura e fiação dos postes, tampas e remendos do asfalto, a grama em cada ponto da beira.
 - **Luz**: o sol a 13° de altura e 38° para o norte é uma manhã possível de abril ou agosto, escolhida porque dá
   relevo às fachadas. O céu é calculado, não é fotografia.
@@ -149,6 +172,7 @@ python src/street/bake/nuvens.py sky                            # e em volta tod
 sh src/street/bake/run.sh houses.py casa1 casa2 ... casa12 --relief # e de novo sem --relief para gravar os modelos
 sh src/street/bake/run.sh ground.py rua                         # um de cada vez: ver abaixo
 sh src/street/bake/run.sh ground.py vizinhas
+sh src/street/bake/run.sh north.py ginasio palacio praca --relief # o trecho do ginásio (4 minutos em 4 núcleos)
 python src/street/bake/maps.py                                 # texturas, desgaste, céu, folhas e ondas
 ```
 
@@ -207,6 +231,11 @@ repetidas com giro e tamanho próprios. As folhas são cartões com o desenho de
 só então chama `main.jsx`. `prepare.js` entrega a cena à placa de vídeo aos poucos e espera cada parte terminar; de uma vez
 só, a página travava por segundos com o desenho parado. O fim do amanhecer são transições de CSS, que o navegador segue
 sozinho. O escritório e a rua são páginas separadas porque cada um muda o three.js do seu jeito (`src/street-link.js`).
+
+O ginásio, o palácio e a praça ficam fora dessa conta. `north.js` os traz depois que a rua abriu: no computador, enquanto se
+atravessa o rio; no celular, só quando alguém pede "O ginásio". Até chegarem, o painel aparece com a vista da rua; se a
+internet falhar, fica assim, e o próximo toque tenta de novo. A caminhada lá segue outra linha (`SCHOOL`, em `walk.js`), e o
+mapa de sombras muda de lugar junto (`shine`, em `Street.jsx`).
 
 ## Como acrescentar ou refazer uma casa
 

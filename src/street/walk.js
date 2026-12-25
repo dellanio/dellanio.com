@@ -3,6 +3,7 @@
 //
 // x runs north, z towards the river; the façades stand at z = 0.
 export const LINE = { from: -53, to: 56, start: 4, z: 19, eye: 1.65 } // from house 1 to house 11, clear of the lamp posts
+export const SCHOOL = { from: 212, to: 326, start: 288, z: 40, eye: 1.7 } // on the square before the palace and the Ginásio Pernambucano, 300 m further north (bake/north.py)
 export const SPEED = 3.2 // metres a second
 
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x))
@@ -17,12 +18,12 @@ export function heading(kind, sign, turn) {
 
 // One frame of walking. `push` is -1, 0 or 1; `roll` the metres the wheel still
 // owes. `end` says at which end of the line one stands.
-export function stride({ x, v, roll }, push, dt) {
+export function stride({ x, v, roll }, push, dt, line = LINE) {
   dt = Math.min(dt, 0.1)
   v += (push * SPEED - v) * (1 - Math.exp(-dt * 6))
   const part = roll * (1 - Math.exp(-dt * 6))
-  const to = clamp(x + v * dt + part, LINE.from, LINE.to)
-  const end = to === LINE.to ? 1 : to === LINE.from ? -1 : 0
+  const to = clamp(x + v * dt + part, line.from, line.to)
+  const end = to === line.to ? 1 : to === line.from ? -1 : 0
   return end && (v * end > 0 || part * end > 0) ? { x: to, v: 0, roll: 0, end } : { x: to, v, roll: roll - part, end }
 }
 

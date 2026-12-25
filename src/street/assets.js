@@ -37,7 +37,7 @@ function pictureLoader(apart) {
   }
 }
 
-// Turns the files (list.js) into models and textures.
+// Turns the files (list.js) into models and textures: of the street, or of what comes later (north.js).
 export async function openStreet(files) {
   const load = pictureLoader(await unpacksApart())
   const picture = async (name, { colour = false, repeat = true } = {}) => {
@@ -56,8 +56,9 @@ export async function openStreet(files) {
       all(ending('.glb'), async (n) => (await models.parseAsync(await files.get(`${n}.glb`).arrayBuffer(), '')).scene),
       all(ending('_relief.jpg'), (n) => Promise.all([picture(`${n}.webp`, { colour: true }), picture(`${n}_relief.jpg`)])),
       all(ending('_wear.webp').map((n) => `${n}_wear`), (n) => picture(`${n}.webp`, { repeat: false })),
-      all(['sky', 'window', 'ripples', 'leaves'], (n) => picture(`${n}.webp`, n === 'leaves' ? { colour: true, repeat: false } : {})),
+      all(['sky', 'window', 'ripples', 'leaves'].filter((n) => files.has(`${n}.webp`)), (n) => picture(`${n}.webp`, n === 'leaves' ? { colour: true, repeat: false } : {})),
     ])
+    if (!single.sky) return { scenes, ...wears }
     single.sky.wrapT = THREE.ClampToEdgeWrapping
     single.sky.anisotropy = 1
     Object.assign(single.window, { wrapS: THREE.ClampToEdgeWrapping, wrapT: THREE.ClampToEdgeWrapping, anisotropy: 1, generateMipmaps: false, minFilter: THREE.LinearFilter })

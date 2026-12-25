@@ -15,5 +15,8 @@ export const PHOTOS = [
   photo('2015-06-15 Rua da Aurora, Recife - Pernambuco', '2015-06-15_Rua_da_Aurora,_Recife_-_Pernambuco.jpg', 'guilherme jofili', 'CC BY 2.0'),
   photo('Rua da Aurora (2)', 'Rua_da_Aurora_(2).jpg', 'guilherme jofili', 'CC BY 2.0'),
   photo('Ruadaurora', 'Ruadaurora.jpg', 'Paulo Camelo', 'CC BY 2.5'),
+  photo('2022-07-03 - Ginásio Pernambucano - Assembléia Legislativa de Pernambuco', '2022-07-03_-_Gin%C3%A1sio_Pernambucano_-_Assembl%C3%A9ia_Legislativa_de_Pernambuco_na_Rua_da_Aurora,_Recife_(PE).jpg', 'LeonaardoG', 'CC BY-SA 4.0'),
+  photo('Ginásio Pernambucano', 'Gin%C3%A1sio_Pernambucano.jpg', null, 'CC BY-SA 4.0'),
+  photo('AuRora', 'AuRora.jpg', null, 'CC BY-SA 4.0'),
 ]
 export const CITY = { data: 'https://dados.recife.pe.gov.br/dataset/area-urbana', terms: 'https://opendatacommons.org/licenses/odbl/1-0/' }

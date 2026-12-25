@@ -3,7 +3,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { STOPS, aim, crystalAt } from './stops.js'
-import { LINE } from './walk.js'
+import { LINE, SCHOOL } from './walk.js'
 
 const rua = JSON.parse(readFileSync(new URL('../../content/rua.json', import.meta.url)))
 
@@ -13,7 +13,9 @@ test('every story has a place on the line, in the same order, and its crystal is
     assert.ok(s.x >= LINE.from && s.x <= LINE.to)
     const [x, y, z] = crystalAt(s)
     assert.ok(Math.hypot(x - s.x, z - LINE.z) > 4 && y > LINE.eye)
+    if (s.there) assert.ok(s.there.line === SCHOOL && s.there.x >= SCHOOL.from && s.there.x <= SCHOOL.to)
   }
+  assert.ok(STOPS.find((s) => s.id === 'ginasio').there)
 })
 
 test('every story is short, in both languages, and says where it comes from', () => {

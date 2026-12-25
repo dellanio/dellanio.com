@@ -15,7 +15,7 @@ export function Credits({ words }) {
           <p>{words.photos}</p>
           <ul>
             {PHOTOS.map((p) => (
-              <li key={p.href}><Out href={p.href}>{p.title}</Out><small>{p.author} · <Out href={p.terms}>{p.licence}</Out></small></li>
+              <li key={p.href}><Out href={p.href}>{p.title}</Out><small>{p.author && `${p.author} · `}<Out href={p.terms}>{p.licence}</Out></small></li>
             ))}
           </ul>
           <p>{before} <Out href={CITY.data}>{data}</Out> {by} <Out href={CITY.terms}>{terms}</Out>.</p>

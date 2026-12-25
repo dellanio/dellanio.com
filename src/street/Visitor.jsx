@@ -23,16 +23,17 @@ const busy = () => !!document.querySelector('dialog[open]')
 const near = (angle, to) => angle + ((to - angle) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI // the same direction, the short way round
 
 // `visit` is handed the ways to move: hold(...), roll(...), cross(), go(id)
-// to one of the stories and closed(id) once its panel is.
+// to one of the stories, closed(id) once its panel is, and home() to the houses
+// from the line in front of the school, which go(id, true) leads to.
 // `onPlace` hears 'bank', 'river' or 'street'; `onEnd` which end of the line one
-// is at; `onWalk` that one has moved; `fade(then)` darkens the screen for a moment.
-export function Visitor({ visit, start, onPlace, onEnd, onWalk, fade }) {
+// is at; `onLine` along which line one walks; `onWalk` that one has moved; `fade(then)` darkens the screen for a moment.
+export function Visitor({ visit, start, onPlace, onEnd, onWalk, onLine, fade }) {
   const { camera, gl, size } = useThree()
   const aspect = size.width / size.height
   const still = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, [])
   const s = useRef(null)
   s.current ??= {
-    place: start, t: 0, from: null, to: null, pushes: new Map(), walk: { x: LINE.start, v: 0, roll: 0, end: 0 }, lean: 0,
+    place: start, t: 0, from: null, to: null, pushes: new Map(), line: LINE, walk: { x: LINE.start, v: 0, roll: 0, end: 0 }, lean: 0,
     turn: 0, wantTurn: 0, pitch: pitchOf(start === 'bank' ? BANK : WALK, aspect), aspect,
   }
   s.current.wantPitch ??= s.current.pitch
@@ -49,11 +50,16 @@ export function Visitor({ visit, start, onPlace, onEnd, onWalk, fade }) {
       me.stop = null
       onPlace(place)
     }
+    // where a story is heard: the school's down the street from the houses, or in front of it
+    const spot = (id, far) => {
+      const stop = STOPS.find((one) => one.id === id)
+      return far && stop.there ? stop.there : { line: LINE, ...stop }
+    }
     const other = () => (me.goal = me.place === 'bank' ? 'street' : 'bank')
     return {
       arrive,
       cross() {
-        if (me.place === 'river') return
+        if (me.place === 'river' || me.line !== LINE) return
         me.pushes.clear()
         const goal = other()
         if (still) return fade(() => arrive(goal))
@@ -79,18 +85,33 @@ export function Visitor({ visit, start, onPlace, onEnd, onWalk, fade }) {
         me.pushes.set(source, heading(kind, sign, me.turn))
         onWalk()
       },
-      go(id) {
+      go(id, far = me.line !== LINE) {
         if (me.place !== 'street') return
-        const stop = STOPS.find((one) => one.id === id), { turn, pitch } = aim(stop, slopeOf(WALK, me.aspect), me.size.width, me.size.height)
+        const stop = spot(id, far), { turn, pitch } = aim(stop, slopeOf(WALK, me.aspect), me.size.width, me.size.height)
         me.pushes.clear()
         const look = () => { me.wantTurn = near(me.turn, turn); me.wantPitch = pitch }
-        if (!still) { me.stop = stop; look() }
-        else fade(() => { me.walk = { x: stop.x, v: 0, roll: 0, end: 0 }; look(); me.turn = me.wantTurn; me.pitch = me.wantPitch })
+        if (!still && stop.line === me.line) { me.stop = stop; look() }
+        else moves.stand(stop, look)
+      },
+      // Somewhere else at once, while the screen is dark.
+      stand({ line, x }, look) {
+        fade(() => {
+          Object.assign(me, { stop: null, lean: 0, walk: { x, v: 0, roll: 0, end: 0 } })
+          onEnd(0)
+          if (line !== me.line) onLine(me.line = line)
+          look()
+          me.turn = me.wantTurn
+          me.pitch = me.wantPitch
+        })
+      },
+      home() {
+        const pitch = pitchOf(WALK, me.aspect)
+        moves.stand({ line: LINE, x: LINE.start }, () => { me.wantTurn = 0; me.wantPitch = pitch })
       },
       // The panel is gone: the middle of the screen is free again.
       closed(id) {
         if (me.place !== 'street' || me.pushes.size) return
-        const { turn, pitch } = aim(STOPS.find((one) => one.id === id), 0, 0, 0, false)
+        const { turn, pitch } = aim(spot(id, me.line !== LINE), 0, 0, 0, false)
         if (Math.abs(near(me.wantTurn, turn) - me.wantTurn) > 0.4) return // looking elsewhere by now
         me.wantTurn = near(me.turn, turn)
         me.wantPitch = pitch
@@ -102,7 +123,7 @@ export function Visitor({ visit, start, onPlace, onEnd, onWalk, fade }) {
         onWalk()
       },
     }
-  }, [still, fade, onPlace, onWalk])
+  }, [still, fade, onPlace, onWalk, onEnd, onLine])
   useEffect(() => {
     visit.current = moves
     if (import.meta.env.DEV) window.__visit = s.current
@@ -167,12 +188,12 @@ export function Visitor({ visit, start, onPlace, onEnd, onWalk, fade }) {
       if (me.place === 'bank') at = { ...BANK, yaw: me.turn, pitch: me.pitch, slope: slopeOf(BANK, aspect) }
       else {
         const { x, end } = me.walk
-        me.walk = me.stop ? { x: approach(x, me.stop.x, dt), v: 0, roll: 0, end: 0 } : stride(me.walk, [...me.pushes.values()].at(-1) ?? 0, dt)
+        me.walk = me.stop ? { x: approach(x, me.stop.x, dt), v: 0, roll: 0, end: 0 } : stride(me.walk, [...me.pushes.values()].at(-1) ?? 0, dt, me.line)
         if (me.stop?.x === me.walk.x && Math.abs(me.wantTurn - me.turn) < 0.01) me.stop = null
         if (me.walk.end !== end) onEnd(me.walk.end)
         const pace = dt ? THREE.MathUtils.clamp((me.walk.x - x) / dt / SPEED, -1, 1) : 0
         me.lean += ((still || me.stop ? 0 : LEAN * pace * Math.cos(me.turn)) - me.lean) * (1 - Math.exp(-dt * 2))
-        at = { ...WALK, x: me.walk.x, yaw: me.turn + me.lean, pitch: me.pitch, slope: slopeOf(WALK, aspect) }
+        at = { ...WALK, y: me.line.eye, z: me.line.z, x: me.walk.x, yaw: me.turn + me.lean, pitch: me.pitch, slope: slopeOf(WALK, aspect) }
       }
     }
     camera.position.set(at.x, at.y, at.z)

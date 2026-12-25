@@ -8,7 +8,7 @@ import { warmPasses } from '../scene/render/pipeline'
 const frame = () => new Promise(requestAnimationFrame)
 
 // Until the card is done with what it was given: only then it has time for the page.
-async function done(gl) {
+export async function done(gl) {
   const c = gl.getContext(), sync = c.fenceSync(c.SYNC_GPU_COMMANDS_COMPLETE, 0), limit = performance.now() + 4000
   c.flush()
   do await frame()

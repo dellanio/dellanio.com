@@ -9,6 +9,9 @@ import { buildSky, buildEnvironment } from './sky'
 import { buildWater } from './water'
 import { buildPlants } from './plants'
 import { sunDirection, sunLight } from './shading'
+import { SCHOOL } from './walk'
+import { STOPS } from './stops'
+import { bringNorth } from './north'
 import { StreetRenderer } from './StreetRenderer'
 import { Visitor } from './Visitor'
 import { Credits } from './Credits'
@@ -18,6 +21,18 @@ import { freeOnLeave } from '../street-link'
 
 const SHADOW = { x: 74, y: 21, near: 1, far: 260 } // half width and height of the sun's view, and its depth
 
+// Shadows are drawn around one place at a time: the row of houses, or the school and the tall palace.
+function shine(sun, north) {
+  const x = north ? 262 : 6, up = north ? 44 : SHADOW.y
+  sun.target.position.set(x, 2, 6)
+  sun.position.copy(sun.target.position).addScaledVector(sunDirection, 140)
+  Object.assign(sun.shadow.camera, { left: -SHADOW.x, right: SHADOW.x, top: up, bottom: -SHADOW.y, near: SHADOW.near, far: SHADOW.far })
+  sun.shadow.camera.updateProjectionMatrix()
+  sun.updateMatrixWorld()
+  sun.target.updateMatrixWorld()
+  office.oSunSoft.value.set(0.0105, 2 * SHADOW.x, up + SHADOW.y, SHADOW.far - SHADOW.near)
+}
+
 function build(assets, tier, gl) {
   const root = new THREE.Group()
   for (const name of Object.keys(assets.scenes)) root.add(dress(assets.scenes[name], name, assets))
@@ -25,20 +40,17 @@ function build(assets, tier, gl) {
   const plants = buildPlants(tier, assets)
   const water = buildWater(assets, tier !== 'low'), sky = buildSky(assets)
   const sun = new THREE.DirectionalLight(new THREE.Color().setRGB(1, sunLight.y / sunLight.x, sunLight.z / sunLight.x), sunLight.x)
-  sun.target.position.set(6, 2, 6)
-  sun.position.copy(sun.target.position).addScaledVector(sunDirection, 140)
+  shine(sun, false)
   sun.castShadow = true
   sun.shadow.mapSize.set(...{ low: [2048, 1024], medium: [4096, 2048], high: [Math.min(8192, gl.capabilities.maxTextureSize), 2048] }[tier])
-  Object.assign(sun.shadow.camera, { left: -SHADOW.x, right: SHADOW.x, top: SHADOW.y, bottom: -SHADOW.y, near: SHADOW.near, far: SHADOW.far })
   sun.shadow.bias = -0.00006
   sun.shadow.normalBias = 0.035
-  office.oSunSoft.value.set(0.0105, 2 * SHADOW.x, 2 * SHADOW.y, SHADOW.far - SHADOW.near)
   const crystals = buildCrystals()
   root.add(plants.group, water, sky, crystals, sun, sun.target)
-  return { root, water, sky, crystals, unmirrored: [...plants.unmirrored, crystals], environment: buildEnvironment(gl, assets) }
+  return { root, water, sky, sun, assets, crystals, unmirrored: [...plants.unmirrored, crystals], environment: buildEnvironment(gl, assets) }
 }
 
-function World({ files, tier, onStep, onReady, onError, ...stops }) {
+function World({ files, tier, stage, onStep, onReady, onError, ...stops }) {
   const { gl, scene, camera } = useThree()
   const [world, setWorld] = useState(null)
   useEffect(() => {
@@ -48,12 +60,13 @@ function World({ files, tier, onStep, onReady, onError, ...stops }) {
       const assets = await openStreet(files)
       const ready = await prepare({ gl, scene, camera, tier, assets, build: () => build(assets, tier, gl), onStep: (share) => gone || onStep(share * 0.95) })
       if (gone) return
+      stage.current = { gl, scene, camera, tier, world: ready }
       setWorld(ready)
       await settle(gl)
       if (!gone) onReady()
     })().catch((e) => gone || onError(e))
     return () => { gone = true }
-  }, [gl, scene, camera, files, tier, onStep, onReady, onError])
+  }, [gl, scene, camera, files, tier, stage, onStep, onReady, onError])
   return world ? <><Crystals group={world.crystals} {...stops} /><StreetRenderer tier={tier} world={world} /></> : <Wait />
 }
 
@@ -89,11 +102,26 @@ export function Street({ files, tier, lang, words, start, onStep, onReady, onErr
   const [walked, setWalked] = useState(false)
   const [story, setStory] = useState(null) // the panel that is open
   const tags = useRef([])
-  const visit = useRef(null), veil = useRef(null)
+  const visit = useRef(null), veil = useRef(null), stage = useRef(null), telling = useRef(null)
+  const [north, setNorth] = useState(false) // at the school, not at the houses
   const first = useRef(place).current
   const show = useMemo(() => () => onReady().then(() => setOpen(true)), [onReady])
   const walk = useMemo(() => () => { setWalked(true); setStory(null) }, [])
   const settlePlace = useMemo(() => (to) => { setPlace(to); setStory(null) }, [])
+  // The school's model comes once; a failure may be tried again.
+  const bring = useMemo(() => {
+    let coming = null
+    return () => (coming ??= bringNorth(stage.current).catch((e) => { coming = null; throw e }))
+  }, [])
+  const move = useMemo(() => (line) => {
+    const { gl, world } = stage.current
+    shine(world.sun, line === SCHOOL)
+    gl.shadowMap.needsUpdate = true
+    setNorth(line === SCHOOL)
+  }, [])
+  useEffect(() => { // a phone waits until the school is asked for
+    if (open && place !== 'bank' && tier !== 'low') bring().catch((e) => console.warn(e))
+  }, [open, place, tier, bring])
   const fade = useMemo(() => (then) => {
     veil.current.classList.add('on')
     setTimeout(() => { then(); requestAnimationFrame(() => requestAnimationFrame(() => veil.current?.classList.remove('on'))) }, 280)
@@ -107,9 +135,13 @@ export function Street({ files, tier, lang, words, start, onStep, onReady, onErr
     if (story === id) return close()
     setWalked(true)
     setStory(id)
+    telling.current = id
     visit.current?.go(id)
+    // one looks down the street until it has come, then stands before it
+    if (!north && STOPS.find((stop) => stop.id === id).there) bring().then(() => telling.current === id && visit.current?.go(id, true), (e) => console.warn(e))
   }
   useEffect(() => {
+    telling.current = story
     if (!story) return
     const key = (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) close() }
     addEventListener('keydown', key)
@@ -127,8 +159,8 @@ export function Street({ files, tier, lang, words, start, onStep, onReady, onErr
           gl.domElement.addEventListener('webglcontextlost', () => document.hidden || onError(new Error('the graphics card dropped the scene')))
         }}
       >
-        <Visitor visit={visit} start={first} onPlace={settlePlace} onEnd={setEnd} onWalk={walk} fade={fade} />
-        <World files={files} tier={tier} onStep={onStep} onReady={show} onError={onError} tags={tags} shown={open && place === 'street'} open={story} />
+        <Visitor visit={visit} start={first} onPlace={settlePlace} onEnd={setEnd} onWalk={walk} onLine={move} fade={fade} />
+        <World files={files} tier={tier} stage={stage} onStep={onStep} onReady={show} onError={onError} tags={tags} shown={open && place === 'street'} open={story} />
       </Canvas>
       <div className="veil" ref={veil} />
       {open && (
@@ -151,7 +183,7 @@ export function Street({ files, tier, lang, words, start, onStep, onReady, onErr
               </>
             )}
           </nav>
-          {place === 'street' && <button type="button" className="across" onClick={cross}>{words.across}</button>}
+          {place === 'street' && <button type="button" className="across" onClick={() => (north ? visit.current?.home() : cross())}>{north ? words.home : words.across}</button>}
           {story && <Panel story={rua.panels.find((p) => p.id === story)} sources={rua.sources} lang={lang} words={words} onClose={close} />}
           <Credits words={words} />
         </>

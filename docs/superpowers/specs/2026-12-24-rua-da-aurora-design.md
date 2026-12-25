@@ -85,7 +85,7 @@ Cada painel tem até 60 palavras por idioma. **Toda afirmação precisa de uma f
 ## 5. Fora desta entrega
 
 - Rua à noite, chuva, som ambiente, pessoas e carros em movimento.
-- Entrar nos prédios, atravessar a rua ou ir além do trecho.
+- Entrar nos prédios, atravessar a rua ou ir além do trecho. **Exceção [Dellanio, 25/12/2026]:** o Ginásio Pernambucano e o Palácio Joaquim Nabuco, uns 300 m adiante, a que se chega pelo painel C.
 - Entrada pelo boteco: à noite a janela não existe na cena.
 - Trocar a imagem da janela do escritório.
 

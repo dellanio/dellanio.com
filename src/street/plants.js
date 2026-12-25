@@ -48,6 +48,22 @@ function trees(rand) {
   return { near, beside: far.filter(close), far: far.filter((t) => !close(t)) }
 }
 
+const barkMaterial = () => new THREE.MeshStandardMaterial({ color: '#4b4138', roughness: 0.95, vertexColors: true })
+
+// Where the school and the palace stand there are no trees of the street.
+const free = ([x, , z]) => z < -20 || z > 0 || x < 186 || x > 336
+
+// The trees around them: one, broad, in the palace's garden, others between the two and beyond, young ones on the square.
+export function buildNorthPlants(tier, { leaves }) {
+  const rand = random(97), many = { high: 1, medium: 0.8, low: 0.55 }[tier], wide = 1 / Math.sqrt(many)
+  const leaf = leafMaterial(leaves), bark = barkMaterial()
+  const kinds = [0.8, 0.66, 0.9].map((flat) => growTree(rand, { masses: 13, sprays: Math.round(620 * many), size: 0.3 * wide, flat }))
+  const at = [[243.3, 5.4, -8.8, 4.6], [257.6, 5.2, -19, 3.4], [205, 4.6, -7, 2.8], [193, 6.4, -14, 4.4], [336, 5, -5, 3.6], [343, 5.6, -11, 4.2], [352, 4.8, -7, 3.6], [324, 3, 25, 1.7]]
+  const group = new THREE.Group()
+  group.add(...plant(rand, at, kinds, leaf, bark))
+  return group
+}
+
 export function buildPlants(tier, { leaves }) {
   const rand = random(41), group = new THREE.Group(), dummy = new THREE.Object3D(), tone = new THREE.Color()
   const share = { high: 1, medium: 0.7, low: 0.4 }[tier]
@@ -69,9 +85,9 @@ export function buildPlants(tier, { leaves }) {
   }
   grass.receiveShadow = true
 
-  const { near, beside, far } = trees(rand)
+  const { near, beside, far: all } = trees(rand), far = all.filter(free)
   const many = { high: 1, medium: 0.8, low: 0.55 }[tier], wide = 1 / Math.sqrt(many)
-  const leaf = leafMaterial(leaves), bark = new THREE.MeshStandardMaterial({ color: '#4b4138', roughness: 0.95, vertexColors: true })
+  const leaf = leafMaterial(leaves), bark = barkMaterial()
   const kinds = (n, shape) => Array.from({ length: n }, (_, i) => growTree(rand, { ...shape, flat: [0.78, 0.62, 0.9][i % 3], sprays: Math.round(shape.sprays * many), size: shape.size * wide }))
   const close = kinds(3, { masses: 13, sprays: 620, size: 0.3 }), distant = kinds(3, { masses: 9, sprays: 150, size: 0.46, sides: 4, twigs: false })
   // one end of the street and the other apart: at most one of them is in view

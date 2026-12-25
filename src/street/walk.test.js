@@ -1,11 +1,11 @@
 // node --test src/street/walk.test.js
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { LINE, SPEED, approach, crossing, heading, stride } from './walk.js'
+import { LINE, SCHOOL, SPEED, approach, crossing, heading, stride } from './walk.js'
 
 const deg = (d) => d * Math.PI / 180
 const FRAME = 1 / 60
-const go = (walk, push, seconds) => { for (let t = 0; t < seconds; t += FRAME) walk = stride(walk, push, FRAME); return walk }
+const go = (walk, push, seconds, line) => { for (let t = 0; t < seconds; t += FRAME) walk = stride(walk, push, FRAME, line); return walk }
 const still = (x) => ({ x, v: 0, roll: 0 })
 
 test('right is the right of the screen, whichever way one looks', () => { // turn: clockwise from the houses
@@ -74,4 +74,12 @@ test('the river is crossed from one place to the other, without going back or ge
 test('coming back turns the short way round', () => {
   const at = crossing(0.5, { x: 0, y: 1.65, z: 19, slope: 0.4, yaw: deg(350), pitch: 0 }, { x: 0, y: 1.9, z: 143, slope: 0.17, yaw: 0, pitch: 0 })
   assert.ok(Math.abs(at.yaw - deg(355)) < 1e-6)
+})
+
+test('in front of the school one walks along a line of its own', () => {
+  assert.ok(SCHOOL.from > LINE.to + 100 && SCHOOL.from < SCHOOL.start && SCHOOL.start < SCHOOL.to)
+  assert.equal(go(still(SCHOOL.start), 1, 60, SCHOOL).x, SCHOOL.to)
+  const back = go(still(SCHOOL.start), -1, 60, SCHOOL)
+  assert.equal(back.x, SCHOOL.from)
+  assert.equal(back.end, -1)
 })

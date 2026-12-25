@@ -24,7 +24,7 @@ nuvem e as árvores que estão ainda com qualidade baixa."
 - [x] Sombra suave no chão ao pé de cada uma.
 - [x] Menos triângulos que antes em todas as vistas medidas.
 
-## 3. Ginásio Pernambucano
+## 3. Ginásio Pernambucano e Palácio Joaquim Nabuco
 
 - O prédio fica uns 300 m ao norte das casas, depois da ponte. Vai para o **lugar verdadeiro**, e não para perto das casas.
 - O botão "O ginásio" escurece a tela por um instante e abre em frente a ele, com o painel de sempre. Dali se volta às casas.
@@ -32,8 +32,11 @@ nuvem e as árvores que estão ainda com qualidade baixa."
 - Medido e modelado como as casas, a partir de fotos livres, e conferido por `bake/confere.py`.
 - **Sem fotos boas, não se modela:** a etapa para e o Dellanio decide. Nada de prédio inventado com o nome do ginásio.
 
-**Onde parou (25/12/2026):** só uma foto livre chegou, "2022-07-03 - Ginásio Pernambucano - Assembléia Legislativa de
-Pernambuco na Rua da Aurora, Recife (PE)", de LeonaardoG (CC BY-SA 4.0). Ela mostra a Assembleia, azul-clara e de cúpula, e
-a ponta sul do ginásio: parede vermelha, pilastras e molduras brancas, dois andares de janelas em arco com bandeira em leque
-e uma grega na platibanda. Faltam a entrada, o corpo central e a largura da fachada. O servidor da Wikimedia não aceita mais
-pedidos automáticos sem contato; as outras fotos precisam ser baixadas por uma pessoa, no navegador.
+**Pedido [Dellanio, 25/12/2026]:** mandou duas fotos livres da frente e perguntou "cadê o Museu Palácio Joaquim Nabuco". Os
+dois prédios são vizinhos e as fotos mostram ambos, então entraram juntos.
+
+- [x] Medidas em metros a partir das três fotos (`src/street/NOTAS.md`).
+- [x] Modelos: `bake/north.py`. Conferência: `bake/confere.py ginasio palacio`, 15 medidas certas.
+- [x] Ida e volta, carregamento sob demanda, falha de internet, celular.
+- [ ] Autores das fotos 302 e 303 nos créditos: a Wikimedia recusa a consulta automática.
+- [ ] Um painel para o palácio: pede texto com fonte e o sim do Dellanio.
