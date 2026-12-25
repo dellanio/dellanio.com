@@ -16,7 +16,7 @@ import { office } from '../scene/render/shading'
 // STREET_SLAB     pavement cast in squares, each a little different
 // STREET_ROAD     lanes polished by the wheels, dust along the kerbs
 // STREET_TOWER    a plain block: windows drawn on it
-// STREET_WIRE     never thinner than a pixel, where nothing averages the frames
+// STREET_WIRE     never thinner than a pixel, only fainter, where nothing averages the frames
 const HEIGHT = THREE.MathUtils.degToRad(13), SIDE = THREE.MathUtils.degToRad(38) // as in bake/light.py
 export const sunDirection = new THREE.Vector3(Math.cos(HEIGHT) * Math.sin(SIDE), Math.sin(HEIGHT), Math.cos(HEIGHT) * Math.cos(SIDE))
 export const sunLight = new THREE.Vector3(5, 3.6, 2.1) // irradiance, the one the models were lit with
@@ -42,6 +42,7 @@ function patch(name, from, to) {
 chunk.uv_pars_vertex += `
 #ifdef STREET_WIRE
   uniform float sPixel; // half a pixel a metre away
+  varying float sThin;
 #endif
 #ifdef STREET
   attribute vec3 light;
@@ -56,7 +57,9 @@ chunk.begin_vertex += `
   sLight = light * light * ${(TOP * Math.PI).toFixed(5)};
 #endif
 #ifdef STREET_WIRE
-  transformed += objectNormal * max(sPixel * length((modelViewMatrix * vec4(transformed, 1.0)).xyz) - 0.012, 0.0);
+  float sHalf = max(sPixel * length((modelViewMatrix * vec4(transformed, 1.0)).xyz), 0.012);
+  transformed += objectNormal * (sHalf - 0.012);
+  sThin = 0.012 / sHalf; // as wide as a pixel, but only as dark as the wire
 #endif
 #ifdef STREET_SURFACE
   sAt = (modelMatrix * vec4(transformed, 1.0)).xyz;
@@ -70,6 +73,9 @@ chunk.envmap_physical_pars_fragment += /* glsl */ `
 #endif
 #ifdef STREET
   varying vec3 sLight;
+#endif
+#ifdef STREET_WIRE
+  varying float sThin;
 #endif
 #ifdef STREET_SURFACE
   varying vec3 sAt, sFace;
@@ -132,6 +138,9 @@ chunk.envmap_physical_pars_fragment += /* glsl */ `
 `
 
 chunk.map_fragment += `
+#ifdef STREET_WIRE
+  diffuseColor.a *= sThin;
+#endif
 #ifdef STREET_SURFACE
   streetAxes();
   #ifdef STREET_MAP

@@ -28,20 +28,20 @@ test('a long pause between two frames does not make it jump past what arrived', 
   assert.equal(advance(0.9, 7, 30), 1)
 })
 
-test('at the end all is drawn, painted and in daylight; at the start nothing is', () => {
+test('at the end all is drawn and in daylight; at the start nothing is', () => {
   for (const count of [1, 12]) {
     const end = stage(1, count), start = stage(0, count)
-    assert.deepEqual([...end.lines, ...end.paint, end.dawn], Array(2 * count + 1).fill(1))
-    assert.deepEqual([...start.lines, ...start.paint, start.dawn], Array(2 * count + 1).fill(0))
+    assert.deepEqual([...end.lines, end.dawn], Array(count + 1).fill(1))
+    assert.deepEqual([...start.lines, start.dawn], Array(count + 1).fill(0))
   }
 })
 
-test('no house is painted before it is drawn, and they start one after another', () => {
-  for (let s = 0; s <= 1; s += 0.01) {
-    const { lines, paint } = stage(s, 12)
-    lines.forEach((line, i) => {
-      if (line < 1) assert.equal(paint[i], 0)
-      if (i) assert.ok(line <= lines[i - 1])
-    })
-  }
+test('the houses start one after another', () => {
+  for (let s = 0; s <= 1; s += 0.01) stage(s, 12).lines.forEach((line, i, all) => assert.ok(!i || line <= all[i - 1]))
+})
+
+test('with everything here at once, the last paint has time to dry before the end', () => {
+  let shown = 0, since = 0
+  while ((shown = advance(shown, 1, FRAME)) < 1) if (stage(shown, 12).lines.every((l) => l === 1)) since += FRAME
+  assert.ok(since > 0.7, `${since} s`) // the transition of .dawn-paint, in dawn.css
 })

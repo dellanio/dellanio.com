@@ -2,81 +2,67 @@ import * as THREE from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js'
 
-const MODELS = {
-  casa5: new URL('./models/casa5.glb', import.meta.url).href,
-  casa6: new URL('./models/casa6.glb', import.meta.url).href,
-  casa7: new URL('./models/casa7.glb', import.meta.url).href,
-  casa8: new URL('./models/casa8.glb', import.meta.url).href,
-  casa9: new URL('./models/casa9.glb', import.meta.url).href,
-  casa10: new URL('./models/casa10.glb', import.meta.url).href,
-  casa11: new URL('./models/casa11.glb', import.meta.url).href,
-  casa12: new URL('./models/casa12.glb', import.meta.url).href,
-  casa4: new URL('./models/casa4.glb', import.meta.url).href,
-  casa3: new URL('./models/casa3.glb', import.meta.url).href,
-  casa2: new URL('./models/casa2.glb', import.meta.url).href,
-  casa1: new URL('./models/casa1.glb', import.meta.url).href,
-  rua: new URL('./models/rua.glb', import.meta.url).href,
-  vizinhas: new URL('./models/vizinhas.glb', import.meta.url).href,
-}
-const PAIRS = {
-  stucco: [new URL('./maps/stucco.webp', import.meta.url).href, new URL('./maps/stucco_relief.jpg', import.meta.url).href],
-  wood: [new URL('./maps/wood.webp', import.meta.url).href, new URL('./maps/wood_relief.jpg', import.meta.url).href],
-  tile: [new URL('./maps/tile.webp', import.meta.url).href, new URL('./maps/tile_relief.jpg', import.meta.url).href],
-  azulejo: [new URL('./maps/azulejo.webp', import.meta.url).href, new URL('./maps/azulejo_relief.jpg', import.meta.url).href],
-  losango: [new URL('./maps/losango.webp', import.meta.url).href, new URL('./maps/losango_relief.jpg', import.meta.url).href],
-  concrete: [new URL('./maps/concrete.webp', import.meta.url).href, new URL('./maps/concrete_relief.jpg', import.meta.url).href],
-  asphalt: [new URL('./maps/asphalt.webp', import.meta.url).href, new URL('./maps/asphalt_relief.jpg', import.meta.url).href],
-  earth: [new URL('./maps/earth.webp', import.meta.url).href, new URL('./maps/earth_relief.jpg', import.meta.url).href],
-  bank: [new URL('./maps/bank.webp', import.meta.url).href, new URL('./maps/bank_relief.jpg', import.meta.url).href],
-}
-const SINGLE = {
-  casa5_wear: new URL('./maps/casa5_wear.webp', import.meta.url).href,
-  casa6_wear: new URL('./maps/casa6_wear.webp', import.meta.url).href,
-  casa7_wear: new URL('./maps/casa7_wear.webp', import.meta.url).href,
-  casa8_wear: new URL('./maps/casa8_wear.webp', import.meta.url).href,
-  casa9_wear: new URL('./maps/casa9_wear.webp', import.meta.url).href,
-  casa10_wear: new URL('./maps/casa10_wear.webp', import.meta.url).href,
-  casa11_wear: new URL('./maps/casa11_wear.webp', import.meta.url).href,
-  casa12_wear: new URL('./maps/casa12_wear.webp', import.meta.url).href,
-  casa4_wear: new URL('./maps/casa4_wear.webp', import.meta.url).href,
-  casa3_wear: new URL('./maps/casa3_wear.webp', import.meta.url).href,
-  casa2_wear: new URL('./maps/casa2_wear.webp', import.meta.url).href,
-  casa1_wear: new URL('./maps/casa1_wear.webp', import.meta.url).href,
-  sky: new URL('./maps/sky.webp', import.meta.url).href,
-  window: new URL('./maps/window.webp', import.meta.url).href,
-  ripples: new URL('./maps/ripples.webp', import.meta.url).href,
-}
-
-export class MissingFile extends Error {
-  constructor(url) {
-    super(`Não consegui carregar: ${decodeURIComponent(url.split('/').pop().split('?')[0])}`)
+// Whether this browser unpacks pictures away from the page, the way up that
+// WebGL wants them. Some older ones do it but leave them upside down.
+async function unpacksApart() {
+  try {
+    const test = new ImageData(1, 2)
+    test.data.set([255, 0, 0, 255, 0, 0, 255, 255])
+    const picture = await createImageBitmap(test, { imageOrientation: 'flipY' })
+    const c = Object.assign(document.createElement('canvas'), { width: 1, height: 2 }).getContext('2d')
+    c.drawImage(picture, 0, 0)
+    return c.getImageData(0, 0, 1, 1).data[2] === 255
+  } catch {
+    return false
   }
 }
 
-// Fetches everything the street needs. The first file that fails is named.
-export async function loadStreet() {
+function pictureLoader(apart) {
+  if (apart) {
+    return async (file) => {
+      const t = new THREE.Texture(await createImageBitmap(file, { imageOrientation: 'flipY', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }))
+      t.flipY = false
+      t.needsUpdate = true
+      return t
+    }
+  }
   const pictures = new THREE.TextureLoader()
-  const picture = (url, { colour = false, repeat = true } = {}) => pictures.loadAsync(url).then((t) => {
+  return async (file) => {
+    const url = URL.createObjectURL(file)
+    try {
+      return await pictures.loadAsync(url)
+    } finally {
+      URL.revokeObjectURL(url)
+    }
+  }
+}
+
+// Turns the files (list.js) into models and textures.
+export async function openStreet(files) {
+  const load = pictureLoader(await unpacksApart())
+  const picture = async (name, { colour = false, repeat = true } = {}) => {
+    const t = await load(files.get(name))
     if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping
     t.anisotropy = 8
     if (colour) t.colorSpace = THREE.SRGBColorSpace
     return t
-  }, () => { throw new MissingFile(url) })
-  const draco = new DRACOLoader().setDecoderPath('/draco/')
+  }
+  const names = [...files.keys()], ending = (end) => names.filter((n) => n.endsWith(end)).map((n) => n.slice(0, -end.length))
+  const all = async (list, open) => Object.fromEntries(await Promise.all(list.map(async (name) => [name, await open(name)])))
+  const draco = new DRACOLoader().setDecoderPath(`${import.meta.env.BASE_URL}draco/`)
   const models = new GLTFLoader().setDRACOLoader(draco)
-  const model = (url) => models.loadAsync(url).then((g) => g.scene, () => { throw new MissingFile(url) })
-  const all = async (list, load) => Object.fromEntries(await Promise.all(Object.entries(list).map(async ([k, v]) => [k, await load(v, k)])))
   try {
-    const [scenes, pairs, single] = await Promise.all([
-      all(MODELS, model),
-      all(PAIRS, ([map, relief]) => Promise.all([picture(map, { colour: true }), picture(relief)])),
-      all(SINGLE, (url, k) => picture(url, { repeat: !k.endsWith('_wear') })),
+    const [scenes, pairs, wears, single] = await Promise.all([
+      all(ending('.glb'), async (n) => (await models.parseAsync(await files.get(`${n}.glb`).arrayBuffer(), '')).scene),
+      all(ending('_relief.jpg'), (n) => Promise.all([picture(`${n}.webp`, { colour: true }), picture(`${n}_relief.jpg`)])),
+      all(ending('_wear.webp').map((n) => `${n}_wear`), (n) => picture(`${n}.webp`, { repeat: false })),
+      all(['sky', 'window', 'ripples'], (n) => picture(`${n}.webp`)),
     ])
     single.sky.wrapT = THREE.ClampToEdgeWrapping
     single.sky.anisotropy = 1
     Object.assign(single.window, { wrapS: THREE.ClampToEdgeWrapping, wrapT: THREE.ClampToEdgeWrapping, anisotropy: 1, generateMipmaps: false, minFilter: THREE.LinearFilter })
     single.ripples.anisotropy = 16
-    return { scenes, pairs, ...single }
+    return { scenes, pairs, ...wears, ...single }
   } finally {
     draco.dispose()
   }

@@ -8,12 +8,14 @@
 .dawn-stars { bottom: 46%; animation: dawn-stars 5s ease-in-out infinite alternate;
   background-image: radial-gradient(1.2px 1.2px at 12% 22%, #fff, transparent), radial-gradient(1px 1px at 27% 61%, #dfe8ff, transparent), radial-gradient(1.4px 1.4px at 43% 14%, #fff4dc, transparent), radial-gradient(1px 1px at 58% 47%, #fff, transparent), radial-gradient(1.2px 1.2px at 71% 26%, #dfe8ff, transparent), radial-gradient(1px 1px at 86% 58%, #fff, transparent), radial-gradient(1.3px 1.3px at 94% 9%, #fff4dc, transparent);
   background-size: 310px 230px; }
+.dawn-slow { transition: opacity .52s linear, transform .52s linear; will-change: opacity; }
 .dawn-view { will-change: transform; }
+.dawn-colours, .dawn-earth, .dawn-moving { inset: 0; }
 .dawn-row { transform-origin: 0 0; }
 .dawn-row canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
-.dawn-paint { top: 0; height: 100%; opacity: 0; background-repeat: no-repeat; }
+.dawn-paint { top: 0; height: 100%; opacity: 0; background-repeat: no-repeat; transition: opacity .7s ease-in-out; }
 .dawn-wall { left: -20%; right: -20%; background: #1a2338; border-top: 1px solid #f6e3bb8c; }
-.dawn-wall::after { content: ''; position: absolute; inset: 0; background: #7a6b55; opacity: var(--lit, 0); }
+.dawn-earth { background: #7a6b55; }
 .dawn-water { left: -20%; right: -20%; bottom: -20%; overflow: hidden; }
 .dawn-water > .dawn-mirror { margin-left: calc(100% / 1.4 * .2); opacity: .36; }
 .dawn-ripples { inset: -40px 0; background: repeating-linear-gradient(#0000 0 4px, #0a0f1d1f 7px, #0000 11px 17px), repeating-linear-gradient(#0000 0 9px, #fff3d817 13px, #0000 18px 29px); animation: dawn-ripples 3.6s ease-in-out infinite alternate; }
@@ -24,9 +26,11 @@
 @keyframes dawn-stars { from { opacity: .45; } to { opacity: 1; } }
 @keyframes dawn-ripples { from { transform: translateY(-7px); } to { transform: translateY(7px); } }
 
-/* Asked not to move: the same quiet wait as the site's first one. */
-.dawn-plain { display: grid; place-content: center; background: radial-gradient(ellipse at 50% 43%, #23252b, #121417 48%, #0d0d0f 88%); }
-.dawn-plain .dawn-track { position: static; width: min(220px, 58vw); height: 3px; margin: 0 auto 14px; border-radius: 3px; background: #ffffff1c; overflow: hidden; }
-.dawn-plain .dawn-bar { position: static; height: 100%; transform-origin: 0 0; background: linear-gradient(90deg, #307ff5, #84dcff); }
-.dawn-plain .dawn-status { position: static; }
+/* Asked not to move: the same quiet wait as the site's first one (../../loading.css), with a bar that fills. */
+.dawn-plain.dawn-plain { display: grid; contain: none; z-index: auto; }
+.dawn-plain div { position: static; }
+.dawn-plain .arrival-skyline { position: relative; }
+.dawn-plain .arrival-track::before { content: none; }
+.dawn-plain .dawn-bar { height: 100%; transform-origin: 0 0; background: linear-gradient(90deg, #307ff5, #84dcff); }
+.dawn-plain .dawn-status { position: static; color: #c0c5cc; font: inherit; letter-spacing: .025em; text-shadow: none; }
 .dawn-plain.leaving { transition: opacity .35s; }

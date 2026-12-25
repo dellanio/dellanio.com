@@ -288,7 +288,8 @@ export function seo(contentPlugins) {
   const get = async () => (content ??= await loadContent(contentPlugins))
   return {
     name: 'seo',
-    async transformIndexHtml(html) {
+    async transformIndexHtml(html, { path }) {
+      if (path !== '/index.html') return // the street is a scene on its own: the text stays in one place
       const c = await get()
       return html
         .replace('</head>', `<script type="application/ld+json">${JSON.stringify(jsonLd(c)).replace(/</g, '\\u003c')}</script>\n  </head>`)
