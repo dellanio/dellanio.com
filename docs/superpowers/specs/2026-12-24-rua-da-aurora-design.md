@@ -69,13 +69,14 @@ Os quatro cristais ficam na calçada do rio.
 
 ## 4. Os painéis
 
-Cada painel tem até 60 palavras por idioma. **Toda afirmação precisa de uma fonte confiável lida por inteiro (jornal, universidade ou órgão público), anotada junto do texto; só a Wikipédia não basta, e sem fonte não entra.** O Dellanio aprova os textos antes da publicação: **aprovou os quatro em 25/12/2026**; mudança neles pede novo sim. Os textos e as fontes ficam em `content/rua.json`; o que segue é o que a pesquisa de 25/12/2026 mostrou.
+Cada painel tem até 60 palavras por idioma. **Toda afirmação precisa de uma fonte confiável lida por inteiro (jornal, universidade ou órgão público), anotada junto do texto; só a Wikipédia não basta, e sem fonte não entra.** O Dellanio aprova os textos antes da publicação: **aprovou os cinco em 25/12/2026**; mudança neles pede novo sim. Os textos e as fontes ficam em `content/rua.json`; o que segue é o que a pesquisa de 25/12/2026 mostrou.
 
 | Ponto | Assunto | O que as fontes dizem |
 |---|---|---|
 | A | O nome | A rua é voltada para o leste e a primeira a receber o sol (Lúcia Gaspar, da Fundação Joaquim Nabuco, na revista Algomais). O terreno alagado foi aforado em **1820**, e não em 1806: a dissertação de Milena Silva (UFPE, 2020) mostra que a data de 1806, repetida até no processo de tombamento, não bate com a planta de 1821, em que a rua ainda não existe |
 | B | O palacete, **casa 5** | Presente dos comerciantes ao futuro Conde da Boa Vista, que morou nele de 1843 a 1870; depois, Senado do Estado e Secretaria de Segurança Pública. O trecho é tombado pelo estado desde 1985 (decreto 10.714) (Silva, 2020) |
 | C | O Ginásio Pernambucano | Fundado em 1825, na rua desde 1866, tombado pelo Iphan em 1984; estudaram nele Clarice Lispector, Ariano Suassuna e Celso Furtado (Diario de Pernambuco, 10/03/2025; Silva, 2020) |
+| E | O Palácio Joaquim Nabuco | Projeto do engenheiro José Tibúrcio Pereira de Magalhães (Alepe, 01/07/2026); inaugurado em 1º de março de 1875 e sede do Legislativo até 2017 (Diario de Pernambuco, 02/12/2026); era azul e voltou ao amarelo original no restauro (Movimento Econômico, 26/11/2024; Alepe, 10/12/2026); reaberto como museu em 09/12/2026. O nº é 631 |
 | D | A ponte ao lado | A primeira, de ferro, é da década de 1860 (as fontes divergem entre 1863 e 1864) e levava água encanada. Chamava-se Santa Isabel; "Princesa Isabel" aparece nos jornais a partir de 1930. A atual é da década de 1940 (Diario de Pernambuco, 31/12/2024) |
 
 **Que casa é qual.** A lista do tombamento para o trecho entre as ruas do Riachuelo e Princesa Isabel tem as mesmas 12 posições da cena: a construção nova da esquina, de 1996 (casa 1); os números 371, 379 e 387 (2 a 4); o 415, da Secretaria de Segurança Pública (5); 425, 439, 447, 457, 463 e 469 (6 a 11); e o prédio da esquina com a Princesa Isabel, antiga sede da Celpe (12).

@@ -13,9 +13,12 @@ test('every story has a place on the line, in the same order, and its crystal is
     assert.ok(s.x >= LINE.from && s.x <= LINE.to)
     const [x, y, z] = crystalAt(s)
     assert.ok(Math.hypot(x - s.x, z - LINE.z) > 4 && y > LINE.eye)
-    if (s.there) assert.ok(s.there.line === SCHOOL && s.there.x >= SCHOOL.from && s.there.x <= SCHOOL.to)
+    if (!s.there) continue
+    const { line, x: stand, crystal } = s.there
+    assert.ok(line === SCHOOL && stand >= SCHOOL.from && stand <= SCHOOL.to)
+    assert.ok(crystal[2] < SCHOOL.z - 10 && crystal[1] > SCHOOL.eye)
   }
-  assert.ok(STOPS.find((s) => s.id === 'ginasio').there)
+  assert.deepEqual(STOPS.filter((s) => s.there).map((s) => s.id), ['assembleia', 'ginasio'])
 })
 
 test('every story is short, in both languages, and says where it comes from', () => {

@@ -486,7 +486,7 @@ LAWNS = [(-52, 33), (-30, 25), (-8, 34), (16, 26), (40, 34), (62, 25)]  # also i
 COLOURS = {
     'ginasio': {'wall': '#6E262B', 'wall_side': '#6E262B', 'trim': '#D8D4CB', 'side': '#D8D4CB', 'ochre': '#B79E63', 'shutter': '#DAD9D2', 'curtain': '#CFC8AE', 'curtain_pale': '#C2C6C4', 'glass': '#15181b',
                 'stone': '#8d857a', 'tile': '#AB6A4C', 'mortar': '#B8B0A4'},
-    'palacio': {'wall': '#93B7DE', 'wall_side': '#93B7DE', 'trim': '#C3D5E4', 'side': '#C3D5E4', 'cream': '#D8D3BE', 'shutter': '#DDD2A6', 'curtain': '#CDBE92', 'glass': '#15181b', 'stone': '#8b8a80',
+    'palacio': {'wall': '#E2C27A', 'wall_side': '#E2C27A', 'trim': '#EFE9DA', 'side': '#EFE9DA', 'cream': '#EFE9DA', 'shutter': '#DDD2A6', 'curtain': '#CDBE92', 'glass': '#15181b', 'stone': '#8b8a80',
                 'cement': '#9b9a94', 'dome': '#8E6A33', 'rust': '#74402F', 'iron': '#8d8d88', 'dark': '#171412'},
     'praca': {'plaza': '#B8B1A5', 'stone': '#8b8378', 'coping': '#7a6b58', 'bank': '#7D7062', 'lawn': '#5B6E33', 'leg': '#3a3a3c', 'plank': '#8A5436', 'cement': '#9aa0a3', 'iron': '#4b4f52',
               'tower3': '#8a8d8c', 'pole': '#9a9488', 'insulator': '#5a4034', 'box': '#7e8285', 'wire': '#141414'},
@@ -511,7 +511,7 @@ def neighbours(name):
         k.block('palacio', (PALACE - 17.6, 0, BACK), (PALACE + 17.6, 18.3, WINGS), skip='y-', cell=99)
         k.block('palacio', (PALACE - 8, 0, WINGS), (PALACE + 8, 18, PORCH), skip='y- z-', cell=99)
         k.lathe('palacio', [(9.3, 18), (9.3, 27.9), (6, 33.5), (0.01, 35.3)], (PALACE, 0, (WINGS + BACK) / 2), 16)
-    return k.to_object('around', {'plaza': '#B8B1A5', 'garden': '#5B6E33', 'tower': '#8a8d8c', 'walk': '#978D82', 'road': '#5A5957', 'river': '#35342e', 'ginasio': '#8E3230', 'palacio': '#A8C3DD'})
+    return k.to_object('around', {'plaza': '#B8B1A5', 'garden': '#5B6E33', 'tower': '#8a8d8c', 'walk': '#978D82', 'road': '#5A5957', 'river': '#35342e', 'ginasio': '#8E3230', 'palacio': '#E4CB90'})
 
 
 def main(argv):

@@ -39,4 +39,4 @@ dois prédios são vizinhos e as fotos mostram ambos, então entraram juntos.
 - [x] Modelos: `bake/north.py`. Conferência: `bake/confere.py ginasio palacio`, 15 medidas certas.
 - [x] Ida e volta, carregamento sob demanda, falha de internet, celular.
 - [ ] Autores das fotos 302 e 303 nos créditos: a Wikimedia recusa a consulta automática.
-- [ ] Um painel para o palácio: pede texto com fonte e o sim do Dellanio.
+- [x] Painel do palácio, começo novo no do ginásio e palácio em amarelo **[Dellanio, 25/12/2026: "Aprovo textos e amarelo"]**.

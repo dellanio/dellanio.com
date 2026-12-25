@@ -4,7 +4,7 @@ import * as THREE from 'three'
 import { GEM, gemMaterial, gemParts, haloMaterial } from '../scene/gem'
 import { STOPS, crystalAt } from './stops'
 
-// The office's crystals, over the four places that have a story. Built with the
+// The office's crystals, over the places that have a story. Built with the
 // rest of the scene (Street.jsx), so that they are ready with it.
 export function buildCrystals() {
   const group = new THREE.Group()
@@ -21,10 +21,12 @@ export function buildCrystals() {
 const at = new THREE.Vector3()
 
 // Turns them, and keeps a button of the page over each: `tags` holds the elements.
-export function Crystals({ group, tags, shown, open }) {
+// Before the school and the palace (`north`) theirs hang by the buildings themselves.
+export function Crystals({ group, tags, shown, open, north }) {
   const { camera, size } = useThree()
   const time = useRef(0)
-  const homes = useMemo(() => STOPS.map(crystalAt), [])
+  const homes = useMemo(() => STOPS.map((stop) => (north && stop.there ? stop.there.crystal : crystalAt(stop))), [north])
+  const reach = north ? 130 : 70 // metres from which they are seen
   useFrame((_, delta) => {
     time.current += Math.min(delta, 0.1)
     camera.updateMatrixWorld()
@@ -36,10 +38,10 @@ export function Crystals({ group, tags, shown, open }) {
       const height = THREE.MathUtils.clamp(40 * pixel, 0.05, 0.62) * (hover ? 1.25 : 1)
       const [halo, crystal] = one.children
       one.scale.setScalar(height / GEM)
-      one.position.y = homes[i][1] + Math.sin(time.current * 1.75 + i) * 0.1 * height
+      one.position.set(homes[i][0], homes[i][1] + Math.sin(time.current * 1.75 + i) * 0.1 * height, homes[i][2])
       crystal.rotation.y = time.current * 0.6 + i
       halo.quaternion.copy(camera.quaternion)
-      const seen = !shown || open === id ? 0 : THREE.MathUtils.clamp((70 - away) / 20, 0, 1)
+      const seen = !shown || open === id ? 0 : THREE.MathUtils.clamp((reach - away) / 20, 0, 1)
       crystal.material.uniforms.opacity.value = 0.97 * seen
       crystal.material.uniforms.gain.value = hover ? 2 : 1.35
       halo.material.uniforms.opacity.value = seen

@@ -20,6 +20,26 @@
       "href": "https://www.diariodepernambuco.com.br/noticia/vidaurbana/2025/03/ginasio-pernambucano-caminha-para-bicentenario-como-referencia-em-pe.html",
       "pt": "Diario de Pernambuco, 10/03/2025",
       "en": "Diario de Pernambuco, 10 Mar 2025"
+    },
+    "alepe": {
+      "href": "https://www.alepe.pe.gov.br/2026/12/10/apos-restauro-historico-museu-palacio-joaquim-nabuco-e-inaugurado/",
+      "pt": "Alepe, 10/12/2026",
+      "en": "Alepe, 10 Dec 2026"
+    },
+    "obras": {
+      "href": "https://www.alepe.pe.gov.br/2026/07/01/presidente-da-alepe-acompanha-fase-final-das-obras-de-restauro-do-palacio-joaquim-nabuco/",
+      "pt": "Alepe, 01/07/2026",
+      "en": "Alepe, 1 Jul 2026"
+    },
+    "palacio": {
+      "href": "https://www.diariodepernambuco.com.br/pernambuco/2026/12/11730551-antiga-sede-da-alepe-palacio-joaquim-nabuco-sera-inaugurado-apos-restauracao-historica.html",
+      "pt": "Diario de Pernambuco, 02/12/2026",
+      "en": "Diario de Pernambuco, 2 Dec 2026"
+    },
+    "cor": {
+      "href": "https://movimentoeconomico.com.br/alepe/2024/11/26/alepe-museu/",
+      "pt": "Movimento Econômico, 26/11/2024",
+      "en": "Movimento Econômico, 26 Nov 2024"
     }
   },
   "panels": [
@@ -72,19 +92,35 @@
       }
     },
     {
+      "id": "assembleia",
+      "sources": ["alepe", "obras", "palacio", "cor"],
+      "pt": {
+        "label": "A Assembleia",
+        "kicker": "Ao lado do ginásio",
+        "title": "O palácio que voltou a ser amarelo",
+        "body": "Projetado pelo engenheiro José Tibúrcio Pereira de Magalhães e inaugurado em 1875, o Palácio Joaquim Nabuco foi a sede da Assembleia Legislativa de Pernambuco até 2017. Muita gente o conheceu azul: o restauro trouxe de volta a cor amarela original. Reabriu como museu em dezembro de 2026."
+      },
+      "en": {
+        "label": "The Assembly",
+        "kicker": "Next to the school",
+        "title": "The palace that turned yellow again",
+        "body": "Designed by the engineer José Tibúrcio Pereira de Magalhães and opened in 1875, the Joaquim Nabuco Palace was the seat of Pernambuco's Legislative Assembly until 2017. Many people knew it as blue: the restoration brought back its original yellow. It reopened as a museum in December 2026."
+      }
+    },
+    {
       "id": "ginasio",
       "sources": ["ginasio", "silva"],
       "pt": {
         "label": "O ginásio",
         "kicker": "Mais adiante, nesta rua",
         "title": "O Ginásio Pernambucano",
-        "body": "Seguindo por esta calçada, chega-se ao Ginásio Pernambucano, fundado em 1825 e instalado na Rua da Aurora desde 1866. Clarice Lispector, Ariano Suassuna e Celso Furtado estudaram nele. É tombado pelo Iphan desde 1984 e continua sendo escola."
+        "body": "O Ginásio Pernambucano foi fundado em 1825 e está na Rua da Aurora desde 1866. Clarice Lispector, Ariano Suassuna e Celso Furtado estudaram nele. É tombado pelo Iphan desde 1984 e continua sendo escola."
       },
       "en": {
         "label": "The school",
         "kicker": "Further up this street",
         "title": "Ginásio Pernambucano",
-        "body": "Keep walking and you reach the Ginásio Pernambucano, a school founded in 1825 and on this street since 1866. The writers Clarice Lispector and Ariano Suassuna and the economist Celso Furtado studied there. It has been a national heritage site since 1984, and it is still a school."
+        "body": "Founded in 1825, the Ginásio Pernambucano has been on this street since 1866. The writers Clarice Lispector and Ariano Suassuna and the economist Celso Furtado studied there. It has been a national heritage site since 1984, and it is still a school."
       }
     }
   ]

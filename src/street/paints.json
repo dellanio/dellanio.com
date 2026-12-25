@@ -222,11 +222,11 @@
   "mortar": "#B8B0A4"
  },
  "palacio": {
-  "wall": "#93B7DE",
-  "wall_side": "#93B7DE",
-  "trim": "#C3D5E4",
-  "side": "#C3D5E4",
-  "cream": "#D8D3BE",
+  "wall": "#E2C27A",
+  "wall_side": "#E2C27A",
+  "trim": "#EFE9DA",
+  "side": "#EFE9DA",
+  "cream": "#EFE9DA",
   "shutter": "#DDD2A6",
   "curtain": "#CDBE92",
   "glass": "#15181b",

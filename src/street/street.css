@@ -56,6 +56,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f7c892; outline-offs
 .credits li { padding: 9px 0; border-top: 1px solid rgb(255 255 255 / .12); overflow-wrap: anywhere; }
 .credits small { display: block; font-size: 14px; opacity: .85; }
 .credits a { color: #9ad8ff; }
+@media (max-width: 760px) { .stories button { padding: 0 10px; } }
 @media (max-width: 480px) { .back, .credits-link { padding: 0 13px; font-size: 14px; } }
 @media (max-width: 640px) {
   .views[data-place='street'] { width: min(calc(100vw - 20px), 460px); box-sizing: border-box; justify-content: space-between; gap: 0; }
@@ -64,7 +65,14 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f7c892; outline-offs
   .stories button { flex: 1 1 auto; padding: 0 2px; font-size: clamp(12px, 3.35vw, 14px); }
   /* over the lower part; the camera lifts the subject above it (stops.js) */
   .panel { top: auto; left: 10px; right: 10px; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 70px); width: auto; max-height: calc(54dvh - 60px); padding: 14px 18px; font-size: 14.5px; animation-name: rise; }
-  .panel h2 { margin: 3px 0 8px; font-size: 20px; }
+  .panel h2 { margin: 3px 34px 8px 0; font-size: 20px; }
   .panel p { margin-bottom: 10px; }
+}
+/* five names do not fit beside the arrows: three over two */
+@media (max-width: 479px) {
+  .stories { flex-wrap: wrap; }
+  .stories button { flex: 1 0 30%; font-size: 14px; }
+  .panel { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 106px); max-height: calc(54dvh - 56px); }
+  .hint { bottom: calc(max(18px, env(safe-area-inset-bottom)) + 110px); }
 }
 @media (prefers-reduced-motion: reduce) { .panel { animation: none; } .veil { transition: none; } }

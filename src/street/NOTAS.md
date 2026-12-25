@@ -99,7 +99,8 @@ em 1 a 3 pixels. No palácio, os pontos vistos por duas fotos concordam em menos
 - **Ginásio**: 68,3 m de frente e 12,1 m até o alto da platibanda; 19 vãos por andar; frontão a 14,4 m.
 - **Palácio**: corpo de 35,4 m; frente recuada 11 m em relação à do ginásio, e as alas, 17 m; frontão a 19,8 m; tambor
   de 9,25 m de raio com 12 janelas, uma delas virada para o rio; 8 óculos; ponta da cúpula a 38,5 m.
-- **Lugar**: o canto sul do ginásio fica em x = 262. O prédio cinza e rosa que aparece atrás dele está na base da
+- **Lugar**: o canto sul do ginásio fica em x = 262. O palácio é o nº 631 da rua, e a numeração, em metros, o põe em 224; na
+  cena, 221. O prédio cinza e rosa que aparece atrás dele está na base da
   prefeitura (altura de 25,5 m; na foto, 26) e dá 260.
 
 ## O que foi deduzido, porque nenhuma foto mostra bem
@@ -132,6 +133,9 @@ em 1 a 3 pixels. No palácio, os pontos vistos por duas fotos concordam em menos
   ver; o pedaço de telhado atrás dela, que pode ser de outro prédio; a profundidade das janelas (uns 50 cm).
 - **Ginásio**: a face sul, copiada da norte; o fundo; as almofadas da porta. A ala de trás, que aparece ao longe na foto 303,
   ficou de fora.
+- **Cor do palácio**: as fotos 301 e 303 o mostram azul, antes do restauro. Ele reabriu em 09/12/2026 de volta ao amarelo
+  original (Alepe, 10/12/2026), e é assim que está na cena. O tom é aproximado, porque não há foto livre do prédio restaurado; as
+  portas e a cúpula ficaram com a cor das fotos. O desgaste é quase nenhum (`maps.py`).
 - **Palácio**: a face sul e o segundo vão da ala esquerda, copiados do outro lado; os fundos; o miolo do brasão e das placas
   da mureta. A escada de serviço da cúpula ficou de fora.
 - **Praça**: o tamanho dela, o lugar dos bancos e dos canteiros. A foto 301 foi tirada de lá, a uns 40 m da fachada, e não
@@ -233,7 +237,7 @@ só, a página travava por segundos com o desenho parado. O fim do amanhecer sã
 sozinho. O escritório e a rua são páginas separadas porque cada um muda o three.js do seu jeito (`src/street-link.js`).
 
 O ginásio, o palácio e a praça ficam fora dessa conta. `north.js` os traz depois que a rua abriu: no computador, enquanto se
-atravessa o rio; no celular, só quando alguém pede "O ginásio". Até chegarem, o painel aparece com a vista da rua; se a
+atravessa o rio; no celular, só quando alguém pede "A Assembleia" ou "O ginásio". Até chegarem, o painel aparece com a vista da rua; se a
 internet falhar, fica assim, e o próximo toque tenta de novo. A caminhada lá segue outra linha (`SCHOOL`, em `walk.js`), e o
 mapa de sombras muda de lugar junto (`shine`, em `Street.jsx`).
 

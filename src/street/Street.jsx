@@ -160,7 +160,7 @@ export function Street({ files, tier, lang, words, start, onStep, onReady, onErr
         }}
       >
         <Visitor visit={visit} start={first} onPlace={settlePlace} onEnd={setEnd} onWalk={walk} onLine={move} fade={fade} />
-        <World files={files} tier={tier} stage={stage} onStep={onStep} onReady={show} onError={onError} tags={tags} shown={open && place === 'street'} open={story} />
+        <World files={files} tier={tier} stage={stage} onStep={onStep} onReady={show} onError={onError} tags={tags} shown={open && place === 'street'} open={story} north={north} />
       </Canvas>
       <div className="veil" ref={veil} />
       {open && (
