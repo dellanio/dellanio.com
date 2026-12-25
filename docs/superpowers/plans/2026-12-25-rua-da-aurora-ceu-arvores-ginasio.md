@@ -38,5 +38,5 @@ dois prédios são vizinhos e as fotos mostram ambos, então entraram juntos.
 - [x] Medidas em metros a partir das três fotos (`src/street/NOTAS.md`).
 - [x] Modelos: `bake/north.py`. Conferência: `bake/confere.py ginasio palacio`, 15 medidas certas.
 - [x] Ida e volta, carregamento sob demanda, falha de internet, celular.
-- [ ] Autores das fotos 302 e 303 nos créditos: a Wikimedia recusa a consulta automática.
+- [x] Fotos 302 e 303 nos créditos com título, link e licença, sem o nome do autor **[Dellanio, 25/12/2026]**: serviram só para medir.
 - [x] Painel do palácio, começo novo no do ginásio e palácio em amarelo **[Dellanio, 25/12/2026: "Aprovo textos e amarelo"]**.

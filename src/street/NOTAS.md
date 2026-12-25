@@ -25,8 +25,8 @@ partir de `credits.js`: **foto nova entra nos dois lugares**.
 | 201 | [Rua da Aurora (2)](https://commons.wikimedia.org/wiki/File:Rua_da_Aurora_(2).jpg) | guilherme jofili | CC BY 2.0 | as casas 2 a 12 de frente, ao amanhecer, em 2015: a mais nítida para o relevo das casas 2, 3 e 4 |
 | 156 | [Ruadaurora](https://commons.wikimedia.org/wiki/File:Ruadaurora.jpg) | Paulo Camelo | CC BY 2.5 | consulta geral |
 | 301 | [2022-07-03 - Ginásio Pernambucano - Assembléia Legislativa](https://commons.wikimedia.org/wiki/File:2022-07-03_-_Gin%C3%A1sio_Pernambucano_-_Assembl%C3%A9ia_Legislativa_de_Pernambuco_na_Rua_da_Aurora,_Recife_(PE).jpg) | LeonaardoG | CC BY-SA 4.0 | o palácio de canto e a ponta sul do ginásio, de perto; a praça, os bancos, as cores de 2022; as pessoas que deram a escala |
-| 302 | [Ginásio Pernambucano](https://commons.wikimedia.org/wiki/File:Gin%C3%A1sio_Pernambucano.jpg) | *falta anotar o autor* | CC BY-SA 4.0 | o ginásio inteiro, de frente |
-| 303 | [AuRora](https://commons.wikimedia.org/wiki/File:AuRora.jpg) | *falta anotar o autor* | CC BY-SA 4.0 | os dois prédios vistos da outra margem |
+| 302 | [Ginásio Pernambucano](https://commons.wikimedia.org/wiki/File:Gin%C3%A1sio_Pernambucano.jpg) | na página do arquivo | CC BY-SA 4.0 | o ginásio inteiro, de frente |
+| 303 | [AuRora](https://commons.wikimedia.org/wiki/File:AuRora.jpg) | na página do arquivo | CC BY-SA 4.0 | os dois prédios vistos da outra margem |
 
 As imagens geradas por IA serviram só para conversar sobre o clima da cena e não estão no repositório. Onde elas
 discordam das fotos, vale a foto.
