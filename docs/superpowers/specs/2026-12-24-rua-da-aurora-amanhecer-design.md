@@ -55,7 +55,7 @@ se o visitante ficar preso sem saber o que está acontecendo.
 
 | Situação | O que acontece |
 |---|---|
-| Demora mais de 6 s | aparece "Carregando a rua… 45%" e "Voltar ao escritório" |
+| Demora mais de 6 s | a frase com o percentual continua e aparece "Voltar ao escritório" |
 | Um arquivo falha, até o próprio programa da rua | o desenho para onde está, com uma frase curta, "Tentar de novo" (recarrega a página inteira) e "Voltar ao escritório" |
 | Aparelho sem WebGL 2, que só chega por endereço direto | o mesmo aviso, com "Ver o site em texto": o escritório também não abriria |
 | Movimento reduzido no aparelho | sem voo nem desenho: um carregamento igual ao inicial do site, com "Carregando a Rua da Aurora…" **[Dellanio]** |

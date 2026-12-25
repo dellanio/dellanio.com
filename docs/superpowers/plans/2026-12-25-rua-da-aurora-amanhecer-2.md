@@ -40,29 +40,36 @@ placa simulada. Em aparelho de verdade é menos, mas é um bloco só. É isso qu
 `vite.config.js`; `src/street/maps/low/`
 **Produces:** `fetchStreet({ light, sizes, onBytes(share), onFile(name) }) -> Promise<Map<name, Blob>>`, seis arquivos por
 vez, casas na ordem do desenho, uma segunda tentativa por arquivo; `MissingFile`.
-- [ ] Testes: a soma chega a 1 só no fim e nunca volta; falha duas vezes derruba tudo e diz o arquivo; falha uma vez não.
+- [x] Testes: a soma chega a 1 só no fim e nunca volta; falha duas vezes derruba tudo e diz o arquivo; falha uma vez não.
 
 ### Task 2: Preparo fatiado
 **Files:** Create `src/street/prepare.js`; Modify `src/street/Street.jsx`, `src/street/main.jsx`
 **Produces:** `prepare({ gl, scene, camera, world, tier, onStep(share) }) -> Promise`: texturas, materiais e modelos aos
 poucos, esperando a placa de vídeo acabar cada parte.
-- [ ] Medir de novo com o mesmo script: o maior bloco cai e a imagem final não muda.
+- [x] Medir de novo com o mesmo script: o maior bloco cai e a imagem final não muda.
 
 ### Task 3: A chegada
 **Files:** Create `src/street/arrive.js`, `src/street/words.js`, `src/tier.js`; Modify `rua.html`, `src/street/dawn/*`,
 `src/street/street.css`, `src/App.jsx`
-- [ ] `timeline.js`: casa só ganha cor desenhada **e** com o arquivo na mão (teste).
-- [ ] Voltar depois de 6 s; falha; sem WebGL 2; movimento reduzido igual ao carregamento inicial.
+- [x] `timeline.js`: casa só ganha cor desenhada **e** com o arquivo na mão (teste).
+- [x] Voltar depois de 6 s; falha; sem WebGL 2; movimento reduzido igual ao carregamento inicial.
 
 ### Task 4: Créditos e idiomas
 **Files:** Create `src/street/Credits.jsx`, `src/street/credits.js`; Modify `src/street/Street.jsx`
-- [ ] Todas as fotos da tabela de `NOTAS.md`, com autor, licença e endereço, e a base da Prefeitura (ODbL).
+- [x] Todas as fotos da tabela de `NOTAS.md`, com autor, licença e endereço, e a base da Prefeitura (ODbL).
 
 ### Task 5: O escritório
 **Files:** Modify `src/scene/Room.jsx`, `src/scene/Experience.jsx`, `src/App.jsx`, `src/Icon.jsx`, `src/content.js`,
 `content/site.json`, `src/styles.css`, `vite.config.js`, `seo.js`; Create `src/street-link.js`
-- [ ] Cristal, item do menu, voo de cerca de 1 s com anoitecer, endereço com a versão, volta.
+- [x] Cristal, item do menu, voo de cerca de 1 s com anoitecer, endereço com a versão, volta.
 
 ### Task 6: Conferência
-- [ ] A seção 8 da spec, linha por linha, no site compilado.
-- [ ] Página privada com a rua de verdade, para o Dellanio medir a fluidez no computador e no celular.
+- [x] A seção 8 da spec, linha por linha, no site compilado.
+- [x] Página privada com a rua de verdade, para o Dellanio medir a fluidez no computador e no celular.
+
+## Resultado (25/12/2026)
+
+- Preparo: o bloco único de 7 s da primeira imagem virou passos de até 0,13 s, na mesma máquina sem placa de vídeo.
+- Escritório: 3 KB a mais, mesmo tempo de abertura, nenhum pedido da rua antes do clique.
+- Celular: 5,6 MB com os programas. Imagem da rua igual à de antes nos níveis baixo e alto; no baixo os fios ficaram leves.
+- **Só em aparelho de verdade:** fluidez, tempo de preparo e a volta instantânea (o navegador de teste não guarda páginas).
