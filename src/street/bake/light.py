@@ -117,17 +117,19 @@ def relief(name, x0, x1, height, width=2048):
 TOP = 2.5  # brightest value the stored light can hold (stored as a square root)
 
 
-def dawn(path):
-    """The painted sky as the world; under the horizon, a dim ground. Where sky.py never ran, the copy the site loads."""
-    painted = Path(path).exists()
-    source = bpy.data.images.load(str(path if painted else HERE.parent / 'maps' / 'sky.webp'))
+# The twelve houses were lit by an earlier sky, with more cloud before the sun: what is lit now must not stand out.
+MATCH = (0.64, 0.69, 0.82)
+
+
+def dawn():
+    """The sky the site loads as the world (the smaller copy is plenty here); under the horizon, a dim ground."""
+    source = bpy.data.images.load(str(HERE.parent / 'maps' / 'low' / 'sky.webp'))
     w, h = source.size
     top = np.empty(w * h * 4, np.float32)
     source.pixels.foreach_get(top)
     top = top.reshape(h, w, 4)
-    if not painted:  # eight bits, squeezed by maps.py
-        e2 = np.clip(top[..., :3], 0, 0.99) ** 2
-        top[..., :3] = 0.6 * e2 / (1 - e2)
+    e2 = np.clip(top[..., :3], 0, 0.99) ** 2  # eight bits, squeezed by maps.py
+    top[..., :3] = 0.6 * e2 / (1 - e2) * MATCH
     low = np.repeat(top[1:4].mean((0, 1), keepdims=True) * 0.25, h, 0).repeat(w, 1)
     image = bpy.data.images.new('dawn', w, h * 2, float_buffer=True)
     image.pixels.foreach_set(np.vstack([low, top]).astype(np.float32).ravel())
@@ -180,14 +182,14 @@ def bake(ob, kind, passes, samples):
     return out.reshape(-1, 4)[:, :3].copy()
 
 
-def finish(ob, path, samples, sky_file, sun_strength=5.0, skip=()):
+def finish(ob, path, samples, sun_strength=5.0, skip=()):
     """Stores the light of the sky and what bounces around (but not the sun itself, which the site draws)."""
     scene = bpy.context.scene
     mesh = ob.data
     mesh.color_attributes.new('light', 'FLOAT_COLOR', 'POINT')
     mesh.color_attributes.active_color = mesh.color_attributes['light']
     around = surroundings(skip)
-    bg = dawn(sky_file)
+    bg = dawn()
     scene.cycles.max_bounces = scene.cycles.diffuse_bounces = 6
     scene.cycles.use_denoising = False
     scene.world.light_settings.distance = 0.3

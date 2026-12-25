@@ -1,13 +1,14 @@
 """Draws the street's surfaces: limewashed stucco, painted wood, clay tiles, concrete, asphalt, trodden earth, the
 river wall, and what the weather has done to each façade.
 
-    python src/street/bake/maps.py [stucco|wood|tile|azulejo|losango|concrete|asphalt|earth|bank|sky|ripples|low|row|casa5|casa6|casa7 ...]
+    python src/street/bake/maps.py [stucco|wood|tile|azulejo|losango|concrete|asphalt|earth|bank|sky|ripples|leaves|low|row|casa5|casa6|casa7 ...]
 
 Each surface is a pair in src/street/maps, as in the office (src/scene/render/bake/surfaces.py): <name>.webp holds the
 colour (for stucco and wood a grey around 0.8 that tints the paint) and <name>_relief.jpg slope and roughness.
 <house>_wear.webp covers one façade: runs of black mould in red, lost paint in green, uneven tone in blue.
 """
 import importlib.util
+import math
 import sys
 from pathlib import Path
 import numpy as np
@@ -299,44 +300,28 @@ def wear(name, age):
     print(f'{name}_wear: {w}x{h} {(OUT / f"{name}_wear.webp").stat().st_size // 1024} KB, dirt {dirt.mean():.3f}, lost {lost.mean():.3f}')
 
 
-def squeeze(a, name):
+def squeeze(a, name, quality):
     e = np.sqrt(a / (a + SKY))
     rnd = np.random.default_rng(1).uniform(-0.5, 0.5, a.shape[:2])[..., None]
     img = Image.fromarray(np.clip(e * 255 + 0.5 + rnd * 0.8, 0, 255).astype(np.uint8))
-    img.save(OUT / f'{name}.webp', quality=90, method=6)
+    img.save(OUT / f'{name}.webp', quality=quality, method=6)
     print(f'{name}: {img.size} {(OUT / f"{name}.webp").stat().st_size // 1024} KB, brightest {a.max():.1f}')
 
 
-# shreds of cloud that came out as stacked stripes (pixels of window.npy: left, right, top, bottom, and which side is clear)
-SHREDS = ((1026, 1118, 738, 782, 'both'), (938, 966, 782, 826, 'left'), (278, 412, 660, 745, 'both'),
-          (556, 598, 816, 874, 'both'), (1054, 1101, 838, 862, 'left'))
-
-
-def clear(a):
-    """Open sky in place of the shreds, carried over from beside them."""
-    assert a.shape[:2] == (1024, 4096), 'the shreds were marked on a 4096 x 1024 window'
-    for x0, x1, y0, y1, side in SHREDS:
-        left, right = a[y0:y1, x0 - 6:x0].mean(1), a[y0:y1, x1:x1 + 6].mean(1)
-        if side == 'left':
-            right = left
-        t = np.linspace(0, 1, x1 - x0)[None, :, None]
-        sky = gaussian_filter1d(left[:, None] * (1 - t) + right[:, None] * t, 2, axis=0, mode='nearest')
-        fade = lambda n, w: np.clip(np.minimum(np.arange(n) + 1, n - np.arange(n)) / w, 0, 1)
-        m = (fade(y1 - y0, 5)[:, None] * fade(x1 - x0, 5)[None, :])[..., None]
-        a[y0:y1, x0:x1] = a[y0:y1, x0:x1] * (1 - m) + sky * m
-    return a
-
-
 def sky():
-    """The dawn painted by sky.py, squeezed into eight bits: c = K e² / (1 - e²). Whole, and the part people look at."""
+    """The dawn followed by nuvens.py, squeezed into eight bits: c = K e² / (1 - e²). Whole, and the part seen from afar."""
     a = np.load(WORK / 'sky.npy').astype(np.float32)
-    # the seam at the zenith and the noise of the clouds go away with a blur that grows towards the top
+    # straight up, the picture is a point drawn out over its whole width
     h = len(a)
-    for i, s in enumerate(np.linspace(26, 0, h // 5)):
+    for i, s in enumerate(np.linspace(60, 0, h // 14)):
         if s > 0.6:
-            a[i] = gaussian_filter1d(a[i], s, axis=0, mode='wrap')
-    squeeze(a, 'sky')
-    squeeze(clear(np.load(WORK / 'window.npy').astype(np.float32)), 'window')
+            a[i] = gaussian_filter1d(a[i], s * a.shape[1] / 3072, axis=0, mode='wrap')
+    squeeze(a, 'sky', 80)
+    window()
+
+
+def window():
+    squeeze(np.load(WORK / 'window.npy').astype(np.float32), 'window', 82)
 
 
 SKY = 0.6  # also in ../sky.js
@@ -361,15 +346,78 @@ def ripples():
     print(f'ripples: slope share x {sx.var() / unit ** 2:.2f}, {(OUT / "ripples.webp").stat().st_size // 1024} KB')
 
 
+def leaves():
+    """Four sprays of leaves, as a twig holds them: what the crowns of the trees are made of (../trees.js).
+
+    Grey-green around 0.75, to be tinted; the see-through part keeps the colour of the leaves, or it would show as a rim."""
+    from PIL import ImageDraw, ImageFilter
+    size, over = 512, 3
+    rng = np.random.default_rng(77)
+    sheet = Image.new('RGBA', (size * 2, size * 2))
+    for cell in range(4):
+        n = size * over
+        img = Image.new('RGBA', (n, n), (0, 0, 0, 0))
+        pen = ImageDraw.Draw(img)
+        twigs = []
+        for i in range(10):
+            a = i / 10 * 6.283 + rng.uniform(-0.25, 0.25)
+            path, at, turn = [], np.array([0.5, 0.5]), a
+            for _ in range(9):
+                path.append(at.copy())
+                turn += rng.uniform(-0.16, 0.16)
+                at = at + np.array([math.cos(turn), math.sin(turn)]) * rng.uniform(0.036, 0.046)
+            twigs.append(path)
+        held = []
+        for path in twigs:
+            for k in range(1, 9):
+                d = path[k] - path[k - 1]
+                a = math.atan2(d[1], d[0])
+                for side in (-1, 1):
+                    if rng.random() < 0.93:
+                        held.append((rng.random(), path[k], a + side * rng.uniform(0.5, 1.15), rng.uniform(0.085, 0.13)))
+            held.append((1.0, path[-1], a + rng.uniform(-0.2, 0.2), 0.12))
+        held.sort(key=lambda h: h[0])
+        for depth, at, a, length in held:
+            along, across = np.array([math.cos(a), math.sin(a)]), np.array([-math.sin(a), math.cos(a)])
+            t = np.linspace(0, 1, 14)
+            wide = length * 0.24 * np.sin(np.pi * t ** 0.8) ** 0.9
+            curl = 0.06 * length * np.sin(np.pi * t) * rng.uniform(-1, 1)
+            mid = at + along * (t[:, None] * length) + across * curl[:, None]
+            tone = (0.52 + 0.42 * depth) * rng.uniform(0.86, 1.1)
+            warm = rng.uniform(-0.05, 0.07)
+            # the two halves of a leaf catch the light differently
+            for side, light in ((-1, 0.86), (1, 1.08)):
+                edge = mid + across * (side * wide)[:, None]
+                c = np.array([0.80 + warm, 0.86, 0.52 - warm]) * tone * light
+                pen.polygon([tuple(p * n) for p in np.vstack([mid, edge[::-1]])], fill=(*np.clip(c * 255, 0, 255).astype(int), 255))
+            vein = np.clip(np.array([0.9, 0.93, 0.66]) * tone * 255, 0, 255).astype(int)
+            pen.line([tuple(p * n) for p in mid[:-2]], fill=(*vein, 255), width=over)
+        for path in twigs:
+            pen.line([tuple(p * n) for p in path], fill=(104, 92, 66, 255), width=over * 3)
+        img = img.resize((size, size), Image.LANCZOS)
+        # colour bleeds outwards under the see-through part
+        a = np.asarray(img).astype(float)
+        cover = a[..., 3:] / 255
+        rgb, weight = a[..., :3] * cover, cover.copy()
+        for s in (2, 6, 20, 80):
+            more, w = gaussian_filter(a[..., :3] * cover, (s, s, 0)), gaussian_filter(cover, (s, s, 0))
+            rgb, weight = rgb + more * np.clip(1 - weight, 0, 1) * 0.999, weight + w * np.clip(1 - weight, 0, 1) * 0.999
+        rgb = rgb / np.maximum(weight, 1e-4)
+        rgb = np.where(cover > 0.6, a[..., :3], rgb)
+        sheet.paste(Image.fromarray(np.concatenate([rgb, a[..., 3:]], -1).clip(0, 255).astype(np.uint8)), (cell % 2 * size, cell // 2 * size))
+    sheet.save(OUT / 'leaves.webp', quality=78, alpha_quality=80, method=6, exact=True)
+    print(f'leaves: {sheet.size} {(OUT / "leaves.webp").stat().st_size // 1024} KB')
+
+
 def low():
-    """Half-size copies of what weighs most, for phones: relief and weathering. The site loads one or the other."""
+    """Half-size copies of what weighs most, for phones: relief, weathering, sky and leaves. The site loads one or the other."""
     folder = OUT / 'low'
     folder.mkdir(exist_ok=True)
     total = 0
-    for path in sorted([*OUT.glob('*_wear.webp'), *OUT.glob('*_relief.jpg')]):
+    for path in sorted([*OUT.glob('*_wear.webp'), *OUT.glob('*_relief.jpg'), *(OUT / f'{n}.webp' for n in ('sky', 'window', 'leaves'))]):
         img = Image.open(path)
         img = img.resize((img.width // 2, img.height // 2), Image.BOX)
-        img.save(folder / path.name, **(dict(quality=58, method=6) if path.suffix == '.webp' else dict(quality=80, optimize=True)))
+        img.save(folder / path.name, **(dict(quality=58, method=6) if '_wear' in path.name else dict(quality=80, method=6, exact=True) if path.suffix == '.webp' else dict(quality=80, optimize=True)))
         total += (folder / path.name).stat().st_size
     print(f'low: {total // 1024} KB')
 
@@ -386,7 +434,7 @@ def row():
     print(f'row: {img.size} {path.stat().st_size // 1024} KB')
 
 
-DRAW = {f.__name__: f for f in (stucco, wood, tile, azulejo, losango, concrete, asphalt, earth, bank, sky, ripples, low, row)}
+DRAW = {f.__name__: f for f in (stucco, wood, tile, azulejo, losango, concrete, asphalt, earth, bank, sky, window, ripples, leaves, low, row)}
 HOUSES = {'casa5': 0.75, 'casa6': 0.35, 'casa7': 0.45, 'casa8': 0.7, 'casa9': 0.6, 'casa10': 0.6, 'casa11': 0.55, 'casa12': 0.8, 'casa4': 0.35, 'casa3': 1.0, 'casa2': 1.0, 'casa1': 0.5}  # the red one had been painted not long before the photograph
 
 if __name__ == '__main__':

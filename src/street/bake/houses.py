@@ -2003,7 +2003,7 @@ HOUSES = {'casa5': (casa5, -20.3, 20.3, 14.5), 'casa6': (casa6, 0.0, 17.5, 14.5)
 def main(argv):
     names = [a for a in argv if a in HOUSES] or list(HOUSES)
     folder = argv[argv.index('--view') + 1] if '--view' in argv else None
-    from light import WORK, fresh, front, finish, relief
+    from light import fresh, front, finish, relief
     for name in names:
         build, x, width, top = HOUSES[name]
         fresh()
@@ -2021,7 +2021,7 @@ def main(argv):
             relief(name, x, x + width, top, 2048 if width > 17 else round(width * 111 / 16) * 16)
         if '--draft' not in argv:
             samples = int(argv[argv.index('--samples') + 1]) if '--samples' in argv else 1024
-            finish(ob, MODELS / f'{name}.glb', samples, WORK / 'sky.exr', skip=(name,))
+            finish(ob, MODELS / f'{name}.glb', samples, skip=(name,))
 
 
 if __name__ == '__main__':

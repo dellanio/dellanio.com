@@ -176,7 +176,7 @@ def vizinhas():
 
 
 def main(argv):
-    from light import WORK, finish, fresh
+    from light import finish, fresh
     paints = {**{h: COLOURS[h] for h in COLOURS}, 'rua': GROUND, 'vizinhas': PLAIN}
     (HERE.parent / 'paints.json').write_text(json.dumps(paints, indent=1) + '\n', encoding='utf-8')
     samples = int(argv[argv.index('--samples') + 1]) if '--samples' in argv else 400
@@ -187,7 +187,7 @@ def main(argv):
         print(f'{name}: {np.round(lo, 1)} to {np.round(hi, 1)}, {verts} vertices, {tris} triangles')
         ob = k.to_object(name, paints[name])
         if '--draft' not in argv:
-            finish(ob, MODELS / f'{name}.glb', samples, WORK / 'sky.exr', skip=('ground', 'river') if name == 'rua' else ())
+            finish(ob, MODELS / f'{name}.glb', samples, skip=('ground', 'river') if name == 'rua' else ())
 
 
 if __name__ == '__main__':

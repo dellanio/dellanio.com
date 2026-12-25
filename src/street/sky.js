@@ -2,9 +2,9 @@ import * as THREE from 'three'
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js'
 import { sunDirection } from './shading'
 
-// The dawn, computed once in Blender (bake/sky.py): the half above the horizon,
-// middle towards the houses, and a finer picture of the part people look at.
-const WINDOW = [-34, 110, 0, 36] // as in bake/sky.py: degrees to the right, and up
+// The dawn, computed once (bake/nuvens.py): the half above the horizon, middle
+// towards the houses, and a finer picture of what one sees from the other bank.
+const WINDOW = [-42, 42, 0, 24] // as in bake/nuvens.py: degrees to the right, and up
 export const skyGlsl = /* glsl */ `
   uniform sampler2D tSky, tWindow;
   uniform vec3 sunDir;
@@ -19,7 +19,9 @@ export const skyGlsl = /* glsl */ `
     e *= e;
     return e * 0.6 / max(1.0 - e, 0.004);
   }
+  // lod counts from a picture 3072 wide, whatever size this one has
   vec3 streetSky(vec3 d, float lod) {
+    lod += log2(float(textureSize(tSky, 0).x) / 3072.0);
     float up = asin(clamp(abs(d.y), 0.0, 1.0)) / 1.5707963;
     vec2 uv = vec2(0.5 + atan(d.x, -d.z) / 6.2831853, max(up, 0.0008));
     vec3 e = textureLod(tSky, uv, lod).rgb;
