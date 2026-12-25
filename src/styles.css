@@ -725,6 +725,38 @@ canvas {
   }
 }
 
+/* low windows: the bar takes the width of the two corners */
+@media (max-height: 480px) and (max-width: 1160px) {
+  .brand {
+    display: none;
+  }
+  .text-mode-link {
+    top: calc(72px + env(safe-area-inset-top));
+    bottom: auto;
+  }
+}
+
+/* a phone on its side: one row, as short as it can be */
+@media (max-height: 480px) and (max-width: 940px) {
+  .nav {
+    max-width: calc(100vw - 16px);
+  }
+  .nav button {
+    gap: 5px;
+    padding: 0 clamp(4px, 1vw, 10px);
+    font-size: clamp(11px, 1.75vw, 13.5px);
+  }
+  .nav .icon {
+    width: 17px;
+  }
+  .nav .long {
+    display: none;
+  }
+  .nav .short {
+    display: inline;
+  }
+}
+
 @media (max-width: 640px) {
   .text-mode-link {
     top: calc(64px + env(safe-area-inset-top));
@@ -1306,6 +1338,12 @@ canvas {
 }
 .panel-more summary:hover {
   color: #fff;
+}
+
+@media (max-height: 480px) and (max-width: 640px) {
+  .nav {
+    width: calc(100vw - 16px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
