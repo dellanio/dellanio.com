@@ -3,7 +3,7 @@ import math
 from pathlib import Path
 import numpy as np
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 HERE = Path(__file__).resolve().parent
 WORK = HERE.parents[2] / 'blender' / 'aurora'  # bulky files between two steps; outside git
@@ -182,13 +182,14 @@ def bake(ob, kind, passes, samples):
     return out.reshape(-1, 4)[:, :3].copy()
 
 
-def finish(ob, path, samples, sun_strength=5.0, skip=()):
-    """Stores the light of the sky and what bounces around (but not the sun itself, which the site draws)."""
+def finish(ob, path, samples, sun_strength=5.0, skip=(), around=None, move=0.0):
+    """Stores the light of the sky and what bounces around (but not the sun itself, which the site draws). `around` are the
+    plain volumes next to it, if not the row's; `move` takes the piece along the street once it is lit."""
     scene = bpy.context.scene
     mesh = ob.data
     mesh.color_attributes.new('light', 'FLOAT_COLOR', 'POINT')
     mesh.color_attributes.active_color = mesh.color_attributes['light']
-    around = surroundings(skip)
+    around = around or surroundings(skip)
     bg = dawn()
     scene.cycles.max_bounces = scene.cycles.diffuse_bounces = 6
     scene.cycles.use_denoising = False
@@ -218,6 +219,7 @@ def finish(ob, path, samples, sun_strength=5.0, skip=()):
     stored = np.sqrt(np.clip(light / TOP, 0, 1))
     mesh.color_attributes['light'].data.foreach_set('color', np.column_stack([stored, np.ones(len(stored))]).astype(np.float32).ravel())
     bpy.data.objects.remove(around)
+    mesh.transform(Matrix.Translation((move, 0, 0)))
     bpy.ops.object.select_all(action='DESELECT')
     ob.select_set(True)
     Path(path).parent.mkdir(exist_ok=True)

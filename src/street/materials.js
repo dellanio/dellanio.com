@@ -31,14 +31,16 @@ const PARTS = {
   earth: { map: 'earth', tile: [4, 4, 0, 0], base: '#947C65', depth: 0.7, roughness: 1, varied: 2 },
   bank: { map: 'bank', tile: [8, 2.05, 0, 2], base: '#7D7062', depth: 1, roughness: 1, varied: 1 },
   bridge: { ...STONE, varied: 2 },
+  side: { ...TRIM, wear: false }, ochre: TRIM, cream: { ...TRIM, wear: false }, dome: plain(0.5), rust: plain(0.75), lawn: { map: 'earth', tile: [1.6, 1.6, 0, 0], base: '#947C65', depth: 0.8, roughness: 1 },
+  plaza: { ...STONE, tile: [1.5, 1.5, 0, 0], depth: 0.5, varied: 2 }, leg: plain(0.6), plank: { ...WOOD, wear: false },
   tower0: plain(0.85, { tower: [3.2, 3.0, 0.62, 0.44] }), tower1: plain(0.85, { tower: [4.4, 2.95, 0.72, 0.5] }),
   tower2: plain(0.8, { tower: [2.6, 3.05, 0.5, 0.42] }), tower3: plain(0.85, { tower: [3.6, 3.1, 0.88, 0.4] }), far_bank: plain(0.95),
 }
 const HOUSES = { casa5: [-20.3, 0, 20.3, 14.5], casa6: [0, 0, 17.5, 14.5], casa7: [17.5, 0, 9.2, 14.5],
   casa8: [26.7, 0, 7.6, 14.5], casa9: [34.3, 0, 9.7, 14.5], casa10: [44.0, 0, 8.1, 15.5], casa11: [52.1, 0, 7.7, 15.5],
   casa12: [59.8, 0, 25.3, 18.5], casa4: [-33.4, 0, 13.1, 15.5], casa3: [-41.6, 0, 8.2, 20.5], casa2: [-49.3, 0, 7.7, 14.5],
-  casa1: [-57.5, 0, 8.2, 14.5] } // what each wear map covers
-const SHADOWLESS = /^(tower|far_bank|glass|curtain|dark|hall|walk|road|earth|bank|drain|pebble)/
+  casa1: [-57.5, 0, 8.2, 14.5], ginasio: [262, 0, 68.3, 14.5], palacio: [203.1, 0, 35.4, 28] } // what each wear map covers
+const SHADOWLESS = /^(tower|far_bank|glass|curtain|dark|hall|walk|road|earth|bank|drain|pebble|lawn|plaza)/
 
 function make(model, name, assets) {
   const part = PARTS[name] ?? PARTS[name.replace(/\d+$/, '')]
@@ -52,12 +54,12 @@ function make(model, name, assets) {
     m.color.setRGB(m.color.r / base.r, m.color.g / base.g, m.color.b / base.b)
     const [map, relief] = assets.pairs[part.map]
     m.defines.STREET_MAP = ''
-    m.userData.uniforms = { sMap: { value: map }, sRelief: { value: relief }, sTile: { value: new THREE.Vector4(...part.tile) }, sDepth: { value: part.depth } }
+    m.userData.uniforms = { sMap: { value: map }, sRelief: { value: relief }, sTile: { value: new THREE.Vector4(...part.tile) }, sDepth: { value: model.startsWith('casa') || !HOUSES[model] ? part.depth : part.depth * 0.15 } } // the school and the palace are seen from further off
     if (part.turned) m.defines.STREET_TURNED = ''
   }
   if (part.even) m.defines.STREET_EVEN = part.even.toFixed(2)
   if (part.varied) m.defines.STREET_VARIED = part.varied
-  if (part.wear && HOUSES[model]) {
+  if (part.wear && HOUSES[model] && !(name === 'wall_side' && !model.startsWith('casa'))) { // the ends of the school and the palace are in view: a front's stains would smear on them
     m.defines.STREET_WEAR = ''
     if (part.wall) m.defines.STREET_WALL = ''
     Object.assign(m.userData.uniforms, { sWear: { value: assets[`${model}_wear`] }, sHouse: { value: new THREE.Vector4(...HOUSES[model]) }, sAge: { value: part.age ?? 1 } })

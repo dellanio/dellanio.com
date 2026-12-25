@@ -206,5 +206,51 @@
   "mortar": "#8f877b",
   "iron": "#4d4a46",
   "globe": "#ece8dd"
+ },
+ "ginasio": {
+  "wall": "#6E262B",
+  "wall_side": "#6E262B",
+  "trim": "#D8D4CB",
+  "side": "#D8D4CB",
+  "ochre": "#B79E63",
+  "shutter": "#DAD9D2",
+  "curtain": "#CFC8AE",
+  "curtain_pale": "#C2C6C4",
+  "glass": "#15181b",
+  "stone": "#8d857a",
+  "tile": "#AB6A4C",
+  "mortar": "#B8B0A4"
+ },
+ "palacio": {
+  "wall": "#93B7DE",
+  "wall_side": "#93B7DE",
+  "trim": "#C3D5E4",
+  "side": "#C3D5E4",
+  "cream": "#D8D3BE",
+  "shutter": "#DDD2A6",
+  "curtain": "#CDBE92",
+  "glass": "#15181b",
+  "stone": "#8b8a80",
+  "cement": "#9b9a94",
+  "dome": "#8E6A33",
+  "rust": "#74402F",
+  "iron": "#8d8d88",
+  "dark": "#171412"
+ },
+ "praca": {
+  "plaza": "#B8B1A5",
+  "stone": "#8b8378",
+  "coping": "#7a6b58",
+  "bank": "#7D7062",
+  "lawn": "#5B6E33",
+  "leg": "#3a3a3c",
+  "plank": "#8A5436",
+  "cement": "#9aa0a3",
+  "iron": "#4b4f52",
+  "tower3": "#8a8d8c",
+  "pole": "#9a9488",
+  "insulator": "#5a4034",
+  "box": "#7e8285",
+  "wire": "#141414"
  }
 }

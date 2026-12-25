@@ -70,6 +70,12 @@ PHOTO = {
     # 25.3 m of straight front, and the corner cut at 45 degrees beyond it
     'casa12': dict(width=27.85, top=17.98, rows=[(7.3, (1.57, 3.79, 7.81, 12.27, 16.82, 21.20, 23.24), 1.37, False), (3.5, (1.57, 3.79, 7.81, 12.27, 16.82, 21.20, 23.24), 1.37, False)],
                    edges=[(1.4, 7.3, 6.36, 8.33), (12.0, 11.5, 10.65, 12.6), (16.6, 3.3, 2.63, 4.27), (7.5, 15.3, 14.63, 15.97)], vertices=45_000, weight=700),
+    # The two further north (north.py), measured on three photographs at once: to a few centimetres on the school, which
+    # all three show from the front, to a few decimetres on the palace. The door is wider than the windows beside it.
+    'ginasio': dict(width=68.3, top=14.37, rows=[(7.3, (2.68, 6.05, 9.44, 12.86, 17.61, 21.37, 25.2, 28.27, 31.24, 34.29, 37.27, 40.31, 43.34, 47.12, 51.16, 55.54, 58.91, 62.3, 65.66), 1.17, False)],
+                    edges=[(12.86, 7.3, 6.28, 9.29), (12.86, 2.6, 1.32, 4.17), (34.29, 2.0, 0.3, 4.35)], vertices=46_000, weight=700),
+    'palacio': dict(width=35.6, top=39.7, slack=0.4, rows=[(9.8, (2.6, 13.0, 17.8, 22.6, 27.7, 32.55), 2.0, False)], hidden=(7.6,),
+                    edges=[(17.7, 9.8, 7.8, 11.66), (17.7, 4.0, 1.2, 6.25)], vertices=46_000, weight=700),
 }
 
 
@@ -92,11 +98,12 @@ def check_photo(name):
     x0 = float(np.load(WORK / f'{name}_relief.npz')['rect'][0])
     size += (HERE.parent / 'maps' / f'{name}_wear.webp').stat().st_size
     vertices, width, top = sum(p[2] for p in parts.values()), parts['wall_side'][1][0] - parts['wall_side'][0][0], max(p[1][1] for p in parts.values())
-    row = [('largura', f'{width:.2f}', f"{want['width']} ± 0,05", abs(width - want['width']) <= 0.05), ('ponto mais alto', f'{top:.2f}', f"{want['top']} ± 0,1", abs(top - want['top']) <= 0.1)]
+    row = [('largura', f'{width:.2f}', f"{want['width']} ± {want.get('slack', 0.05)}", abs(width - want['width']) <= want.get('slack', 0.05)), ('ponto mais alto', f'{top:.2f}', f"{want['top']} ± 0,1", abs(top - want['top']) <= 0.1)]
     for y, centres, wide, deep in want['rows']:
         got = runs(name, y, (lambda d: d < -1.4) if deep else (lambda d: (d < -0.025) & (d > -1.4)), 0.7, 0.05)
-        at = [(a + b) / 2 - x0 for a, b in got]
-        fits = len(at) == len(centres) and all(abs(a - b) <= 0.12 for a, b in zip(at, centres)) and all(abs(b - a - wide) <= 0.12 for a, b in got)
+        got = [r for r in got if not any(abs(sum(r) / 2 - x0 - h) < 0.6 for h in want.get('hidden', ()))]  # what no photograph shows
+        at, near = [(a + b) / 2 - x0 for a, b in got], want.get('slack', 0.12)
+        fits = len(at) == len(centres) and all(abs(a - b) <= near for a, b in zip(at, centres)) and all(abs(b - a - wide) <= 0.12 for a, b in got)
         row.append((f'{"portas" if deep else "janelas"} a {y} m do chão', ' '.join(f'{a:.2f}' for a in at) + ' largura ' + ' '.join(f'{b - a:.2f}' for a, b in got), f'{" ".join(f"{c:.2f}" for c in centres)} largura {wide}', fits))
     for x, y, foot, head in want['edges']:
         a, b = edges(name, x, y)

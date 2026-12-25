@@ -435,7 +435,7 @@ def row():
 
 
 DRAW = {f.__name__: f for f in (stucco, wood, tile, azulejo, losango, concrete, asphalt, earth, bank, sky, window, ripples, leaves, low, row)}
-HOUSES = {'casa5': 0.75, 'casa6': 0.35, 'casa7': 0.45, 'casa8': 0.7, 'casa9': 0.6, 'casa10': 0.6, 'casa11': 0.55, 'casa12': 0.8, 'casa4': 0.35, 'casa3': 1.0, 'casa2': 1.0, 'casa1': 0.5}  # the red one had been painted not long before the photograph
+HOUSES = {'casa5': 0.75, 'casa6': 0.35, 'casa7': 0.45, 'casa8': 0.7, 'casa9': 0.6, 'casa10': 0.6, 'casa11': 0.55, 'casa12': 0.8, 'casa4': 0.35, 'casa3': 1.0, 'casa2': 1.0, 'casa1': 0.5, 'ginasio': 0.22, 'palacio': 0.35}  # the red one had been painted not long before the photograph
 
 if __name__ == '__main__':
     for name in sys.argv[1:] or [*DRAW, *HOUSES]:

@@ -178,7 +178,8 @@ def vizinhas():
 def main(argv):
     from light import finish, fresh
     paints = {**{h: COLOURS[h] for h in COLOURS}, 'rua': GROUND, 'vizinhas': PLAIN}
-    (HERE.parent / 'paints.json').write_text(json.dumps(paints, indent=1) + '\n', encoding='utf-8')
+    path = HERE.parent / 'paints.json'  # north.py keeps its own there too
+    path.write_text(json.dumps({**json.loads(path.read_text(encoding='utf-8')), **paints}, indent=1) + '\n', encoding='utf-8')
     samples = int(argv[argv.index('--samples') + 1]) if '--samples' in argv else 400
     for name in [a for a in argv if a in ('rua', 'vizinhas')] or ['rua', 'vizinhas']:
         fresh()
