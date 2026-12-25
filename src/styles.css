@@ -423,6 +423,10 @@ canvas {
   color: #bfe9ff;
 }
 
+.nav .short {
+  display: none;
+}
+
 /* the gem of the room marks the place you are at */
 .nav button.active::before,
 .kicker::before,
@@ -657,6 +661,23 @@ canvas {
   }
 }
 
+/* night falls over the office on the way out to the street (street.css begins in the same colour) */
+.dusk {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  background: #0a0f1d;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.dusk.falling {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.7s ease-in 0.4s;
+}
+
 @keyframes slide {
   from {
     opacity: 0;
@@ -665,7 +686,7 @@ canvas {
 }
 
 /* narrower windows: icons over their names */
-@media (max-width: 1099px) {
+@media (max-width: 1159px) {
   .nav button {
     flex-direction: column;
     justify-content: center;
@@ -751,7 +772,13 @@ canvas {
     flex: 1 1 auto;
     height: 48px;
     padding: 0 2px;
-    font-size: clamp(10.5px, 2.95vw, 12px);
+    font-size: clamp(10px, 2.8vw, 12px);
+  }
+  .nav .long {
+    display: none;
+  }
+  .nav .short {
+    display: inline;
   }
   /* bottom sheet over the lower half; the camera shifts the object above it */
   .panel {

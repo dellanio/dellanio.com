@@ -17,7 +17,7 @@ export const WORDS = {
     back: 'Back to the office', again: 'Try again', text: 'Read the site as text',
     failed: 'The street did not load completely.', offline: 'It looks like the connection dropped.',
     unable: 'This device cannot show 3D scenes.',
-    look: 'Where to look from', views: { margem: 'From across the river', frente: 'Up close', longo: 'Along the street' },
+    look: 'Where to look from', views: { margem: 'Across the river', frente: 'Up close', longo: 'Down the street' },
     credits: 'Credits', close: 'Close',
     photos: 'The houses were modelled after these photographs, used only to measure and compare. No part of them appears in the scene.',
     city: ['The position and height of the buildings behind and the width of the houses come from', 'Edificações 3D', 'by the City of Recife, licensed under', 'ODbL'],

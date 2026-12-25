@@ -71,11 +71,12 @@ export function Experience({ selected, onSelect, low, tier, mode, preparing }) {
     const view = portraitPool ? POOL_PORTRAIT : selected && VIEWS[selected]
     // with the side panel open, only the area left of it frames the object
     const sheet = size.width <= SHEET_BREAKPOINT
-    const freeAspect = sheet || selected === 'sinuca' ? aspect : (size.width - PANEL_WIDTH) / size.height
+    const whole = selected === 'sinuca' || selected === 'aurora' // no panel beside them
+    const freeAspect = sheet || whole ? aspect : (size.width - PANEL_WIDTH) / size.height
     const portraitHome = !view && aspect < 0.7 && home.portrait
     const { pos, target } = fitToAspect(
       view || portraitHome || home,
-      portraitPool || portraitHome ? 99 : view ? freeAspect : aspect < 0.7 ? aspect * 1.4 : 99,
+      portraitPool || portraitHome || selected === 'aurora' ? 99 : view ? freeAspect : aspect < 0.7 ? aspect * 1.4 : 99,
     )
     if (view?.minViewHeight) {
       const minDistance = view.minViewHeight / (2 * Math.tan(THREE.MathUtils.degToRad(fov / 2)))
@@ -105,7 +106,7 @@ export function Experience({ selected, onSelect, low, tier, mode, preparing }) {
     // Slide the object out from under the info panel: up on phones, left on desktop.
     let ox = 0
     let oy = 0
-    if (view && selected !== 'sinuca') {
+    if (view && !whole) {
       const viewH = 2 * pos.distanceTo(target) * Math.tan(THREE.MathUtils.degToRad(fov / 2))
       // camera-controls focal offset: +y lifts the object, +x pushes it left
       if (sheet) oy = viewH * (SHEET_SHARE / 2)
@@ -115,7 +116,8 @@ export function Experience({ selected, onSelect, low, tier, mode, preparing }) {
     mounted.current = true
   }, [selected, home, aspect, size.width, fov])
 
-  const ctx = useMemo(() => ({ select: onSelect, selected }), [onSelect, selected])
+  // The window leaves the page: with a panel open, a click on it only closes the panel.
+  const ctx = useMemo(() => ({ select: (id) => onSelect(id === 'aurora' && selected ? null : id), selected }), [onSelect, selected])
 
   return (
     <QualityContext.Provider value={low}>

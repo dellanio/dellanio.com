@@ -34,7 +34,7 @@ export function Hud({ mode, waiting, selected, onSelect, onToggle, onPrepareSwit
             onClick={() => onSelect(selected === item.id ? null : item.id)}
           >
             <Icon name={item.id} />
-            {item.label}
+            {item.short ? <><span className="long">{item.label}</span><span className="short">{item.short}</span></> : item.label}
           </button>
         ))}
       </nav>

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { Box, Merge, Morph } from './primitives'
+import { Box, Hotspot, Merge, Morph } from './primitives'
 import { surfaceMaps, finish, metricBox } from './render/surfaces'
 import { Wood } from './Wood'
 import { timeState } from './state'
@@ -273,10 +273,13 @@ function Window() {
       </mesh>
     ))}
     <Morph phase="day" delay={0.02}>
-      <mesh position={[cx, cy, z - 0.08]} renderOrder={3} raycast={() => null}>
-        <planeGeometry args={[w, h]} />
-        <meshPhysicalMaterial color="#bce3ff" roughness={0.09} transparent opacity={0.05} depthWrite={false} envMapIntensity={1.6} />
-      </mesh>
+      {/* the way out to the street; the crystal hangs by the dark post, or the bright view would swallow it */}
+      <Hotspot id="aurora" label="Rua da Aurora" marker={[cx, y0 + h * 0.6, z + 0.12]}>
+        <mesh position={[cx, cy, z - 0.08]} renderOrder={3}>
+          <planeGeometry args={[w, h]} />
+          <meshPhysicalMaterial color="#bce3ff" roughness={0.09} transparent opacity={0.05} depthWrite={false} envMapIntensity={1.6} />
+        </mesh>
+      </Hotspot>
       <WoodFrame x0={x0} x1={x1} y0={y0} y1={y1} z={z} />
       {[
         [x0 - 0.06, -1],

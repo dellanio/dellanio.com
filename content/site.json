@@ -395,7 +395,8 @@
         { "id": "sobre", "label": "Sobre" },
         { "id": "templates", "label": "Templates" },
         { "id": "games", "label": "Games" },
-        { "id": "contato", "label": "Contato" }
+        { "id": "contato", "label": "Contato" },
+        { "id": "aurora", "label": "Rua da Aurora", "short": "Aurora" }
       ],
       "night": [
         { "id": "cardapio", "label": "Cardápio" },
@@ -412,7 +413,8 @@
         { "id": "sobre", "label": "About" },
         { "id": "templates", "label": "Templates" },
         { "id": "games", "label": "Games" },
-        { "id": "contato", "label": "Contact" }
+        { "id": "contato", "label": "Contact" },
+        { "id": "aurora", "label": "Aurora Street", "short": "Aurora" }
       ],
       "night": [
         { "id": "cardapio", "label": "Menu" },
@@ -435,7 +437,8 @@
       "cardapio": "Cardápio de serviços",
       "tv": "TV de tubo",
       "fliperama": "Fliperama",
-      "mesa": "Senta aí"
+      "mesa": "Senta aí",
+      "aurora": "Rua da Aurora"
     },
     "en": {
       "curriculo": "Résumé",
@@ -448,7 +451,8 @@
       "cardapio": "Services menu",
       "tv": "Retro TV",
       "fliperama": "Arcade",
-      "mesa": "Pull up a chair"
+      "mesa": "Pull up a chair",
+      "aurora": "Aurora Street"
     }
   },
   "ui": {

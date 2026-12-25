@@ -2,13 +2,15 @@
 
 Etapa 1 (amostra aprovada): casas 5 (o palácio creme) e 6 (a vermelha), rua, beira do rio, água e amanhecer.
 Etapa 2: as outras dez casas, modeladas uma a uma com o mesmo nível de detalhe. As doze estão prontas.
-A página é `rua.html` e só existe no servidor local (`npm run dev`); não entra em `npm run build`.
+Etapa 3, em andamento: a página `rua.html` entra no site e se chega a ela pela janela do escritório, com o amanhecer
+cobrindo o carregamento ([desenho](../../docs/superpowers/specs/2026-12-24-rua-da-aurora-amanhecer-design.md)). Faltam a
+caminhada e os painéis; até lá ela fica fora dos buscadores.
 
 ## Fotos consultadas
 
 Fotos de licença livre (Wikimedia Commons), usadas só para medir e comparar. Nenhum pedaço delas está no site: todas
-as texturas são desenhadas por script e todos os volumes são modelados. Falta mostrar estes créditos na própria cena
-antes de ela ir ao ar ([desenho da cena](../../docs/superpowers/specs/2026-12-24-rua-da-aurora-design.md), seção 7).
+as texturas são desenhadas por script e todos os volumes são modelados. O botão "Créditos" da rua mostra esta tabela, a
+partir de `credits.js`: **foto nova entra nos dois lugares**.
 
 | Nº | Foto | Autor | Licença | Serve para |
 |---|---|---|---|---|
@@ -175,6 +177,18 @@ node --test src/street/dawn/timeline.test.js
 Refaça sempre que uma casa mudar de forma ou de cor, ou a vista `margem` de `Street.jsx` mudar de lugar: a câmera está
 copiada no alto de `desenho.py`, e a abertura no alto de `dawn/dawn.js`. O desenho só some sem corte porque os dois
 olham do mesmo ponto. `--redraw` refaz só os traços, sem renderizar.
+
+### As cópias leves
+
+`python src/street/bake/maps.py low` refaz as cópias pela metade do desgaste e do relevo, em `maps/low/`, que o nível baixo
+(celular) usa no lugar das inteiras. **Rode sempre que uma dessas texturas mudar**: nada avisa que a cópia ficou velha.
+
+## Como a rua é carregada
+
+`arrive.js` é pequeno e não conhece o three.js: põe o amanhecer na tela, baixa os arquivos de `list.js` contando os bytes e
+só então chama `main.jsx`. `prepare.js` entrega a cena à placa de vídeo aos poucos e espera cada parte terminar; de uma vez
+só, a página travava por segundos com o desenho parado. O fim do amanhecer são transições de CSS, que o navegador segue
+sozinho. O escritório e a rua são páginas separadas porque cada um muda o three.js do seu jeito (`src/street-link.js`).
 
 ## Como acrescentar ou refazer uma casa
 

@@ -14,6 +14,7 @@ import { ArcadeMenu } from './ArcadeMenu'
 import { setPlaying as setPoolPlaying } from './game/store'
 import { startBotecoRadio, leaveBotecoRadio } from './radio'
 import { initialTier } from './tier'
+import { freeOnLeave, goToStreet } from './street-link'
 
 function initialMode() {
   const forced = new URLSearchParams(location.search).get('mode')
@@ -126,6 +127,25 @@ export default function App() {
     return () => clearTimeout(id)
   }, [selected])
 
+  // The window is the way out to the street: the camera flies up to it, night
+  // falls, and the browser goes to the other page.
+  const leaving = selected === 'aurora'
+  const graphics = useRef()
+  useEffect(() => {
+    if (!leaving) return
+    const id = setTimeout(() => {
+      if (low) freeOnLeave(graphics.current)
+      goToStreet(tier)
+    }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1150)
+    return () => clearTimeout(id)
+  }, [leaving])
+  // Back from the street with this page still in memory.
+  useEffect(() => {
+    const onShow = (e) => { if (e.persisted) setSelected(null) }
+    addEventListener('pageshow', onShow)
+    return () => removeEventListener('pageshow', onShow)
+  }, [])
+
   const [preparing, setPreparing] = useState(false)
   const prepareSwitch = useCallback(() => {
     if (preparing || navigator.connection?.saveData) return
@@ -180,6 +200,7 @@ export default function App() {
         dpr={low ? Math.min(window.devicePixelRatio, 1.15) * scale : [1, 1.6]}
         camera={{ fov: CAMERAS[mode].fov, position: CAMERAS[mode].pos, near: 0.2, far: 60 }}
         onCreated={({ gl }) => {
+          graphics.current = gl
           gl.debug.checkShaderErrors = import.meta.env.DEV // reading the logs stalls the first frame of each material
           warmPasses(gl, tier)
         }}
@@ -196,6 +217,7 @@ export default function App() {
       ) : (
         <Hud mode={mode} waiting={waiting} selected={selected} onSelect={setSelected} onToggle={toggle} onPrepareSwitch={prepareSwitch} />
       )}
+      <div className={leaving ? 'dusk falling' : 'dusk'} />
     </>
   )
 }
