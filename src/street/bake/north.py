@@ -193,8 +193,8 @@ def ginasio():
         key(k, x0 + 0.06, x1 - 0.06, 10.87, 11.47, -0.004)
 
     # --- gable
-    k.wall('wall', points([(MIDDLE - 10.2, 10.6), (MIDDLE + 10.2, 10.6), (MIDDLE, 14.05)]), z=0.12, cell=0.9)
-    k.mould('trim', [(MIDDLE - 11.0, 10.35), (MIDDLE, 14.0), (MIDDLE + 11.0, 10.35)], [(0, 0), (0, 0.16), (0.08, 0.2), (0.14, 0.34), (0.24, 0.42), (0.36, 0.45), (0.4, 0.4), (0.4, -0.3)], cell=0.9)
+    k.wall('wall', points([(MIDDLE - 10.2, 10.6), (MIDDLE + 10.2, 10.6), (MIDDLE, 14.05)]), z=0.18, cell=0.9)  # clear of the parapet's coping behind it
+    k.mould('trim', [(MIDDLE - 11.0, 10.35), (MIDDLE, 14.0), (MIDDLE + 11.0, 10.35)], [(0, 0), (0, 0.22), (0.08, 0.25), (0.14, 0.34), (0.24, 0.42), (0.36, 0.45), (0.4, 0.4), (0.4, -0.3)], cell=0.9)
 
     # --- the ends, the roof
     ends = {'wall': 'wall_side', 'trim': 'side'}
