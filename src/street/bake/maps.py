@@ -1,7 +1,7 @@
 """Draws the street's surfaces: limewashed stucco, painted wood, clay tiles, concrete, asphalt, trodden earth, the
 river wall, and what the weather has done to each façade.
 
-    python src/street/bake/maps.py [stucco|wood|tile|azulejo|losango|concrete|asphalt|earth|bank|sky|ripples|casa5|casa6|casa7 ...]
+    python src/street/bake/maps.py [stucco|wood|tile|azulejo|losango|concrete|asphalt|earth|bank|sky|ripples|row|casa5|casa6|casa7 ...]
 
 Each surface is a pair in src/street/maps, as in the office (src/scene/render/bake/surfaces.py): <name>.webp holds the
 colour (for stucco and wood a grey around 0.8 that tints the paint) and <name>_relief.jpg slope and roughness.
@@ -361,7 +361,19 @@ def ripples():
     print(f'ripples: slope share x {sx.var() / unit ** 2:.2f}, {(OUT / "ripples.webp").stat().st_size // 1024} KB')
 
 
-DRAW = {f.__name__: f for f in (stucco, wood, tile, azulejo, losango, concrete, asphalt, earth, bank, sky, ripples)}
+def row():
+    """The painted row that desenho.py left, as the picture the visitor sees while the street loads."""
+    a = np.load(WORK / 'desenho_paint.npy').astype(float)
+    alpha = np.clip(a[..., 3:], 0, 1)
+    c = np.clip(a[..., :3] / np.maximum(alpha, 1e-3), 0, 1)
+    c = np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)
+    img = Image.fromarray((np.concatenate([c, alpha], -1) * 255 + 0.5).astype(np.uint8))
+    path = HERE.parent / 'dawn' / 'row.webp'
+    img.save(path, quality=52, alpha_quality=60, method=6)
+    print(f'row: {img.size} {path.stat().st_size // 1024} KB')
+
+
+DRAW = {f.__name__: f for f in (stucco, wood, tile, azulejo, losango, concrete, asphalt, earth, bank, sky, ripples, row)}
 HOUSES = {'casa5': 0.75, 'casa6': 0.35, 'casa7': 0.45, 'casa8': 0.7, 'casa9': 0.6, 'casa10': 0.6, 'casa11': 0.55, 'casa12': 0.8, 'casa4': 0.35, 'casa3': 1.0, 'casa2': 1.0, 'casa1': 0.5}  # the red one had been painted not long before the photograph
 
 if __name__ == '__main__':

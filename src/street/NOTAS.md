@@ -164,6 +164,18 @@ extensões instaladas no perfil normal (ele as repõe na próxima abertura).
 - No console da página, só em desenvolvimento: `window.__view = [[olho], [alvo], abertura]` põe a câmera em qualquer
   lugar, `window.__stats()` conta triângulos e chamadas, e `window.__street.street.sShow.value = 1` mostra a tinta sem luz.
 
+### O desenho da espera
+
+```
+sh src/street/bake/run.sh desenho.py      # as 12 casas vistas pela câmera de chegada: pintura e traços (1 minuto)
+python src/street/bake/maps.py row        # a pintura vira src/street/dawn/row.webp
+node --test src/street/dawn/timeline.test.js
+```
+
+Refaça sempre que uma casa mudar de forma ou de cor, ou a vista `margem` de `Street.jsx` mudar de lugar: a câmera está
+copiada no alto de `desenho.py`, e a abertura no alto de `dawn/dawn.js`. O desenho só some sem corte porque os dois
+olham do mesmo ponto. `--redraw` refaz só os traços, sem renderizar.
+
 ## Como acrescentar ou refazer uma casa
 
 1. `bake/houses.py`: uma função `casaN()` com as peças do `Kit`, com `x = 0` no canto esquerdo e a parede em `z = 0`; as
