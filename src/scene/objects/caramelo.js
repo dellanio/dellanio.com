@@ -135,32 +135,3 @@ export function rigCaramelo(source, furry) {
   }
   return { dog, pose }
 }
-
-// Awake he lies with his head up, looking round and blinking; every so often
-// he puts it down on his paws and dozes. Time runs in seconds from waking.
-const AWAKE = 52, DOZE = 19
-export const cycle = AWAKE + DOZE
-export const wakeAt = AWAKE + DOZE - 2.1 // where a click takes a sleeping dog
-export const asleep = (t) => t > AWAKE + 1.2 && t < wakeAt
-const GLANCES = [[0, 0, 0], [5, 0.3, 0.03], [10.5, -0.22, -0.02], [17, 0.02, 0.05], [24, -0.34, 0.02], [29, 0.12, -0.03], [36, 0.3, 0.06], [42, 0, 0.01], [AWAKE, 0, 0.04]]
-export function live(pose, t, attention) {
-  const ramp = (start, end) => smooth((t - start) / (end - start))
-  const down = ramp(AWAKE, AWAKE + 3.2) * (1 - ramp(cycle - 2, cycle))
-  let turn = 0, nod = 0
-  for (let i = 0; i < GLANCES.length - 1; i++) {
-    const [at, a, b] = GLANCES[i], [next, c, d] = GLANCES[i + 1]
-    if (t < at || t > next) continue
-    const k = smooth((t - at) / 1.3)
-    const [, a0, b0] = GLANCES[Math.max(i - 1, 0)]
-    turn = a0 + (a - a0) * k
-    nod = b0 + (b - b0) * k
-    if (i === GLANCES.length - 2) { turn = a + (c - a) * k; nod = b + (d - b) * k }
-  }
-  let blink = 0
-  for (const [every, shift] of [[4.7, 1.3], [7.9, 3.1]]) blink = Math.max(blink, 1 - Math.abs(((t + shift) % every) - 0.11) / 0.11)
-  const drowsy = ramp(AWAKE - 5, AWAKE + 1.6) * (1 - ramp(cycle - 2.1, cycle - 1.5))
-  const open = (1 - Math.max(0, blink)) * (1 - drowsy) * 0.92
-  const twitch = Math.exp(-(((t % 13.7) - 6) ** 2) * 9) * 0.12
-  // `attention` (1 fading to 0) after a click: he lifts his head and tilts it at you
-  pose((0.74 + 0.2 * attention) * (1 - down), (turn * (1 - attention)) * (1 - down), (nod - 0.05 * attention) * (1 - down), Math.max(open, attention * (1 - drowsy)), twitch + 0.1 * attention, 0.2 * attention)
-}
