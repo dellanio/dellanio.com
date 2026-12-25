@@ -472,8 +472,6 @@ def praca():
             k.tube('iron', [at((i + 0.5) / n, 0.88), at((i + 0.5) / n, 1.95)], 0.0125, 3)
     g = np.array([[(x, 0.06, z) for z in np.linspace(0, -34, 8)] for x in np.linspace(-62.4, -3.5, 14)])
     k.grid('lawn', g)
-    # Edifício Caeté, seen behind the palace in both photographs: a plain slab
-    k.block('tower3', (-112, 0, -62), (-73, 52, -47), skip='y- z-', cell=9)
     posts = [-86.0, -60.0, -34.0, -8.0, 18.0, 44.0, 70.0]
     for x in posts:
         pole(k, x)
@@ -489,7 +487,7 @@ COLOURS = {
     'palacio': {'wall': '#E2C27A', 'wall_side': '#E2C27A', 'trim': '#EFE9DA', 'side': '#EFE9DA', 'cream': '#EFE9DA', 'shutter': '#DDD2A6', 'curtain': '#CDBE92', 'glass': '#15181b', 'stone': '#8b8a80',
                 'cement': '#9b9a94', 'dome': '#8E6A33', 'rust': '#74402F', 'iron': '#8d8d88', 'dark': '#171412'},
     'praca': {'plaza': '#B8B1A5', 'stone': '#8b8378', 'coping': '#7a6b58', 'bank': '#7D7062', 'lawn': '#5B6E33', 'leg': '#3a3a3c', 'plank': '#8A5436', 'cement': '#9aa0a3', 'iron': '#4b4f52',
-              'tower3': '#8a8d8c', 'pole': '#9a9488', 'insulator': '#5a4034', 'box': '#7e8285', 'wire': '#141414'},
+              'pole': '#9a9488', 'insulator': '#5a4034', 'box': '#7e8285', 'wire': '#141414'},
 }
 # built by, its left corner and width, the height its relief is taken to (also in ../materials.js)
 PLACES = {'ginasio': (ginasio, 0.0, 0.0, WIDE, 14.5), 'palacio': (palacio, PALACE, PALACE - 17.7, 35.4, 28.0), 'praca': (praca, 0.0, FROM, TO - FROM, 1.0)}
@@ -501,7 +499,7 @@ def neighbours(name):
     if name != 'praca':
         k.block('plaza', (FROM, -1, 16.2), (TO, 0.07, EDGE), skip='y- z-', cell=99)
         k.block('garden', (-62, -1, -34), (-3.5, 0.05, 0), skip='y-', cell=99)
-        k.block('tower', (-112, 0, -62), (-73, 52, -47), skip='y-', cell=99)
+        k.block('tower', (-112, 0, -68), (-95, 63.9, -28), skip='y-', cell=99)  # Edifício Caeté (fundo.py)
     k.block('walk', (-160, -0.3, 0), (160, 0.0, 3.2), skip='y- z-', cell=99)
     k.block('road', (-160, -0.3, 3.2), (160, -0.12, 16.2), skip='y- z- z+', cell=99)
     k.block('river', (-300, -3, EDGE + 0.1), (300, -1.5, 142), skip='y- z- z+ x- x+', cell=999)

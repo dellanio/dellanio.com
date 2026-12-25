@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import PAINTS from './paints.json'
+import WINDOWS from './windows.json'
 
 // What each part of the models is made of. The colours come from the palette
 // (paints.json, written by bake/ground.py); the surface from maps/.
@@ -13,6 +14,9 @@ const TRIM = { ...STUCCO, tile: [1.7, 1.7, 0.4, 0.7], depth: 0.12, age: 0.42, ev
 const WOOD = { map: 'wood', tile: [0.8, 0.8, 0, 0], base: GREY, depth: 0.45, roughness: 1, turned: true, wear: true, age: 0.15 }
 const STONE = { map: 'concrete', tile: [2, 2, 0, 0], base: '#9A9083', depth: 1, roughness: 1 }
 const plain = (roughness, more) => ({ roughness, ...more })
+// A building seen from afar (shading.js, STREET_TOWER): the piece its wall repeats, in metres, the windows in that piece,
+// and how they are: see there. `at` is where the first piece starts, `top` the height of the roof.
+const tower = (cell, holes, { at = [0, 0], deep = [0.22, 0.3, 0.8], sash = [0.7, 0.35, 0.3, 0.6], top = 30, ...more } = {}) => plain(0.88, { tower: { cell: [...cell, ...at], holes, deep, sash, top }, ...more })
 
 const PARTS = {
   wall: { ...STUCCO, wall: true, age: 0.62 },
@@ -33,8 +37,8 @@ const PARTS = {
   bridge: { ...STONE, varied: 2 },
   side: { ...TRIM, wear: false }, ochre: TRIM, cream: { ...TRIM, wear: false }, dome: plain(0.5), rust: plain(0.75), lawn: { map: 'earth', tile: [1.6, 1.6, 0, 0], base: '#947C65', depth: 0.8, roughness: 1 },
   plaza: { ...STONE, tile: [1.5, 1.5, 0, 0], depth: 0.5, varied: 2 }, leg: plain(0.6), plank: { ...WOOD, wear: false },
-  tower0: plain(0.85, { tower: [3.2, 3.0, 0.62, 0.44] }), tower1: plain(0.85, { tower: [4.4, 2.95, 0.72, 0.5] }),
-  tower2: plain(0.8, { tower: [2.6, 3.05, 0.5, 0.42] }), tower3: plain(0.85, { tower: [3.6, 3.1, 0.88, 0.4] }), far_bank: plain(0.95),
+  tower0: tower([3.2, 3.0], [[0.61, 2.59, 1.02, 2.34]]), tower1: tower([4.4, 2.95], [[0.62, 3.78, 1.0, 2.48]], { sash: [0.8, 0.45, 0.25, 0.7] }),
+  tower2: tower([2.6, 3.05], [[0.65, 1.95, 1.04, 2.32]], { sash: [0.65, 0.3, 0.3, 0.5] }), tower3: tower([3.6, 3.1], [[0.22, 3.38, 1.05, 2.3]], { deep: [0.3, 0.45, 0.8] }), far_bank: plain(0.95),
 }
 const HOUSES = { casa5: [-20.3, 0, 20.3, 14.5], casa6: [0, 0, 17.5, 14.5], casa7: [17.5, 0, 9.2, 14.5],
   casa8: [26.7, 0, 7.6, 14.5], casa9: [34.3, 0, 9.7, 14.5], casa10: [44.0, 0, 8.1, 15.5], casa11: [52.1, 0, 7.7, 15.5],
@@ -43,7 +47,8 @@ const HOUSES = { casa5: [-20.3, 0, 20.3, 14.5], casa6: [0, 0, 17.5, 14.5], casa7
 const SHADOWLESS = /^(tower|far_bank|glass|curtain|dark|hall|walk|road|earth|bank|drain|pebble|lawn|plaza)/
 
 function make(model, name, assets) {
-  const part = PARTS[name] ?? PARTS[name.replace(/\d+$/, '')]
+  const cut = WINDOWS[model]?.[name] // written by bake/fundo.py
+  const part = cut ? tower(cut.cell, cut.holes, cut) : PARTS[name] ?? PARTS[name.replace(/\d+$/, '')]
   if (!part) throw new Error(`no material for "${name}" in ${model}`)
   const m = new THREE.MeshStandardMaterial({ name: `${model}.${name}`, roughness: part.roughness, metalness: 0 })
   m.color.set(PAINTS[model][name] ?? '#808080')
@@ -69,8 +74,10 @@ function make(model, name, assets) {
   if (part.slab) m.defines.STREET_SLAB = ''
   if (part.road) m.defines.STREET_ROAD = ''
   if (part.tower) {
+    const { cell, holes, deep, sash, top } = part.tower
     m.defines.STREET_TOWER = ''
-    m.userData.uniforms = { sTower: { value: new THREE.Vector4(...part.tower) } }
+    m.userData.uniforms = { sCell: { value: new THREE.Vector4(...cell) }, sMany: { value: holes.length }, sDeep: { value: new THREE.Vector4(...deep, top) }, sSash: { value: new THREE.Vector4(...sash) },
+      sHoles: { value: Array.from({ length: 6 }, (_, i) => new THREE.Vector4(...(holes[i] ?? [0, 0, 0, 0]))) } }
   }
   if (part.map || part.glass || part.tower) m.defines.STREET_SURFACE = ''
   return m

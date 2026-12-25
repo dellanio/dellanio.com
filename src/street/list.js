@@ -5,7 +5,7 @@ import sizes from 'virtual:street-sizes'
 const glob = import.meta.glob(['./models/*.glb', './maps/**/*.{webp,jpg}'], { eager: true, query: '?url', import: 'default' })
 const ORDER = [5, 6, 7, 4, 8, 3, 9, 2, 10, 1, 11, 12]
 
-const NORTH = /^(ginasio|palacio|praca)[._]/ // the school, the palace and their square: not needed to open the street
+const NORTH = /^(ginasio|palacio|praca|fundo)[._]/ // the school, the palace, their square and what stands behind: not needed to open the street
 
 // The lighter copies in maps/low (bake/maps.py low) take the place of the full ones.
 function choose(light) {

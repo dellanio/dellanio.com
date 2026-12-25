@@ -3,7 +3,8 @@
     sh src/street/bake/run.sh ground.py [rua] [vizinhas] [--draft] [--samples 400]
 
 Writes src/street/models/rua.glb and vizinhas.glb, and src/street/paints.json with the colour of every material.
-The blocks behind (predios.csv) are plain and come from the city's open map of buildings, turned to the street's axes.
+The blocks behind (predios.csv) are plain and come from the city's open map of buildings, turned to the street's axes; those that
+photographs show are modelled in fundo.py.
 """
 import csv
 import json
@@ -16,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from kit import Kit, opening, points  # noqa: E402
 from houses import COLOURS, MODELS  # noqa: E402
+from fundo import ABSENT, COLOURS as BEHIND, LOWER, REPLACED, WINDOWS, row, write  # noqa: E402
 
 FROM, TO = -92.0, 112.0  # where the street has posts and wires
 ENDS = -330.0, 430.0  # where it is closed by trees
@@ -160,12 +162,20 @@ def vizinhas():
     k = Kit()
     with open(HERE / 'predios.csv', encoding='utf-8') as f:
         blocks = [[float(v) for v in row.values()] for row in csv.DictReader(f)]
+    tops = np.random.default_rng(5)
     for i, (x0, x1, z0, z1, h) in enumerate(blocks):
-        far = z0 > 100
-        k.block(f'tower{int(rand.integers(4))}', (x0, 0, z0), (x1, h, z1), skip='y-' + (' z+' if far else ' z-'), cell=9)
-        if h > 20:  # water tank and lift house
-            a, b = (x0 + x1) / 2, (z0 + z1) / 2
-            k.block('tower2', (a - 2.5, h, b - 2.5), (a + 2.5, h + 3.2, b + 2.5), skip='y-', cell=9)
+        far, paint = z0 > 100, f'tower{int(rand.integers(4))}'  # drawn for all of them, or the paint of the rest would change
+        if i in REPLACED or i in ABSENT:
+            continue
+        h = LOWER.get(i, h)
+        k.block(paint, (x0, 0, z0), (x1, h, z1), skip='y-' + (' z+' if far else ' z-'), cell=9)
+        if h > 20:  # what stands on the roof: lift house, and a water tank on it or beside it
+            a, b = x0 + (x1 - x0) * tops.uniform(0.35, 0.65), (z0 + z1) / 2
+            w, t = tops.uniform(1.8, 3.2), tops.uniform(2.2, 3.4)
+            k.block('tower_claro', (a - w, h, b - 2.5), (a + w, h + t, b + 2.5), skip='y-', cell=9)
+            c, r = a + tops.choice([-1, 1]) * (w + 1.6) * (tops.random() < 0.6), tops.uniform(1.0, 1.5)
+            k.lathe('tower_claro', [(r, 0), (r, 1.7), (0.01, 2.0)], (c, h + (t if c == a else 0), b), 10)
+    k.join(row())
     k.join(bridge())
     k.block('far_bank', (-420, WATER - 1, 142), (520, 0.2, 460), skip='y- z+ x- x+', cell=60)
     k.block('far_bank', (-420, WATER - 1, -60), (ENDS[0], 0.2, 142), skip='y- z+ z- x-', cell=60)  # the bends of the river
@@ -176,8 +186,9 @@ def vizinhas():
 
 
 def main(argv):
-    from light import finish, fresh
-    paints = {**{h: COLOURS[h] for h in COLOURS}, 'rua': GROUND, 'vizinhas': PLAIN}
+    from light import finish, fresh, front
+    paints = {**{h: COLOURS[h] for h in COLOURS}, 'rua': GROUND, 'vizinhas': {**PLAIN, **{m: BEHIND[m] for m in sorted(row().parts)}}}
+    write(HERE.parent / 'windows.json', WINDOWS)
     path = HERE.parent / 'paints.json'  # north.py keeps its own there too
     path.write_text(json.dumps({**json.loads(path.read_text(encoding='utf-8')), **paints}, indent=1) + '\n', encoding='utf-8')
     samples = int(argv[argv.index('--samples') + 1]) if '--samples' in argv else 400
@@ -187,6 +198,8 @@ def main(argv):
         lo, hi, verts, tris = k.size()
         print(f'{name}: {np.round(lo, 1)} to {np.round(hi, 1)}, {verts} vertices, {tris} triangles')
         ob = k.to_object(name, paints[name])
+        if '--view' in argv:
+            front(name, argv[argv.index('--view') + 1], (-100, 0), (100, 76))
         if '--draft' not in argv:
             finish(ob, MODELS / f'{name}.glb', samples, skip=('ground', 'river') if name == 'rua' else ())
 

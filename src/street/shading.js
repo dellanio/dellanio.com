@@ -15,7 +15,7 @@ import { office } from '../scene/render/shading'
 // STREET_GLASS    old panes, none of them quite flat
 // STREET_SLAB     pavement cast in squares, each a little different
 // STREET_ROAD     lanes polished by the wheels, dust along the kerbs
-// STREET_TOWER    a plain block: windows drawn on it
+// STREET_TOWER    a building seen from afar: its windows are set into the wall by calculation, with no geometry
 // STREET_TREE     sprays of leaves on cards, lit as the crown they are part of (trees.js)
 // STREET_WIRE     never thinner than a pixel, only fainter, where nothing averages the frames
 const HEIGHT = THREE.MathUtils.degToRad(13), SIDE = THREE.MathUtils.degToRad(38) // as in bake/light.py
@@ -98,9 +98,6 @@ chunk.envmap_physical_pars_fragment += /* glsl */ `
   varying vec3 sAt, sFace;
   vec3 sU, sV; // the surface's own axes in the world
   vec2 sP, sPx, sPy; // position on it in metres, and its change per pixel
-  #ifdef STREET_TOWER
-    uniform vec4 sTower;
-  #endif
   vec3 sTint = vec3(1.0), sBump = vec3(0.0, 0.0, 1.0); // colour; slope and roughness
   void streetAxes() {
     vec3 a = abs(sFace), dx = dFdx(sAt), dy = dFdy(sAt);
@@ -151,6 +148,79 @@ chunk.envmap_physical_pars_fragment += /* glsl */ `
     uniform vec4 sHouse; // the façade's corner and size
     uniform float sAge;
   #endif
+  #ifdef STREET_TOWER
+    uniform vec3 sSun;
+    uniform vec4 sCell;     // a wall repeats this piece: width, height, and where the first one starts
+    uniform vec4 sHoles[6]; // the windows in it: left, right, foot, top, in metres
+    uniform int sMany;
+    uniform vec4 sDeep;     // metres to the panes; metres to what shades them; how stained the wall is; height of the roof
+    uniform vec4 sSash;     // width of a sash; share with curtains; share with an air conditioner; how light the frames are
+    float sLit = 1.0, sPane = 0.0;
+    vec2 sLean2 = vec2(0.0);
+    // share of a pixel, w wide and around x, that lies between a and b
+    float within(float x, float a, float b, float w) { return clamp((min(x + 0.5 * w, b) - max(x - 0.5 * w, a)) / w, 0.0, 1.0); }
+    vec4 chance(vec3 p) {
+      vec4 q = fract(p.xyzx * vec4(0.1031, 0.1030, 0.0973, 0.1099));
+      q += dot(q, q.wzxy + 33.33);
+      return fract((q.xxyz + q.yzzw) * q.zywx);
+    }
+    void streetTower(inout vec3 paint) {
+      vec3 n = normalize(sFace), look = normalize(sAt - cameraPosition), wall = paint;
+      vec2 slide = vec2(dot(look, sU), look.y) / max(-dot(look, n), 0.12); // how the sight moves along the wall for a metre inwards
+      vec2 shade = vec2(dot(sSun, sU), sSun.y) / max(dot(sSun, n), 0.1);
+      vec2 at = sP - sCell.zw, id = floor(at / sCell.xy), f = at - id * sCell.xy, px = abs(sPx) + abs(sPy) + 0.004;
+      float side = dot(n, vec3(3.0, 0.0, 7.0));
+      // rain: streaks from the roof, blotches, and no two storeys painted on the same day
+      float streak = officeGrain(sAt * vec3(1.3, 0.06, 1.3)).a, blotch = officeGrain(sAt * vec3(0.22, 0.3, 0.22) + 7.0).a;
+      float under = exp(min(sP.y - sDeep.w, 0.0) / 5.0);
+      wall *= 1.0 - sDeep.z * (0.5 * smoothstep(-0.05, 0.4, streak + 0.35 * blotch) * (0.35 + 0.65 * under) + 0.22 * smoothstep(0.0, 0.35, blotch));
+      wall *= 1.0 + smoothstep(0.6, 1.0, sDeep.z) * 0.17 * officeGrain(vec3(id.y * 5.3, floor(sP.x / 9.0) * 3.1, side)).a;
+      wall *= 1.0 + (0.1 + 0.16 * sDeep.z) * officeGrain(sAt * vec3(1.9, 2.6, 1.9)).a;
+      float hole = 0.0;
+      vec4 h = vec4(0.0);
+      float which = 0.0;
+      for (int i = 0; i < 6; i++) {
+        if (i >= sMany) break;
+        vec4 o = sHoles[i];
+        float here = within(f.x, o.x, o.y, px.x) * within(f.y, o.z, o.w, px.y);
+        if (here > hole) { hole = here; h = o; which = float(i); }
+        // what runs down from the sill, and the sill itself
+        float below = o.z - f.y, along = within(f.x, o.x - 0.06, o.y + 0.06, px.x);
+        wall *= 1.0 - sDeep.z * 0.38 * along * step(0.0, below) * exp(-below / 0.55) * (0.6 + streak);
+        wall = mix(wall, paint * 1.12, 0.6 * along * within(f.y, o.z - 0.09, o.z, px.y));
+        vec4 r = chance(vec3(id, float(i) + side));
+        if (r.w < sSash.z) { // its box under the window, and the shade it throws
+          vec2 b = vec2(mix(o.x, o.y, 0.3 + 0.4 * r.x), o.z - 0.42), g = f + shade * 0.38;
+          float dim = within(g.x, b.x - 0.36, b.x + 0.36, px.x + 0.08) * within(g.y, b.y - 0.25, b.y + 0.25, px.y + 0.08);
+          wall *= 1.0 - 0.55 * dim;
+          float box = within(f.x, b.x - 0.36, b.x + 0.36, px.x) * within(f.y, b.y - 0.25, b.y + 0.25, px.y);
+          wall = mix(wall, mix(vec3(0.50, 0.49, 0.46), vec3(0.2), 0.6 * within(length(f - b - vec2(0.08, 0.0)), 0.0, 0.18, px.x)), box);
+        }
+      }
+      if (hole > 0.0) {
+        vec2 g = f + slide * sDeep.x, s = g + shade * sDeep.y, size = h.yw - h.xz;
+        float pane = within(g.x, h.x, h.y, px.x) * within(g.y, h.z, h.w, px.y);
+        // the cut in the wall: lintel, sill and the two sides, of which the sun finds one
+        vec3 cut = paint * (g.y > h.w ? 0.42 : g.y < h.z ? 0.95 : (g.x < h.x) == (dot(sSun, sU) > 0.0) ? 0.9 : 0.45);
+        float sashes = max(1.0, floor(size.x / sSash.x + 0.5)), p = clamp((g.x - h.x) / size.x, 0.0, 0.999) * sashes, one = floor(p), up = (g.y - h.z) / size.y;
+        vec4 r = chance(vec3(id * 1.7 + 3.0, which * 5.0 + side)), q = chance(vec3(id.x * 7.0 + one, id.y, which + side * 3.0));
+        // behind the glass: a dark room, a curtain in folds, a blind part of the way down
+        vec3 room = vec3(0.028, 0.03, 0.033) * (0.6 + 0.8 * q.x);
+        float drawn = step(r.x, sSash.y) * step(q.y, 0.8), fold = sin(g.x * 34.0 + q.z * 6.0) * exp(-px.x * 14.0);
+        vec3 cloth = mix(vec3(0.22, 0.2, 0.17), vec3(0.24, 0.27, 0.29), r.y) * (0.55 + 0.6 * q.w) * (1.0 + 0.16 * fold);
+        room = mix(room, cloth, drawn * (r.z > 0.72 ? step(0.25 + 0.5 * r.w, up) : 1.0));
+        float open = step(0.9, q.w) * (1.0 - drawn);
+        // frames: around each sash, and the bar that parts the upper light
+        float w = size.x / sashes, edge = min(fract(p), 1.0 - fract(p)) * w, bar = min(min(up, 1.0 - up), abs(up - 0.7) + 0.012) * size.y;
+        float frame = max(within(edge, -0.035, 0.035, px.x), within(bar, -0.035, 0.035, px.y));
+        vec3 inside = mix(room, mix(wall * 0.5, vec3(0.62, 0.62, 0.59), sSash.w), frame * 0.85);
+        paint = mix(wall, mix(cut, inside, pane), hole);
+        sPane = hole * pane * (1.0 - frame) * (1.0 - open);
+        sLean2 = (q.xz - 0.5) * vec2(0.05, 0.09);
+        sLit = 1.0 - hole + hole * pane * within(s.x, h.x, h.y, px.x + 0.05) * within(s.y, h.z, h.w, px.y + 0.05) + hole * (1.0 - pane) * 0.6;
+      } else paint = wall;
+    }
+  #endif
 #endif
 `
 
@@ -199,33 +269,7 @@ chunk.map_fragment += `
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.27, 0.205, 0.145) * (0.8 + 0.5 * sTint.r), dusty * 0.5);
   #endif
   #ifdef STREET_TOWER
-    if (abs(sFace.y) < 0.5) {
-      // sTower: width of a bay, height of a floor, share of each that is window
-      vec2 cell = sP / sTower.xy, f = fract(cell), id = floor(cell);
-      vec2 px = (abs(sPx) + abs(sPy)) / sTower.xy + 0.008;
-      #define BOX(lo, hi) (smoothstep((lo) - px, (lo) + px, f) * (1.0 - smoothstep((hi) - px, (hi) + px, f)))
-      vec2 lo = vec2(0.5 - 0.5 * sTower.z, 0.34), hi = vec2(0.5 + 0.5 * sTower.z, 0.34 + sTower.w);
-      vec2 pane = BOX(lo, hi), rim = BOX(lo - vec2(0.025, 0.03), hi + vec2(0.025, 0.02));
-      vec3 q = fract(vec3(id.xyx) * vec3(0.1031, 0.1030, 0.0973));
-      q += dot(q, q.yzx + 33.33);
-      vec2 any = fract((q.xx + q.yz) * q.zy);
-      vec3 paint = diffuseColor.rgb;
-      // rain runs down from the sills, floors show as thin lines, one storey is not painted like the next
-      float runs = officeGrain(sAt * vec3(0.9, 0.05, 0.9)).a;
-      paint *= 1.0 - 0.3 * max(runs, 0.0) * smoothstep(0.34, 0.0, f.y) * (0.4 + 0.6 * pane.x);
-      paint *= 0.95 + 0.25 * officeGrain(sAt * vec3(0.05, 0.11, 0.05) + 3.0).a;
-      paint *= 1.0 - 0.22 * (smoothstep(px.y * 2.0 + 0.02, 0.0, f.y) + smoothstep(0.985 - px.y * 2.0, 1.0, f.y));
-      paint = mix(paint, paint * 1.22, rim.x * rim.y);
-      // behind the pane: a dark room, a blind, or the sky seen in the glass
-      float mullion = smoothstep(px.x, 0.0, abs(f.x - 0.5) - 0.006) + smoothstep(px.y, 0.0, abs(f.y - lo.y - sTower.w * 0.68) - 0.006);
-      vec3 inside = any.x < 0.25 ? mix(vec3(0.34, 0.31, 0.26), vec3(0.045), step(f.y, lo.y + sTower.w * any.y)) : any.x < 0.5 ? vec3(0.085, 0.105, 0.13) : vec3(0.035, 0.037, 0.04);
-      inside = mix(inside, paint * 0.75, clamp(mullion, 0.0, 1.0) * 0.7);
-      paint = mix(paint, inside, pane.x * pane.y);
-      // an air conditioner here and there
-      vec2 unit = BOX(vec2(lo.x + 0.02, 0.17), vec2(lo.x + 0.24, 0.3));
-      if (any.y > 0.62) paint = mix(paint, vec3(0.5, 0.49, 0.46) * (0.55 + 0.45 * step(0.2, f.y)), unit.x * unit.y);
-      diffuseColor.rgb = paint;
-    }
+    if (abs(sFace.y) < 0.5) streetTower(diffuseColor.rgb);
   #endif
 #endif
 `
@@ -233,10 +277,16 @@ chunk.roughnessmap_fragment += `
 #ifdef STREET_MAP
   roughnessFactor *= sBump.z;
 #endif
+#ifdef STREET_TOWER
+  roughnessFactor = mix(roughnessFactor, 0.16, sPane);
+#endif
 `
 chunk.normal_fragment_maps += `
 #ifdef STREET_MAP
   normal = normalize(normal + (viewMatrix * vec4(sU * sBump.x + sV * sBump.y, 0.0)).xyz);
+#endif
+#ifdef STREET_TOWER // no two sashes hang quite alike, so each one shows its own piece of sky
+  normal = normalize(normal + (viewMatrix * vec4((sU * sLean2.x + sV * sLean2.y) * sPane, 0.0)).xyz);
 #endif
 #ifdef STREET_GLASS
   normal = normalize(normal + (viewMatrix * vec4(officeGrain(sAt * 1.9).rgb * 0.06 + officeGrain(sAt * 9.0).rgb * 0.012, 0.0)).xyz);
@@ -254,8 +304,11 @@ patch('shadowmap_pars_fragment', '0.004, 0.075)', '0.004, 0.14)')
 patch('lights_fragment_maps', '\tiblIrradiance += getIBLIrradiance( geometryNormal );', '#ifndef STREET\n\tiblIrradiance += getIBLIrradiance( geometryNormal );\n#endif')
 patch('lights_fragment_maps', 'if (oTraced < 0.5)', '')
 patch('normal_fragment_begin', 'float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;', '#ifdef STREET_TREE\n\tfloat faceDirection = 1.0;\n#else\n\tfloat faceDirection = gl_FrontFacing ? 1.0 : - 1.0;\n#endif')
-patch('lights_fragment_begin', 'getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );\n\t\t#ifdef STREET_TREE\n\t\t\tdirectLight.color *= sReach;\n\t\t#endif')
+patch('lights_fragment_begin', 'getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );\n\t\t#ifdef STREET_TREE\n\t\t\tdirectLight.color *= sReach;\n\t\t#endif\n\t\t#ifdef STREET_TOWER\n\t\t\tdirectLight.color *= sLit;\n\t\t#endif')
 chunk.lights_physical_fragment += `
+#ifdef STREET_TOWER // two old panes, and the sky over the river in them
+  material.specularColor = mix(material.specularColor, vec3(0.15), sPane);
+#endif
 #ifdef STREET_TREE // leaves lie every way: seen from behind they do not shine as one skin would
   normal = normalize(normal + normalize(vViewPosition) * max(0.0, 0.12 - dot(normal, normalize(vViewPosition))));
   material.specularColor *= 0.6;
@@ -272,11 +325,18 @@ chunk.lights_fragment_maps += `
   vec3 sDim = max(vec3(sAo), ((sAo * (2.0404 * sPale - 0.3324) + (-4.7951 * sPale + 0.6417)) * sAo + (2.7552 * sPale + 0.6903)) * sAo);
   irradiance = vec3(0.0);
   iblIrradiance = sLight * sTurn * sDim;
-  radiance *= saturate(dot(sLight, vec3(0.45, 0.6, 0.3))) * computeSpecularOcclusion(saturate(dot(geometryNormal, geometryViewDir)), sAo, material.roughness);
+  float sSky = saturate(dot(sLight, vec3(0.45, 0.6, 0.3)));
+  #ifdef STREET_TOWER
+    sSky = mix(sSky, 0.7, sPane);
+  #endif
+  radiance *= sSky * computeSpecularOcclusion(saturate(dot(geometryNormal, geometryViewDir)), sAo, material.roughness);
 #endif
 `
 chunk.opaque_fragment = `
 #ifdef STANDARD
+  #ifdef STREET_TOWER // what stands behind steps back, or it would rival the houses
+    outgoingLight = mix(outgoingLight, sHaze.rgb, 1.0 - exp(-length(vViewPosition) * sHaze.w * 0.7));
+  #endif
   outgoingLight = mix(outgoingLight, sHaze.rgb, 1.0 - exp(-length(vViewPosition) * sHaze.w));
   if (sShow > 0.5) outgoingLight = diffuseColor.rgb;
 #endif

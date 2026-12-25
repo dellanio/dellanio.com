@@ -79,6 +79,34 @@ PHOTO = {
 }
 
 
+# The buildings behind (fundo.py): a part, the axis, its two ends as the photographs or the city's map give them, and how
+# far off they may be, all in metres and in the scene's axes. Photo 201 fits to half a metre, 301 with 303 to about one.
+BEHIND = {
+    'vizinhas': dict(weight=220, parts=[
+        ('tower_torre', 0, -92.0, -67.1, 0.5), ('tower_torre', 1, 0, 71.1, 0.7), ('tower_laje', 1, 0, 35.6, 0.5), ('tower_faixas', 0, -86.3, -72.8, 0.5), ('tower_faixas_lado', 1, 0, 46.9, 0.6),
+        ('tower_meio', 0, 9.9, 19.0, 0.5), ('tower_meio', 1, 0, 23.6, 0.5), ('tower_amarelo', 0, 71.2, 96.0, 0.5), ('tower_amarelo', 1, 0, 37.5, 0.5)]),
+    'fundo': dict(weight=80, parts=[  # the Caeté's parapets start after a pale strip 1.2 m wide at its far corner, which is what the photographs fix
+        ('tower_caete', 1, 1.06, 63.9, 1.0), ('tower_caete', 2, -68.6 + 1.2 * 0.978, -27.4, 1.0), ('tower_rosa_cinza', 0, 239.9, 247.4, 0.5), ('tower_rosa_topo', 1, 0, 25.5, 0.5), ('tower_bege', 0, 308.8, 318.8, 0.5), ('tower_bege', 1, 0, 36.7, 0.7),
+        ('tower_branco', 0, 322.9, 332.8, 0.5), ('tower_cinza', 0, 214.3, 223.4, 0.5)]),
+}
+
+
+def check_behind(name):
+    parts, size = model(name)
+    row = []
+    for part, axis, low, high, near in BEHIND[name]['parts']:
+        a, b = parts[part][0][axis], parts[part][1][axis]
+        row.append((f'{part}, eixo {"xyz"[axis]}', f'{a:.1f} a {b:.1f}', f'{low} a {high} ± {near}', abs(a - low) <= near and abs(b - high) <= near))
+    if name == 'fundo':  # the abandoned building stays out: nothing stands in its place behind the pediment
+        there = [part for part, (a, b, _) in parts.items() if a[0] < 292 and b[0] > 281]
+        row.append(('no lugar do abandonado', ' '.join(there) or 'nada', 'só peças que servem a vários prédios', all(p in ('tower_claro', 'tower_escuro', 'tower_ar') for p in there)))
+    row.append(('tamanho em KB', size // 1024, f"até {BEHIND[name]['weight']}", size // 1024 <= BEHIND[name]['weight']))
+    print(name)
+    for what, got, expected, ok in row:
+        print(f'  {"certo " if ok else "ERRADO"} {what}: {got} (esperado {expected})')
+    return all(r[3] for r in row)
+
+
 def edges(name, x, y):
     """Foot and top of the opening around the point (x, y) of the façade."""
     d = np.load(WORK / f'{name}_relief.npz')
@@ -117,6 +145,8 @@ def check_photo(name):
 
 
 def check(name):
+    if name in BEHIND:
+        return check_behind(name)
     if name in PHOTO:
         return check_photo(name)
     parts, size = model(name)
@@ -159,5 +189,5 @@ def check(name):
 
 if __name__ == '__main__':
     sys.stdout.reconfigure(encoding='utf-8')
-    done = [check(n) for n in sys.argv[1:] or ['casa5', 'casa6', *PHOTO]]
+    done = [check(n) for n in sys.argv[1:] or ['casa5', 'casa6', *PHOTO, *BEHIND]]
     sys.exit(0 if all(done) else 1)

@@ -33,7 +33,8 @@ discordam das fotos, vale a foto.
 
 A posição e a altura dos 75 prédios do fundo (`bake/predios.csv`) e a largura das casas vêm da base aberta
 "Edificações 3D" da [Prefeitura do Recife](https://dados.recife.pe.gov.br/dataset/area-urbana), licença ODbL.
-`predios.csv` é um recorte dela, girado para os eixos da rua, e segue a mesma licença.
+`predios.csv` é um recorte dela, girado para os eixos da rua, e segue a mesma licença. Dez prédios do fundo foram modelados pelas
+fotos (ver "Prédios do fundo"); nos outros, só o lugar e a altura são reais.
 
 ## O que foi medido
 
@@ -103,6 +104,23 @@ em 1 a 3 pixels. No palácio, os pontos vistos por duas fotos concordam em menos
   cena, 221. O prédio cinza e rosa que aparece atrás dele está na base da
   prefeitura (altura de 25,5 m; na foto, 26) e dá 260.
 
+## Prédios do fundo
+
+Medidas e nomes na tabela de [`2026-12-25-rua-da-aurora-predios-do-fundo-design.md`](../../docs/superpowers/specs/2026-12-25-rua-da-aurora-predios-do-fundo-design.md).
+
+- **Atrás das casas** (fotos 201 e 5): a posição da câmera da foto 201 foi calculada com quatro prédios do mapa; os cinco ficam
+  a menos de meio metro dele. A altura dos andares confirma qual bloco é qual.
+- **Ao norte** (fotos 301, 302 e 303): o Edifício Caeté não está no recorte do mapa. O lugar e a altura vêm do cruzamento da 301
+  com a 303: a face comprida, de janelas, é voltada para o norte, quase de lado para o rio.
+- **Deduzido:** as cores, vistas em fotos de horas diferentes; o comprimento do Caeté para o lado do rio (42 m) e a parede dele que
+  dá para o rio, que ficou cega e clara como a outra ponta; a profundidade dos prédios; a posição exata do prédio branco; a sexta
+  coluna de janelas do amarelo, que a foto corta; a face da laje que dá para o rio; o que as árvores e os telhados escondem.
+- **De fora:** as antenas de telefonia, as pichações e o prédio abandonado atrás do frontão do ginásio, que aparece na foto 302 e
+  saiu por escolha do Dellanio (25/12/2026).
+- **Mapa e foto discordam:** dois blocos atrás da casa 4 têm 22 m no mapa, mas a foto 201 enxerga por cima deles; ficaram com 19,5 m.
+- **Janelas:** o vão recuado, a sombra, as cortinas e o reflexo são calculados na superfície (`STREET_TOWER`, em `shading.js`), com
+  as medidas que `bake/fundo.py` grava em `windows.json`. Quais janelas têm cortina ou aparelho de ar é sorteio.
+
 ## O que foi deduzido, porque nenhuma foto mostra bem
 
 - **Casa 6**: o desenho dos anéis no alto da grade da sacada; o corredor atrás do portão; a divisão exata dos vidros.
@@ -153,7 +171,7 @@ em 1 a 3 pixels. No palácio, os pontos vistos por duas fotos concordam em menos
 
 ## O que ainda é volume simples
 
-Os prédios do fundo são blocos com janelas desenhadas. A Ponte Princesa Isabel está no lugar, mas o número de arcos, a
+Fora os dez que as fotos mostram, os prédios do fundo são blocos com janelas, cor e casa de máquinas inventadas. A Ponte Princesa Isabel está no lugar, mas o número de arcos, a
 altura e os postes dela não foram conferidos.
 
 Ficaram de fora, de propósito: pessoas, carros, o abrigo de ônibus e, em cada casa:
@@ -176,6 +194,7 @@ python src/street/bake/nuvens.py sky                            # e em volta tod
 sh src/street/bake/run.sh houses.py casa1 casa2 ... casa12 --relief # e de novo sem --relief para gravar os modelos
 sh src/street/bake/run.sh ground.py rua                         # um de cada vez: ver abaixo
 sh src/street/bake/run.sh ground.py vizinhas
+sh src/street/bake/run.sh fundo.py                              # os prédios atrás do ginásio e do palácio
 sh src/street/bake/run.sh north.py ginasio palacio praca --relief # o trecho do ginásio (4 minutos em 4 núcleos)
 python src/street/bake/maps.py                                 # texturas, desgaste, céu, folhas e ondas
 ```
