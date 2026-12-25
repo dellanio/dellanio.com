@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { LINE } from './walk'
 
 // Grass on the river's edge, the trees behind the houses and those that close
 // the view up and down the river.
@@ -72,10 +73,12 @@ function trees(rand) {
   row(-330, -62, 10, (x) => [x, 4.6 + rand() * 2.6, -6 - rand() * 9, 4.4 + rand() * 2])
   row(-10, 150, 10, (z) => [438 + rand() * 8, 5 + rand() * 3, z, 5.5 + rand() * 2.5]) // where the river bends
   row(-10, 150, 10, (z) => [-338 - rand() * 8, 5 + rand() * 3, z, 5.5 + rand() * 2.5])
-  return { near, far }
+  // those that one walks close to need more than a shape
+  const close = ([x, , z]) => z < 0 && x > LINE.from - 85 && x < LINE.to + 85
+  return { near, beside: far.filter(close), far: far.filter((t) => !close(t)) }
 }
 
-function grow(rand, list, each, leaf, detail, lift) {
+function grow(rand, list, each, leaf, detail, lift, core = 1) {
   const dummy = new THREE.Object3D(), tone = new THREE.Color()
   const balls = 8, leaves = new THREE.InstancedMesh(leaf, leafy(0.6), each * list.length)
   const cores = new THREE.InstancedMesh(clump(rand, detail), leafy(0.95, THREE.FrontSide), balls * list.length)
@@ -90,7 +93,7 @@ function grow(rand, list, each, leaf, detail, lift) {
     for (const [x, y, z, b] of parts) {
       dummy.position.set(x, y, z)
       dummy.rotation.set(rand() * 6, rand() * 6, 0)
-      dummy.scale.set(b, b * 0.82, b)
+      dummy.scale.set(b * core, b * 0.82 * core, b * core)
       dummy.updateMatrix()
       cores.setMatrixAt(n, dummy.matrix)
       cores.setColorAt(n++, tone.setHSL(hue, 0.28, 0.05 * deep))
@@ -134,10 +137,12 @@ export function buildPlants(tier) {
   }
   grass.receiveShadow = true
 
-  const { near, far } = trees(rand), wider = 1 / Math.sqrt(share)
+  const { near, beside, far } = trees(rand), wider = 1 / Math.sqrt(share)
   const close = grow(rand, near, Math.round(1500 * share), sprig(rand, 11, 0.3), 2, wider)
   const distant = grow(rand, far, Math.round(150 * share), sprig(rand, 9, 0.42), 1, 2.1 * wider)
-  group.add(grass, ...close, ...distant)
+  // one end of the street and the other apart: at most one of them is in view
+  const ends = [beside.filter(([x]) => x < 0), beside.filter(([x]) => x > 0)].map((list) => grow(rand, list, Math.round(1300 * share), sprig(rand, 12, 0.26), 2, 1.25 * wider, 0.8))
+  group.add(grass, ...close, ...distant, ...ends.flat())
   // too small to tell in the river: there the trees are their rounded insides
-  return { group, unmirrored: [grass, close[0], distant[0]] }
+  return { group, unmirrored: [grass, close[0], distant[0], ends[0][0], ends[1][0]] }
 }

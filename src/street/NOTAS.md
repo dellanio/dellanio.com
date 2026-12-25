@@ -3,8 +3,9 @@
 Etapa 1 (amostra aprovada): casas 5 (o palácio creme) e 6 (a vermelha), rua, beira do rio, água e amanhecer.
 Etapa 2: as outras dez casas, modeladas uma a uma com o mesmo nível de detalhe. As doze estão prontas.
 Etapa 3, em andamento: a página `rua.html` entra no site e se chega a ela pela janela do escritório, com o amanhecer
-cobrindo o carregamento ([desenho](../../docs/superpowers/specs/2026-12-24-rua-da-aurora-amanhecer-design.md)). Faltam a
-caminhada e os painéis; até lá ela fica fora dos buscadores.
+cobrindo o carregamento ([desenho](../../docs/superpowers/specs/2026-12-24-rua-da-aurora-amanhecer-design.md)). Da outra
+margem se atravessa o rio e se caminha em linha, da casa 1 à 11 (`walk.js` tem as regras, `Visitor.jsx` os comandos).
+Faltam os painéis; até lá ela fica fora dos buscadores.
 
 ## Fotos consultadas
 
@@ -174,7 +175,7 @@ python src/street/bake/maps.py row        # a pintura vira src/street/dawn/row.w
 node --test src/street/dawn/timeline.test.js
 ```
 
-Refaça sempre que uma casa mudar de forma ou de cor, ou a vista `margem` de `Street.jsx` mudar de lugar: a câmera está
+Refaça sempre que uma casa mudar de forma ou de cor, ou `BANK`, em `Visitor.jsx`, mudar de lugar: a câmera está
 copiada no alto de `desenho.py`, e a abertura no alto de `dawn/dawn.js`. O desenho só some sem corte porque os dois
 olham do mesmo ponto. `--redraw` refaz só os traços, sem renderizar.
 

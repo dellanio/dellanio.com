@@ -2,7 +2,7 @@
 
     sh src/street/bake/run.sh desenho.py [--check folder]
 
-Seen by the camera that greets the visitor (`margem` in ../Street.jsx), so that the drawing dissolves into the scene
+Seen by the camera that greets the visitor (`BANK` in ../Visitor.jsx), so that the drawing dissolves into the scene
 without a step. Writes ../dawn/row.webp and ../dawn/row.json; --check also leaves the strokes as a picture.
 Positions are tangents from the middle of that view: on any screen the drawing fits by scaling alone.
 """
@@ -20,7 +20,7 @@ from kit import Kit, linear  # noqa: E402
 from light import WORK, fresh  # noqa: E402
 
 OUT = HERE.parent / 'dawn'
-EYE, TO = np.array([-1, 1.9, 143.4]), np.array([-1, 8.6, 0])  # as in ../Street.jsx
+EYE, TO = np.array([-1, 1.9, 143.4]), np.array([-1, 8.6, 0])  # as in ../Visitor.jsx
 BOX = (-0.415, -0.0762, 0.635, 0.0865)  # left, foot, right, top
 WIDE = 2704  # pixels of the painted picture; the strokes are found at twice that
 ORDER = sorted(HOUSES, key=lambda n: HOUSES[n][1])

@@ -10,16 +10,10 @@ import { buildWater } from './water'
 import { buildPlants } from './plants'
 import { sunDirection, sunLight } from './shading'
 import { StreetRenderer } from './StreetRenderer'
+import { Visitor } from './Visitor'
 import { Credits } from './Credits'
 import { freeOnLeave } from '../street-link'
 
-// Where the visitor may stand: eye, what it looks at, and height of the view in
-// degrees on a wide screen. Upright screens keep `span`, the width in degrees.
-const VIEWS = {
-  margem: { from: [-1, 1.9, 143.4], to: [-1, 8.6, 0], fov: 19, span: 24, turn: 0.35 },
-  frente: { from: [-1.2, 1.65, 20.6], to: [-1.2, 5.9, 0], fov: 44, span: 50, turn: 1.5 },
-  longo: { from: [-33, 1.65, 20.6], to: [8, 4.1, 5.2], fov: 38, span: 44, turn: 1.5 },
-}
 const SHADOW = { x: 74, y: 21, near: 1, far: 260 } // half width and height of the sun's view, and its depth
 
 function build(assets, tier, gl) {
@@ -39,56 +33,6 @@ function build(assets, tier, gl) {
   office.oSunSoft.value.set(0.0105, 2 * SHADOW.x, 2 * SHADOW.y, SHADOW.far - SHADOW.near)
   root.add(plants.group, water, sky, sun, sun.target)
   return { root, water, sky, unmirrored: plants.unmirrored, environment: buildEnvironment(gl, assets) }
-}
-
-// Stands still and looks around: drag to turn the head.
-function Visitor({ view }) {
-  const { camera, gl, size } = useThree()
-  const head = useRef({ yaw: 0, pitch: 0, wantYaw: 0, wantPitch: 0 }).current
-  const { from, to, fov, span, turn } = VIEWS[view]
-  const home = useMemo(() => {
-    const d = new THREE.Vector3(...to).sub(new THREE.Vector3(...from)).normalize()
-    return { yaw: Math.atan2(-d.x, -d.z), pitch: Math.asin(d.y) }
-  }, [from, to])
-  const aspect = size.width / size.height
-  useEffect(() => {
-    camera.position.set(...from)
-    camera.rotation.order = 'YXZ'
-    const narrow = THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(span / 2)) / aspect))
-    camera.fov = Math.min(78, Math.max(fov, narrow))
-    camera.updateProjectionMatrix()
-  }, [camera, from, fov, span, aspect])
-  useEffect(() => { Object.assign(head, { yaw: 0, pitch: 0, wantYaw: 0, wantPitch: 0 }) }, [head, view])
-  useEffect(() => {
-    const el = gl.domElement
-    let last = null
-    const down = (e) => { last = [e.clientX, e.clientY]; el.setPointerCapture(e.pointerId) }
-    const move = (e) => {
-      if (!last) return
-      const scale = THREE.MathUtils.degToRad(camera.fov) / el.clientHeight
-      head.wantYaw = THREE.MathUtils.clamp(head.wantYaw + (e.clientX - last[0]) * scale, -turn, turn)
-      head.wantPitch = THREE.MathUtils.clamp(head.wantPitch + (e.clientY - last[1]) * scale, -0.6 - home.pitch, 0.7 - home.pitch)
-      last = [e.clientX, e.clientY]
-    }
-    const up = () => { last = null }
-    el.addEventListener('pointerdown', down)
-    el.addEventListener('pointermove', move)
-    el.addEventListener('pointerup', up)
-    el.addEventListener('pointercancel', up)
-    return () => {
-      el.removeEventListener('pointerdown', down)
-      el.removeEventListener('pointermove', move)
-      el.removeEventListener('pointerup', up)
-      el.removeEventListener('pointercancel', up)
-    }
-  }, [gl, camera, head, home, turn])
-  useFrame((_, delta) => {
-    const k = 1 - Math.exp(-Math.min(delta, 0.1) * 9)
-    head.yaw += (head.wantYaw - head.yaw) * k
-    head.pitch += (head.wantPitch - head.pitch) * k
-    camera.rotation.set(home.pitch + head.pitch, home.yaw + head.yaw, 0)
-  })
-  return null
 }
 
 function World({ files, tier, onStep, onReady, onError }) {
@@ -116,12 +60,39 @@ function Wait() {
   return null
 }
 
+// Walks for as long as it is held; one step for whoever presses it with the keyboard.
+function Arrow({ sign, label, visit, end }) {
+  const hold = (on) => (e) => {
+    if (on) e.currentTarget.setPointerCapture(e.pointerId)
+    visit.current?.hold('button', 'side', sign, on)
+  }
+  return (
+    <button type="button" className="arrow" aria-label={label} title={label} aria-disabled={end}
+      onPointerDown={hold(true)} onPointerUp={hold(false)} onPointerCancel={hold(false)} onLostPointerCapture={hold(false)}
+      onContextMenu={(e) => e.preventDefault()} onClick={(e) => e.detail === 0 && visit.current?.roll('side', sign, 3)}>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d={sign > 0 ? 'M5 12h14M13 6l6 6-6 6' : 'M19 12H5M11 6l-6 6 6 6'} />
+      </svg>
+    </button>
+  )
+}
+
 // `onReady` hears that the scene can be seen, and answers when the drawing that
 // covers it is gone; only then come the buttons.
 export function Street({ files, tier, words, start, onStep, onReady, onError }) {
   const [open, setOpen] = useState(false)
-  const [view, setView] = useState(VIEWS[start] ? start : 'margem')
+  const [place, setPlace] = useState(start === 'calcada' ? 'street' : 'bank')
+  const [end, setEnd] = useState(0) // of the line
+  const [walked, setWalked] = useState(false)
+  const visit = useRef(null), veil = useRef(null)
+  const first = useRef(place).current
   const show = useMemo(() => () => onReady().then(() => setOpen(true)), [onReady])
+  const walk = useMemo(() => () => setWalked(true), [])
+  const fade = useMemo(() => (then) => {
+    veil.current.classList.add('on')
+    setTimeout(() => { then(); requestAnimationFrame(() => requestAnimationFrame(() => veil.current?.classList.remove('on'))) }, 280)
+  }, [])
+  const cross = () => visit.current?.cross()
   return (
     <>
       <Canvas
@@ -134,13 +105,22 @@ export function Street({ files, tier, words, start, onStep, onReady, onError }) 
           gl.domElement.addEventListener('webglcontextlost', () => document.hidden || onError(new Error('the graphics card dropped the scene')))
         }}
       >
-        <Visitor view={view} />
+        <Visitor visit={visit} start={first} onPlace={setPlace} onEnd={setEnd} onWalk={walk} fade={fade} />
         <World files={files} tier={tier} onStep={onStep} onReady={show} onError={onError} />
       </Canvas>
+      <div className="veil" ref={veil} />
       {open && (
         <>
-          <nav className="views" aria-label={words.look}>
-            {Object.keys(VIEWS).map((id) => <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}>{words.views[id]}</button>)}
+          {place === 'street' && !walked && <p className="hint">{words.hint}</p>}
+          <nav className="views" data-place={place} aria-label={words.move}>
+            {place === 'bank' && <button type="button" className="go" onClick={cross}>{words.cross}</button>}
+            {place === 'street' && (
+              <>
+                <Arrow sign={-1} label={words.left} visit={visit} end={end === -1} />
+                <button type="button" onClick={cross}>{words.across}</button>
+                <Arrow sign={1} label={words.right} visit={visit} end={end === 1} />
+              </>
+            )}
           </nav>
           <Credits words={words} />
         </>

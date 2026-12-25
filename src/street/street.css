@@ -8,7 +8,15 @@ canvas { display: block; }
 .views button, .back, .credits-link, .trouble button, .trouble a, .credits button { min-height: 44px; padding: 0 16px; border: 0; color: inherit; font: inherit; white-space: nowrap; cursor: pointer; }
 .views button { border-radius: 9px; background: none; }
 .views button:hover { background: rgb(255 255 255 / .1); }
-.views button[aria-pressed='true'] { background: #f3ead9; color: #1b1814; }
+.views[data-place='river'] { display: none; }
+.views .go { min-height: 48px; padding: 0 22px; background: #f3ead9; color: #1b1814; }
+.views .go:hover { background: #fff; }
+.views .arrow { display: grid; place-content: center; width: 64px; min-height: 52px; padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.views .arrow:active { background: rgb(255 255 255 / .22); }
+.views .arrow[aria-disabled='true'] { opacity: .35; }
+.hint { position: fixed; left: 50%; bottom: calc(max(18px, env(safe-area-inset-bottom)) + 74px); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; margin: 0; padding: 8px 14px; border-radius: 10px; background: rgb(20 18 16 / .62); text-align: center; pointer-events: none; }
+.veil { position: fixed; inset: 0; background: #0a0f1d; opacity: 0; pointer-events: none; transition: opacity .26s; }
+.veil.on { opacity: 1; }
 .back, .trouble a { display: inline-flex; align-items: center; text-decoration: none; }
 .back { top: max(18px, env(safe-area-inset-top)); left: max(18px, env(safe-area-inset-left)); z-index: 2; }
 .credits-link { top: max(18px, env(safe-area-inset-top)); right: max(18px, env(safe-area-inset-right)); }
@@ -28,4 +36,4 @@ button:focus-visible, a:focus-visible { outline: 2px solid #f7c892; outline-offs
 .credits li { padding: 9px 0; border-top: 1px solid rgb(255 255 255 / .12); overflow-wrap: anywhere; }
 .credits small { display: block; font-size: 14px; opacity: .85; }
 .credits a { color: #9ad8ff; }
-@media (max-width: 480px) { .views button { padding: 0 clamp(6px, 2.6vw, 11px); font-size: clamp(13px, 3.6vw, 14px); } .back, .credits-link { padding: 0 13px; font-size: 14px; } }
+@media (max-width: 480px) { .back, .credits-link { padding: 0 13px; font-size: 14px; } }

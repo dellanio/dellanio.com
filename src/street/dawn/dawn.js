@@ -9,7 +9,7 @@ import { advance, stage } from './timeline.js'
 // and what still moves (light, sky, camera) are CSS transitions, given a little
 // ahead: the browser carries on with them by itself.
 
-const FOV = 19, SPAN = 24 // the `margem` view in ../Street.jsx: height in degrees, or width on upright screens
+const FOV = 19, SPAN = 24 // `BANK` in ../Visitor.jsx: height in degrees, or width on upright screens
 const BANK = [-0.0629, -0.0748], MIRROR = -0.0704 // the river wall's top and foot, and where the water turns the picture over
 const PENS = 6
 const START = 0.86 // the camera begins this much further away

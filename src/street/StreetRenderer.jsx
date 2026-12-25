@@ -23,12 +23,19 @@ class StreetPipeline extends OfficePipeline {
   }
 }
 
+const frustum = new THREE.Frustum(), projection = new THREE.Matrix4()
+function sees(camera, box) {
+  camera.updateMatrixWorld()
+  return frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)).intersectsBox(box)
+}
+
 export function StreetRenderer({ tier, world }) {
   const pipeline = useMemo(() => new StreetPipeline(tier), [tier])
   const mirror = useMemo(() => new Mirror(MIRROR[tier], world.water, [world.sky, ...world.unmirrored]), [tier, world])
   useEffect(() => () => { pipeline.dispose(); mirror.dispose() }, [pipeline, mirror])
   const sun = useMemo(() => ({ direction: sunDirection, color: sunLight, intensity: 0 }), [])
   const time = useRef(0)
+  const river = useMemo(() => new THREE.Box3().setFromObject(world.water), [world])
 
   useFrame(({ gl, scene, camera }, delta) => {
     if (import.meta.env.DEV && window.__view) { // inspection camera: [position, target, fov]
@@ -53,7 +60,8 @@ export function StreetRenderer({ tier, world }) {
     const near = office.oOcclusionOn.value
     office.oOcclusionOn.value = 0
     office.oTaps.value.set(0, 4)
-    mirror.render(gl, scene, camera, pipeline.inner.x, pipeline.inner.y)
+    // facing the houses, the river is behind: nothing to mirror
+    if (sees(camera, river)) mirror.render(gl, scene, camera, pipeline.inner.x, pipeline.inner.y)
     office.oOcclusionOn.value = near
     office.oTaps.value.set(...(temporal ? [7, 11] : [0, 6])) // soft shadows are noisy: they need the frames averaged
     pipeline.render(gl, scene, camera, { delta: step, time: time.current, sun, sunLight: null, haze: null, lamp: null })
