@@ -80,7 +80,7 @@ Cada painel tem até 60 palavras por idioma. **Toda afirmação precisa de uma f
 
 **Que casa é qual.** A lista do tombamento para o trecho entre as ruas do Riachuelo e Princesa Isabel tem as mesmas 12 posições da cena: a construção nova da esquina, de 1996 (casa 1); os números 371, 379 e 387 (2 a 4); o 415, da Secretaria de Segurança Pública (5); 425, 439, 447, 457, 463 e 469 (6 a 11); e o prédio da esquina com a Princesa Isabel, antiga sede da Celpe (12).
 
-**Decisão do Dellanio, em aberto.** O prédio da Polícia Civil ligado à memória da ditadura é a **casa 5**, o palacete, e não a 12, como este documento dizia. Um trabalho de Jornalismo da UFPE (Lima e Bahé, 2025) diz que ali funcionou o Departamento de Ordem Política e Social. O painel B hoje conta só até a Secretaria de Segurança Pública.
+**Sem o DOPS [Dellanio, 25/12/2026].** O prédio da Polícia Civil ligado à memória da ditadura é a **casa 5**, o palacete, e não a 12, como este documento dizia. Um trabalho de Jornalismo da UFPE (Lima e Bahé, 2025) diz que ali funcionou o Departamento de Ordem Política e Social. O painel B conta só até a Secretaria de Segurança Pública: ele preferiu não tratar do tema.
 
 ## 5. Fora desta entrega
 

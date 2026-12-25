@@ -1,8 +1,66 @@
-import React from 'react'
+import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { CONTENT, LINKS, NAV, UI } from './content'
 import { useLang } from './i18n'
 import { useRadio, toggleRadio, setRadioVolume } from './radio'
 import { Icon } from './Icon'
+
+// Phones, upright or on their side: must match the narrow bar in styles.css.
+const narrow = matchMedia('(max-width: 640px), (max-height: 480px) and (max-width: 940px)')
+const onNarrow = (tell) => (narrow.addEventListener('change', tell), () => narrow.removeEventListener('change', tell))
+const useNarrow = () => useSyncExternalStore(onNarrow, () => narrow.matches)
+
+// The places of the room. On a phone the ones `under` another wait in a small
+// menu that opens upwards from it.
+function Nav({ items, selected, onSelect }) {
+  const small = useNarrow()
+  const [open, setOpen] = useState(null)
+  const bar = useRef()
+  useEffect(() => setOpen(null), [small, items, selected])
+  useEffect(() => {
+    if (!open) return
+    const away = (e) => { if (!bar.current.contains(e.target)) setOpen(null) }
+    const key = (e) => {
+      if (e.key !== 'Escape') return
+      e.stopPropagation() // closes the menu, not the panel behind it
+      setOpen(null)
+      bar.current.querySelector('[aria-expanded]').focus()
+    }
+    addEventListener('pointerdown', away, true)
+    addEventListener('keydown', key, true)
+    return () => {
+      removeEventListener('pointerdown', away, true)
+      removeEventListener('keydown', key, true)
+    }
+  }, [open])
+  const place = (item) => (
+    <button key={item.id} className={selected === item.id ? 'active' : ''} aria-pressed={selected === item.id} onClick={() => { setOpen(null); onSelect(selected === item.id ? null : item.id) }}>
+      <Icon name={item.id} />
+      {item.short ? <><span className="long">{item.label}</span><span className="short">{item.short}</span></> : item.label}
+    </button>
+  )
+  return (
+    <nav className="nav" ref={bar}>
+      {items.filter((item) => !small || !item.under).map((item) => {
+        const group = small ? [item, ...items.filter((other) => other.under === item.id)] : [item]
+        if (group.length === 1) return place(item)
+        return (
+          <div className="nav-group" key={item.id}>
+            {open === item.id && <div className="nav-menu" id={`nav-${item.id}`}>{group.map(place)}</div>}
+            <button
+              className={group.some((one) => one.id === selected) ? 'active' : ''}
+              aria-expanded={open === item.id}
+              aria-controls={`nav-${item.id}`}
+              onClick={() => setOpen(open === item.id ? null : item.id)}
+            >
+              <Icon name={item.id} />
+              <span className="nav-more">{item.label}<Icon name="down" /></span>
+            </button>
+          </div>
+        )
+      })}
+    </nav>
+  )
+}
 
 export function Hud({ mode, waiting, selected, onSelect, onToggle, onPrepareSwitch }) {
   // the pool table opens the game instead of a text panel
@@ -25,19 +83,7 @@ export function Hud({ mode, waiting, selected, onSelect, onToggle, onPrepareSwit
         <span className={mode === 'night' ? 'on' : ''}><Icon name="mug" />{ui.bar}</span>
       </button>
 
-      <nav className="nav">
-        {NAV[lang][mode].map((item) => (
-          <button
-            key={item.id}
-            className={selected === item.id ? 'active' : ''}
-            aria-pressed={selected === item.id}
-            onClick={() => onSelect(selected === item.id ? null : item.id)}
-          >
-            <Icon name={item.id} />
-            {item.short ? <><span className="long">{item.label}</span><span className="short">{item.short}</span></> : item.label}
-          </button>
-        ))}
-      </nav>
+      <Nav items={NAV[lang][mode]} selected={selected} onSelect={onSelect} />
 
       {panel && (
         <aside className="panel" key={`${selected}-${lang}`} aria-label={panel.title}>

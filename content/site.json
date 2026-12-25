@@ -392,7 +392,7 @@
       "day": [
         { "id": "curriculo", "label": "Currículo" },
         { "id": "portfolio", "label": "Portfólio" },
-        { "id": "sobre", "label": "Sobre" },
+        { "id": "sobre", "label": "Sobre", "under": "contato" },
         { "id": "templates", "label": "Templates" },
         { "id": "games", "label": "Games" },
         { "id": "contato", "label": "Contato" },
@@ -410,7 +410,7 @@
       "day": [
         { "id": "curriculo", "label": "Résumé" },
         { "id": "portfolio", "label": "Portfolio" },
-        { "id": "sobre", "label": "About" },
+        { "id": "sobre", "label": "About", "under": "contato" },
         { "id": "templates", "label": "Templates" },
         { "id": "games", "label": "Games" },
         { "id": "contato", "label": "Contact" },
