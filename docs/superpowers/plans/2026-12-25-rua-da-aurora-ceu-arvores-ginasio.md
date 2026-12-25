@@ -31,3 +31,9 @@ nuvem e as árvores que estão ainda com qualidade baixa."
 - O modelo é baixado só depois que a rua abriu, para não pesar na chegada.
 - Medido e modelado como as casas, a partir de fotos livres, e conferido por `bake/confere.py`.
 - **Sem fotos boas, não se modela:** a etapa para e o Dellanio decide. Nada de prédio inventado com o nome do ginásio.
+
+**Onde parou (25/12/2026):** só uma foto livre chegou, "2022-07-03 - Ginásio Pernambucano - Assembléia Legislativa de
+Pernambuco na Rua da Aurora, Recife (PE)", de LeonaardoG (CC BY-SA 4.0). Ela mostra a Assembleia, azul-clara e de cúpula, e
+a ponta sul do ginásio: parede vermelha, pilastras e molduras brancas, dois andares de janelas em arco com bandeira em leque
+e uma grega na platibanda. Faltam a entrada, o corpo central e a largura da fachada. O servidor da Wikimedia não aceita mais
+pedidos automáticos sem contato; as outras fotos precisam ser baixadas por uma pessoa, no navegador.
