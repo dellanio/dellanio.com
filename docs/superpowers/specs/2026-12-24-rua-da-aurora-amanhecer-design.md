@@ -1,7 +1,7 @@
 # Rua da Aurora: o amanhecer que esconde o carregamento
 
-Data: 25/12/2026. Situação: **transição escolhida pelo Dellanio em 25/12/2026** entre duas ideias mostradas em imagem. O
-item 1 da seção 7 (a transição sozinha) está liberado; os seguintes esperam o sim dele depois de vê-la em movimento.
+Data: 25/12/2026. Situação: **transição escolhida pelo Dellanio em 25/12/2026** entre duas ideias mostradas em imagem. Depois de
+vê-la em movimento, no mesmo dia, ele liberou o resto da seção 7: ligar na rua e na janela do escritório.
 
 Primeira parte da etapa 3 do [desenho da cena](2026-12-24-rua-da-aurora-design.md) (o passeio). Onde os dois
 discordarem, vale este. As marcas dizem de onde vem cada decisão: **[Dellanio]** foi pedido ou escolhido por ele;
