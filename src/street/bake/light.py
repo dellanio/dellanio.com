@@ -117,19 +117,16 @@ def relief(name, x0, x1, height, width=2048):
 TOP = 2.5  # brightest value the stored light can hold (stored as a square root)
 
 
-# The twelve houses were lit by an earlier sky, with more cloud before the sun: what is lit now must not stand out.
-MATCH = (0.64, 0.69, 0.82)
-
-
 def dawn():
-    """The sky the site loads as the world (the smaller copy is plenty here); under the horizon, a dim ground."""
-    source = bpy.data.images.load(str(HERE.parent / 'maps' / 'low' / 'sky.webp'))
+    """The sky as the world; under the horizon, a dim ground. It is not the one the site shows, but the earlier, cloudier one
+    the houses were lit by, kept here so that what is lit now matches them."""
+    source = bpy.data.images.load(str(HERE / 'light.webp'))
     w, h = source.size
     top = np.empty(w * h * 4, np.float32)
     source.pixels.foreach_get(top)
     top = top.reshape(h, w, 4)
     e2 = np.clip(top[..., :3], 0, 0.99) ** 2  # eight bits, squeezed by maps.py
-    top[..., :3] = 0.6 * e2 / (1 - e2) * MATCH
+    top[..., :3] = 0.6 * e2 / (1 - e2)
     low = np.repeat(top[1:4].mean((0, 1), keepdims=True) * 0.25, h, 0).repeat(w, 1)
     image = bpy.data.images.new('dawn', w, h * 2, float_buffer=True)
     image.pixels.foreach_set(np.vstack([low, top]).astype(np.float32).ravel())
