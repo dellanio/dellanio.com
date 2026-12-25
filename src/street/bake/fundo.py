@@ -25,7 +25,7 @@ LOWER = {26: 19.5, 27: 19.5}  # photo 201 looks right over these two, which the 
 COLOURS = {
     'tower_claro': '#C9C4B8', 'tower_escuro': '#4F4A44', 'tower_ar': '#A9A69C',
     # behind the row
-    'tower_laje': '#BDB49C', 'tower_laje_alto': '#A39F95', 'tower_faixas': '#5E4F3F', 'tower_faixas_lado': '#B4AFBD', 'tower_torre': '#B0956B', 'tower_torre_lado': '#BCA274',
+    'tower_laje': '#BDB49C', 'tower_laje_alto': '#A39F95', 'tower_faixas': '#3B3027', 'tower_faixas_lado': '#938E9F', 'tower_torre': '#B0956B', 'tower_torre_lado': '#BCA274',
     'tower_varanda': '#3C5548', 'tower_guarda': '#CFCCC2', 'tower_meio': '#D2A58F', 'tower_meio_lado': '#B08A60', 'tower_amarelo': '#CBBB93', 'tower_amarelo_lado': '#8E8674', 'tower_laranja': '#C39A5C',
     # around the school
     'tower_caete': '#7F7A70', 'tower_caete_fita': '#6F6B63', 'tower_rosa_cinza': '#77777A', 'tower_rosa': '#8E4A50', 'tower_rosa_liso': '#8E4C52', 'tower_rosa_lado': '#7E7E80', 'tower_rosa_topo': '#7E7E80',
@@ -72,12 +72,12 @@ def laje():
     k.block('tower_laje', (-15, 0, -deep), (0, top, 0), skip='y- z- x-', cell=6)
     for i in range(9):
         s = 3.15 + 6.07 * i
-        k.block('tower_claro', (0, 0, -s - 0.55), (0.38, top + 0.12, -s + 0.55), skip='x- y-', cell=9)
-        k.block('tower_claro', (0, 0, -s - 3.2), (0.2, top, -s - 2.87), skip='x- y- y+', cell=9)
+        k.block('tower_claro', (0, 0, -s - 0.55), (0.22, top + 0.12, -s + 0.55), skip='x- y-', cell=9)
+        k.block('tower_claro', (0, 0, -s - 3.2), (0.09, top, -s - 2.87), skip='x- y- y+', cell=9)
         if s + 5.5 < deep:
             k.block('tower_laje_alto', (0, 33.25, -s - 5.5), (0.06, top - 0.15, -s - 0.57), skip='x-', cell=9)
     pick = np.random.default_rng(4)
-    air(k, [(-(3.15 + 6.07 * i) + float(pick.choice([-1.2, 1.2])) * 0.4, 31.0 - 2.85 * j, 0.36) for i in range(8) for j in range(6) if pick.random() < 0.45], 'x')
+    air(k, [(-(3.15 + 6.07 * i) + float(pick.choice([-1.2, 1.2])) * 0.4, 31.0 - 2.85 * j, 0.2) for i in range(8) for j in range(6) if pick.random() < 0.45], 'x')
     return turned(k, 0.136, (-81, 0, -76))
 
 
@@ -88,7 +88,7 @@ def faixas():
     k.grid('tower_faixas_lado', np.array([[(-72.8, y, q) for y in np.linspace(0, top, 9)] for q in np.linspace(z, back, 7)]))
     k.block('tower_claro', (-86.4, top - 2.1, z - 0.3), (-72.8, top, z + 0.06), skip='', cell=6)
     for q in np.linspace(z - 0.3, back + 0.3, 13):
-        k.block('tower_claro', (-72.8, 0, q - 0.2), (-72.2, top - 1.6, q + 0.2), skip='x- y-', cell=16)
+        k.block('tower_claro', (-72.8, 0, q - 0.17), (-72.62, top - 1.6, q + 0.17), skip='x- y-', cell=16)
     k.block('tower_escuro', (-79.6, top, -186), (-76.2, top + 1.7, -182), skip='y- z-', cell=9)
     return k
 
@@ -149,7 +149,7 @@ ROW_WINDOWS = {
     # along z: a pilaster stands every 6.07 m of a wall turned by 8 degrees
     'tower_laje': openings(-76 + 2.92 * 0.991, 0.05, 6.07 * 0.991, 2.85, [(1.33, 2.53, 2.65, 2.85), (3.53, 4.73, 2.65, 2.85), (1.33, 2.53, 0.0, 1.4), (3.53, 4.73, 0.0, 1.4)], 35.6, deep=0.2, stained=0.7, sash=0.6, curtains=0.3, frames=0.35),
     'tower_faixas': blind(44.8, 1.6),
-    'tower_faixas_lado': openings(-179.3, 1.65, 36.9 / 12, 3.08, [(0.42, 2.66, 0.7, 2.2)], 46.9, deep=0.15, over=0.5, stained=0.5, sash=0.75, curtains=0.4, boxes=0.18, frames=0.5),
+    'tower_faixas_lado': openings(-179.3, 1.65, 36.9 / 12, 3.08, [(0.42, 2.66, 0.7, 2.2)], 46.9, deep=0.08, over=0.3, stained=0.5, sash=0.75, curtains=0.4, boxes=0.18, frames=0.5),
     'tower_torre': openings(-92.0, 2.8 - 0.9, 24.9, 2.83, [(1.3, 3.1, 0.9, 2.3), (3.55, 5.5, 0.9, 2.3), (15.5, 17.1, 0.9, 2.3), (17.75, 20.3, 0.9, 2.3), (21.2, 22.9, 0.9, 2.3)], 71.1, deep=0.18, stained=0.45, sash=0.85, curtains=0.5, boxes=0.06, frames=0.75),
     'tower_torre_lado': openings(-240.0, 1.9, 12.0, 2.83, [(5.4, 6.3, 1.2, 2.1)], 71.1, deep=0.18, stained=0.45, sash=0.9),
     'tower_varanda': openings(-92.0 + 6.9, 2.0, 3.4, 2.83, [(0.35, 3.0, 0.05, 2.25)], 71.1, deep=0.1, over=1.5, stained=0.3, sash=0.9, curtains=0.55, frames=0.7),

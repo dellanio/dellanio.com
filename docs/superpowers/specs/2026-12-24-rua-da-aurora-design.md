@@ -90,7 +90,7 @@ Cada painel tem até 60 palavras por idioma. **Toda afirmação precisa de uma f
 - Entrada pelo boteco: à noite a janela não existe na cena.
 - Trocar a imagem da janela do escritório.
 
-Edifícios altos ao fundo, a outra margem e as pontes aparecem só como volumes simples, à distância. A cabeceira da Ponte Princesa Isabel, mais próxima, ganha também guarda-corpo e postes.
+Edifícios altos ao fundo, a outra margem e as pontes aparecem só como volumes simples, à distância. **Mudou em 25/12/2026 [Dellanio]:** dez prédios que as fotos mostram foram modelados (ver `2026-12-25-rua-da-aurora-predios-do-fundo-design.md`). A cabeceira da Ponte Princesa Isabel, mais próxima, ganha também guarda-corpo e postes.
 
 ## 6. Caminhos considerados
 

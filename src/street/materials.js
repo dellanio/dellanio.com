@@ -15,8 +15,8 @@ const WOOD = { map: 'wood', tile: [0.8, 0.8, 0, 0], base: GREY, depth: 0.45, rou
 const STONE = { map: 'concrete', tile: [2, 2, 0, 0], base: '#9A9083', depth: 1, roughness: 1 }
 const plain = (roughness, more) => ({ roughness, ...more })
 // A building seen from afar (shading.js, STREET_TOWER): the piece its wall repeats, in metres, the windows in that piece,
-// and how they are: see there. `at` is where the first piece starts, `top` the height of the roof.
-const tower = (cell, holes, { at = [0, 0], deep = [0.22, 0.3, 0.8], sash = [0.7, 0.35, 0.3, 0.6], top = 30, ...more } = {}) => plain(0.88, { tower: { cell: [...cell, ...at], holes, deep, sash, top }, ...more })
+// and how they are: see there. `at` is where the first piece starts, `top` the height of the roof, if known.
+const tower = (cell, holes, { at = [0, 0], deep = [0.22, 0.3, 0.8], sash = [0.7, 0.35, 0.3, 0.6], top = 200, ...more } = {}) => plain(0.88, { tower: { cell: [...cell, ...at], holes, deep, sash, top }, ...more })
 
 const PARTS = {
   wall: { ...STUCCO, wall: true, age: 0.62 },

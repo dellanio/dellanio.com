@@ -182,6 +182,7 @@ chunk.envmap_physical_pars_fragment += /* glsl */ `
       for (int i = 0; i < 6; i++) {
         if (i >= sMany) break;
         vec4 o = sHoles[i];
+        if (id.y * sCell.y + sCell.w + o.w > sDeep.w) break; // the roof would cut it
         float here = within(f.x, o.x, o.y, px.x) * within(f.y, o.z, o.w, px.y);
         if (here > hole) { hole = here; h = o; which = float(i); }
         // what runs down from the sill, and the sill itself

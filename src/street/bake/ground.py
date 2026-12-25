@@ -169,6 +169,7 @@ def vizinhas():
             continue
         h = LOWER.get(i, h)
         k.block(paint, (x0, 0, z0), (x1, h, z1), skip='y-' + (' z+' if far else ' z-'), cell=9)
+        k.block('tower_claro', (x0 - 0.06, h - 0.75, z0 - 0.06), (x1 + 0.06, h + 0.12, z1 + 0.06), skip='y- y+' + (' z+' if far else ' z-'), cell=30)  # a parapet, over the last windows
         if h > 20:  # what stands on the roof: lift house, and a water tank on it or beside it
             a, b = x0 + (x1 - x0) * tops.uniform(0.35, 0.65), (z0 + z1) / 2
             w, t = tops.uniform(1.8, 3.2), tops.uniform(2.2, 3.4)
