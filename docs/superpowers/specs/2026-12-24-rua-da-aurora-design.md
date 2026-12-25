@@ -40,7 +40,7 @@ A largura e o ponto mais alto vêm da base "Edificações 3D" da Prefeitura (lev
 | 9 | 9,7 | 13,0 | 11 | rosa `#C1A9AC`, quatro vãos, telha à vista |
 | 10 | 8,1 | 18,4 | 15 | amarela `#D2BE6A`, três andares, telha à vista |
 | 11 | 7,7 | 20,3 | 15 | menta `#C3D8B8`, três andares, telha à vista |
-| 12 | 25,3 | 17,4 | 17,4 | azul-acinzentada `#A6BCC2`, linhas retas, quina arredondada (Polícia Civil) |
+| 12 | 25,3 | 17,4 | 17,4 | azul-acinzentada `#A6BCC2`, linhas retas, quina arredondada |
 
 A fileira tem cerca de 143 m, com as casas coladas umas nas outras. Das fachadas à margem são de 20 a 27 m, com a rua e a beira do rio.
 
@@ -69,16 +69,18 @@ Os quatro cristais ficam na calçada do rio.
 
 ## 4. Os painéis
 
-Cada painel tem até 60 palavras por idioma. **Toda afirmação precisa de uma fonte confiável lida por inteiro (jornal, universidade ou órgão público), anotada junto do texto; só a Wikipédia não basta, e sem fonte não entra.** Se um painel ficar sem fonte, a cena sai sem ele, com no mínimo três. O Dellanio aprova os textos antes da publicação.
+Cada painel tem até 60 palavras por idioma. **Toda afirmação precisa de uma fonte confiável lida por inteiro (jornal, universidade ou órgão público), anotada junto do texto; só a Wikipédia não basta, e sem fonte não entra.** O Dellanio aprova os textos antes da publicação. Os textos e as fontes ficam em `content/rua.json`; o que segue é o que a pesquisa de 25/12/2026 mostrou.
 
-| Ponto | Assunto | O que já foi encontrado | Fonte |
-|---|---|---|---|
-| A | O nome da rua | aberta em 1806 sobre terreno aterrado; o nome vem das casas voltadas para o nascente | só a [Wikipédia](https://pt.wikipedia.org/wiki/Rua_da_Aurora); uma segunda busca não confirmou |
-| B | O casario | construído em épocas diferentes; cartão-postal da cidade | [tese da UFPE](https://repositorio.ufpe.br/jspui/bitstream/123456789/62140/1/TCC%20D%c3%89BORA%20CAROLINE%20ANUNCIA%c3%87%c3%83O%20DA%20SILVA.pdf), vista só em resumo. O **tombamento das casas não foi confirmado** e fica fora até haver fonte |
-| C | O Ginásio Pernambucano, uns 300 m adiante na mesma rua | fundado em 1825, na Rua da Aurora desde 1866; lá estudaram Clarice Lispector e Ariano Suassuna | resumos do [Diario de Pernambuco](https://www.diariodepernambuco.com.br/noticia/vidaurbana/2025/03/ginasio-pernambucano-caminha-para-bicentenario-como-referencia-em-pe.html) e de outros jornais; falta ler inteiro |
-| D | O rio e as pontes | a Ponte Duarte Coelho atual é dos anos 1940 e recebe o Galo da Madrugada | resumo do [Diario de Pernambuco](https://www.diariodepernambuco.com.br/noticia/vidaurbana/2024/12/alem-do-concreto-historias-das-pontes-que-moldaram-o-recife.html); o ano de 1943 só aparece na Wikipédia |
+| Ponto | Assunto | O que as fontes dizem |
+|---|---|---|
+| A | O nome | A rua é voltada para o leste e a primeira a receber o sol (Lúcia Gaspar, da Fundação Joaquim Nabuco, na revista Algomais). O terreno alagado foi aforado em **1820**, e não em 1806: a dissertação de Milena Silva (UFPE, 2020) mostra que a data de 1806, repetida até no processo de tombamento, não bate com a planta de 1821, em que a rua ainda não existe |
+| B | O palacete, **casa 5** | Presente dos comerciantes ao futuro Conde da Boa Vista, que morou nele de 1843 a 1870; depois, Senado do Estado e Secretaria de Segurança Pública. O trecho é tombado pelo estado desde 1985 (decreto 10.714) (Silva, 2020) |
+| C | O Ginásio Pernambucano | Fundado em 1825, na rua desde 1866, tombado pelo Iphan em 1984; estudaram nele Clarice Lispector, Ariano Suassuna e Celso Furtado (Diario de Pernambuco, 10/03/2025; Silva, 2020) |
+| D | A ponte ao lado | A primeira, de ferro, é da década de 1860 (as fontes divergem entre 1863 e 1864) e levava água encanada. Chamava-se Santa Isabel; "Princesa Isabel" aparece nos jornais a partir de 1930. A atual é da década de 1940 (Diario de Pernambuco, 31/12/2024) |
 
-A sede da Polícia Civil (casa 12) está ligada à memória da ditadura, segundo um trabalho da UFPE. O prédio aparece na cena, mas **sem painel**, por ser um tema que o Dellanio precisa escolher abordar. **[proposta]**
+**Que casa é qual.** A lista do tombamento para o trecho entre as ruas do Riachuelo e Princesa Isabel tem as mesmas 12 posições da cena: a construção nova da esquina, de 1996 (casa 1); os números 371, 379 e 387 (2 a 4); o 415, da Secretaria de Segurança Pública (5); 425, 439, 447, 457, 463 e 469 (6 a 11); e o prédio da esquina com a Princesa Isabel, antiga sede da Celpe (12).
+
+**Decisão do Dellanio, em aberto.** O prédio da Polícia Civil ligado à memória da ditadura é a **casa 5**, o palacete, e não a 12, como este documento dizia. Um trabalho de Jornalismo da UFPE (Lima e Bahé, 2025) diz que ali funcionou o Departamento de Ordem Política e Social. O painel B hoje conta só até a Secretaria de Segurança Pública.
 
 ## 5. Fora desta entrega
 

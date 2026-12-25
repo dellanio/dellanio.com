@@ -27,7 +27,7 @@ $('trouble-back').textContent = words.back
 $('trouble-text').textContent = words.text
 $('again').textContent = words.again
 for (const a of [back, $('trouble-back')]) a.addEventListener('click', (e) => { e.preventDefault(); goToOffice() })
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) goToOffice() })
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open], .panel')) goToOffice() })
 
 function explain(message, retry = true) {
   $('trouble-why').textContent = message
@@ -84,7 +84,7 @@ async function arrive() {
       import('./main.jsx'),
     ])
     mount($('root'), {
-      files, tier, words, start: params.get('vista'),
+      files, tier, lang: getLang(), words, start: params.get('vista'),
       onStep: (share) => { steps = share; tell() },
       onReady: async () => {
         await dawn.finish()

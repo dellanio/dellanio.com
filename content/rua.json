@@ -1,0 +1,91 @@
+{
+  "title": { "pt": "Rua da Aurora", "en": "Aurora Street" },
+  "sources": {
+    "gaspar": {
+      "href": "https://algomais.com/6-registros-da-rua-da-aurora-de-antigamente/",
+      "pt": "Revista Algomais, 2017, com Lúcia Gaspar, da Fundação Joaquim Nabuco",
+      "en": "Algomais magazine, 2017, with Lúcia Gaspar of the Joaquim Nabuco Foundation"
+    },
+    "silva": {
+      "href": "https://repositorio.ufpe.br/bitstream/123456789/38978/1/DISSERTA%c3%87%c3%83O%20Milena%20Torres%20de%20Melo%20Silva.pdf",
+      "pt": "Milena Silva, dissertação de mestrado, UFPE, 2020",
+      "en": "Milena Silva, master's thesis, Federal University of Pernambuco, 2020"
+    },
+    "pontes": {
+      "href": "https://www.diariodepernambuco.com.br/noticia/vidaurbana/2024/12/alem-do-concreto-historias-das-pontes-que-moldaram-o-recife.html",
+      "pt": "Diario de Pernambuco, 31/12/2024, com o historiador George Cabral, da UFPE",
+      "en": "Diario de Pernambuco, 31 Dec 2024, with the historian George Cabral"
+    },
+    "ginasio": {
+      "href": "https://www.diariodepernambuco.com.br/noticia/vidaurbana/2025/03/ginasio-pernambucano-caminha-para-bicentenario-como-referencia-em-pe.html",
+      "pt": "Diario de Pernambuco, 10/03/2025",
+      "en": "Diario de Pernambuco, 10 Mar 2025"
+    }
+  },
+  "panels": [
+    {
+      "id": "nome",
+      "sources": ["gaspar", "silva"],
+      "pt": {
+        "label": "O nome",
+        "kicker": "O nome da rua",
+        "title": "A primeira a ver o sol",
+        "body": "Virada para o leste, a rua é a primeira a receber os raios do sol: daí o nome. Em 1820, isto era mangue e terreno alagado, que ficou conhecido como Pântano do Casimiro. A rua foi ganha do Capibaribe, um aterro depois do outro, e só parou de avançar na década de 1940."
+      },
+      "en": {
+        "label": "The name",
+        "kicker": "The street's name",
+        "title": "First to see the sun",
+        "body": "Facing east, the street is the first to catch the sun's rays, hence its name: Aurora means dawn. In 1820 this was mangrove and flooded land, later known as Casimiro's Swamp. The street was won from the Capibaribe river, one landfill after another, and only stopped advancing in the 1940s."
+      }
+    },
+    {
+      "id": "palacete",
+      "sources": ["silva"],
+      "pt": {
+        "label": "O palacete",
+        "kicker": "O casario",
+        "title": "O presente dos comerciantes",
+        "body": "O palacete de frontão triangular foi um presente dos comerciantes da província a Francisco do Rego Barros, depois Conde da Boa Vista, que morou aqui de 1843 a 1870. Mais tarde foi sede do Senado do Estado e da Secretaria de Segurança Pública. Desde 1985, este trecho da rua é tombado por Pernambuco."
+      },
+      "en": {
+        "label": "The palace",
+        "kicker": "The houses",
+        "title": "A gift from the merchants",
+        "body": "The small palace with the triangular pediment was a gift from the province's merchants to Francisco do Rego Barros, later Count of Boa Vista, who lived here from 1843 to 1870. It went on to house the State Senate and the Public Security Department. Pernambuco has protected this stretch of the street since 1985."
+      }
+    },
+    {
+      "id": "ponte",
+      "sources": ["pontes", "silva"],
+      "pt": {
+        "label": "A ponte",
+        "kicker": "O rio e as pontes",
+        "title": "A ponte de dois nomes",
+        "body": "A primeira ponte daqui, de ferro, é da década de 1860 e também levava água encanada para o outro lado do rio. Chamava-se Santa Isabel. O nome Princesa Isabel só aparece nos jornais a partir de 1930. A ponte atual, de concreto, é da década de 1940. O Recife tem mais de 50."
+      },
+      "en": {
+        "label": "The bridge",
+        "kicker": "The river and its bridges",
+        "title": "A bridge with two names",
+        "body": "The first bridge here, made of iron in the 1860s, also carried piped water across the river. It was called Santa Isabel. The name Princesa Isabel only appears in the newspapers from 1930 on. Today's concrete bridge dates from the 1940s. Recife has more than 50."
+      }
+    },
+    {
+      "id": "ginasio",
+      "sources": ["ginasio", "silva"],
+      "pt": {
+        "label": "O ginásio",
+        "kicker": "Mais adiante, nesta rua",
+        "title": "O Ginásio Pernambucano",
+        "body": "Seguindo por esta calçada, chega-se ao Ginásio Pernambucano, fundado em 1825 e instalado na Rua da Aurora desde 1866. Clarice Lispector, Ariano Suassuna e Celso Furtado estudaram nele. É tombado pelo Iphan desde 1984 e continua sendo escola."
+      },
+      "en": {
+        "label": "The school",
+        "kicker": "Further up this street",
+        "title": "Ginásio Pernambucano",
+        "body": "Keep walking and you reach the Ginásio Pernambucano, a school founded in 1825 and on this street since 1866. The writers Clarice Lispector and Ariano Suassuna and the economist Celso Furtado studied there. It has been a national heritage site since 1984, and it is still a school."
+      }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 // node --test src/street/walk.test.js
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { LINE, SPEED, crossing, heading, stride } from './walk.js'
+import { LINE, SPEED, approach, crossing, heading, stride } from './walk.js'
 
 const deg = (d) => d * Math.PI / 180
 const FRAME = 1 / 60
@@ -43,6 +43,17 @@ test('the line ends without a tremble, and tells so', () => {
 test('the wheel moves by what it rolled, a long frame does not throw one far', () => {
   assert.ok(Math.abs(go({ x: 0, v: 0, roll: 2 }, 0, 3).x - 2) < 0.01)
   assert.ok(stride({ x: 0, v: SPEED, roll: 0 }, 1, 30).x <= SPEED * 0.1 + 1e-9)
+})
+
+test('being taken somewhere ends exactly there, without passing it', () => {
+  let x = LINE.from, frames = 0
+  for (; x !== LINE.to; frames++) {
+    const next = approach(x, LINE.to, FRAME)
+    assert.ok(next > x && next <= LINE.to)
+    x = next
+  }
+  assert.ok(frames * FRAME < 14, `${frames * FRAME} s from end to end`)
+  assert.ok(approach(0, 100, 30) <= 1.4 + 1e-9)
 })
 
 test('the river is crossed from one place to the other, without going back or getting wet', () => {

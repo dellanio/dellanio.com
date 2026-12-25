@@ -4,6 +4,9 @@
 // with matching .md mirrors, Person/WebSite structured data, robots.txt,
 // sitemap.xml, 404.html and llms.txt. All content comes from content/site.json.
 import { createServer } from 'vite'
+import rua from './content/rua.json'
+import { CITY, PHOTOS } from './src/street/credits.js'
+import { WORDS } from './src/street/words.js'
 
 const SECTIONS = ['curriculo', 'sobre', 'portfolio', 'templates', 'games', 'cardapio', 'tv', 'contato']
 
@@ -51,6 +54,19 @@ const sectionHtml = (id, section) =>
 const sectionMd = (section, site) =>
   `## ${section.title}\n\n${section.body.map((b, i) => blockMd(b, section.body[i + 1], site)).join('\n\n')}`
 
+// The street's four stories, where they come from, and who took the photographs
+// it was modelled on. The office's page carries this too: the list of names,
+// the same in both languages, stands only once.
+function streetHtml(lang) {
+  const w = WORDS[lang], link = (href, text) => `<a href="${esc(href)}">${esc(text)}</a>`, pt = lang === 'pt'
+  const from = Object.keys(rua.sources), [before, data, by, terms] = w.city
+  const stories = rua.panels.map((p) => `<h3>${esc(p[lang].title)}</h3><p>${esc(p[lang].body)} [${p.sources.map((s) => from.indexOf(s) + 1).join(', ')}]</p>`)
+  const sources = from.map((s, i) => `<br>[${i + 1}] ${pt ? link(rua.sources[s].href, rua.sources[s].pt) : esc(rua.sources[s].en)}`)
+  return `<section id="rua${pt ? '' : '-en'}"><h2>${esc(rua.title[lang])}</h2>${stories.join('')}<p>${esc(w.sources)}${sources.join('')}</p><h3>${esc(w.credits)}</h3><p>${esc(w.photos)}</p>`
+    + (pt ? `<ul>${PHOTOS.map((p) => `<li>${link(p.href, p.title)}, ${esc(p.author)}, ${link(p.terms, p.licence)}</li>`).join('')}</ul>` : '')
+    + `<p>${esc(before)} ${pt ? link(CITY.data, data) : esc(data)} ${esc(by)} ${pt ? link(CITY.terms, terms) : esc(terms)}.</p></section>`
+}
+
 function mainHtml({ SITE_DATA, resolveSection }) {
   const S = SITE_DATA
   const pt = SECTIONS.filter((id) => id !== 'curriculo').map((id) => sectionHtml(id, resolveSection(id, 'pt', { allProjects: true })))
@@ -58,8 +74,8 @@ function mainHtml({ SITE_DATA, resolveSection }) {
   const intro = (p) => p.body.map((b, i) => blockHtml(b, p.body[i + 1])).join('')
   return `<main id="texto" class="text-view" aria-label="Versão completa em texto">
 <div class="text-view-bar"><a class="text-view-back" href="#">← Voltar à cena 3D</a><nav class="text-view-nav" aria-label="Páginas"><a href="/cv">Currículo</a><a href="/portfolio">Portfólio</a><a href="/servicos">Serviços</a><a href="/contato">Contato</a><a href="/llms.txt">llms.txt</a></nav></div>
-<article lang="pt-BR"><h1>${esc(S.person.name)}</h1><p>${esc(S.summary.pt)}</p>${intro(resolveSection('curriculo', 'pt'))}${pt.join('')}</article>
-<article lang="en"><h2>${esc(S.person.name)} (English)</h2><p>${esc(S.summary.en)}</p>${intro(resolveSection('curriculo', 'en'))}${en.join('')}</article>
+<article lang="pt-BR"><h1>${esc(S.person.name)}</h1><p>${esc(S.summary.pt)}</p>${intro(resolveSection('curriculo', 'pt'))}${pt.join('')}${streetHtml('pt')}</article>
+<article lang="en"><h2>${esc(S.person.name)} (English)</h2><p>${esc(S.summary.en)}</p>${intro(resolveSection('curriculo', 'en'))}${en.join('')}${streetHtml('en')}</article>
 </main>`
 }
 

@@ -12,6 +12,8 @@ import { sunDirection, sunLight } from './shading'
 import { StreetRenderer } from './StreetRenderer'
 import { Visitor } from './Visitor'
 import { Credits } from './Credits'
+import { Crystals, Panel, buildCrystals } from './Stops'
+import rua from '../../content/rua.json'
 import { freeOnLeave } from '../street-link'
 
 const SHADOW = { x: 74, y: 21, near: 1, far: 260 } // half width and height of the sun's view, and its depth
@@ -31,11 +33,12 @@ function build(assets, tier, gl) {
   sun.shadow.bias = -0.00006
   sun.shadow.normalBias = 0.035
   office.oSunSoft.value.set(0.0105, 2 * SHADOW.x, 2 * SHADOW.y, SHADOW.far - SHADOW.near)
-  root.add(plants.group, water, sky, sun, sun.target)
-  return { root, water, sky, unmirrored: plants.unmirrored, environment: buildEnvironment(gl, assets) }
+  const crystals = buildCrystals()
+  root.add(plants.group, water, sky, crystals, sun, sun.target)
+  return { root, water, sky, crystals, unmirrored: [...plants.unmirrored, crystals], environment: buildEnvironment(gl, assets) }
 }
 
-function World({ files, tier, onStep, onReady, onError }) {
+function World({ files, tier, onStep, onReady, onError, ...stops }) {
   const { gl, scene, camera } = useThree()
   const [world, setWorld] = useState(null)
   useEffect(() => {
@@ -51,7 +54,7 @@ function World({ files, tier, onStep, onReady, onError }) {
     })().catch((e) => gone || onError(e))
     return () => { gone = true }
   }, [gl, scene, camera, files, tier, onStep, onReady, onError])
-  return world ? <StreetRenderer tier={tier} world={world} /> : <Wait />
+  return world ? <><Crystals group={world.crystals} {...stops} /><StreetRenderer tier={tier} world={world} /></> : <Wait />
 }
 
 // Keeps the canvas from drawing by itself while the scene is prepared.
@@ -79,20 +82,39 @@ function Arrow({ sign, label, visit, end }) {
 
 // `onReady` hears that the scene can be seen, and answers when the drawing that
 // covers it is gone; only then come the buttons.
-export function Street({ files, tier, words, start, onStep, onReady, onError }) {
+export function Street({ files, tier, lang, words, start, onStep, onReady, onError }) {
   const [open, setOpen] = useState(false)
   const [place, setPlace] = useState(start === 'calcada' ? 'street' : 'bank')
   const [end, setEnd] = useState(0) // of the line
   const [walked, setWalked] = useState(false)
+  const [story, setStory] = useState(null) // the panel that is open
+  const tags = useRef([])
   const visit = useRef(null), veil = useRef(null)
   const first = useRef(place).current
   const show = useMemo(() => () => onReady().then(() => setOpen(true)), [onReady])
-  const walk = useMemo(() => () => setWalked(true), [])
+  const walk = useMemo(() => () => { setWalked(true); setStory(null) }, [])
+  const settlePlace = useMemo(() => (to) => { setPlace(to); setStory(null) }, [])
   const fade = useMemo(() => (then) => {
     veil.current.classList.add('on')
     setTimeout(() => { then(); requestAnimationFrame(() => requestAnimationFrame(() => veil.current?.classList.remove('on'))) }, 280)
   }, [])
   const cross = () => visit.current?.cross()
+  const close = () => {
+    visit.current?.closed(story)
+    setStory(null)
+  }
+  const tell = (id) => {
+    if (story === id) return close()
+    setWalked(true)
+    setStory(id)
+    visit.current?.go(id)
+  }
+  useEffect(() => {
+    if (!story) return
+    const key = (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) close() }
+    addEventListener('keydown', key)
+    return () => removeEventListener('keydown', key)
+  }, [story])
   return (
     <>
       <Canvas
@@ -105,23 +127,32 @@ export function Street({ files, tier, words, start, onStep, onReady, onError }) 
           gl.domElement.addEventListener('webglcontextlost', () => document.hidden || onError(new Error('the graphics card dropped the scene')))
         }}
       >
-        <Visitor visit={visit} start={first} onPlace={setPlace} onEnd={setEnd} onWalk={walk} fade={fade} />
-        <World files={files} tier={tier} onStep={onStep} onReady={show} onError={onError} />
+        <Visitor visit={visit} start={first} onPlace={settlePlace} onEnd={setEnd} onWalk={walk} fade={fade} />
+        <World files={files} tier={tier} onStep={onStep} onReady={show} onError={onError} tags={tags} shown={open && place === 'street'} open={story} />
       </Canvas>
       <div className="veil" ref={veil} />
       {open && (
         <>
+          {place === 'street' && rua.panels.map((p, i) => (
+            <button key={p.id} type="button" className="tag" ref={(el) => { tags.current[i] = el }} style={{ visibility: 'hidden' }} aria-hidden={story === p.id} onClick={() => tell(p.id)}>
+              <span>{p[lang].label}</span>
+            </button>
+          ))}
           {place === 'street' && !walked && <p className="hint">{words.hint}</p>}
           <nav className="views" data-place={place} aria-label={words.move}>
             {place === 'bank' && <button type="button" className="go" onClick={cross}>{words.cross}</button>}
             {place === 'street' && (
               <>
                 <Arrow sign={-1} label={words.left} visit={visit} end={end === -1} />
-                <button type="button" onClick={cross}>{words.across}</button>
+                <div className="stories">
+                  {rua.panels.map((p) => <button key={p.id} type="button" aria-pressed={story === p.id} onClick={() => tell(p.id)}>{p[lang].label}</button>)}
+                </div>
                 <Arrow sign={1} label={words.right} visit={visit} end={end === 1} />
               </>
             )}
           </nav>
+          {place === 'street' && <button type="button" className="across" onClick={cross}>{words.across}</button>}
+          {story && <Panel story={rua.panels.find((p) => p.id === story)} sources={rua.sources} lang={lang} words={words} onClose={close} />}
           <Credits words={words} />
         </>
       )}

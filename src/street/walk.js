@@ -26,6 +26,13 @@ export function stride({ x, v, roll }, push, dt) {
   return end && (v * end > 0 || part * end > 0) ? { x: to, v: 0, roll: 0, end } : { x: to, v, roll: roll - part, end }
 }
 
+// One frame of being taken to `goal`: brisk, but slowing down in time.
+export function approach(x, goal, dt) {
+  dt = Math.min(dt, 0.1)
+  const far = goal - x, step = Math.max(-14 * dt, Math.min(14 * dt, far * (1 - Math.exp(-dt * 2.4))))
+  return Math.abs(far) < 0.02 ? goal : x + step
+}
+
 // Over the river, `t` from 0 to 1. A place is where one stands, how wide one
 // sees (`slope`, the tangent of half the view's height) and where one looks.
 // The houses grow evenly: the view opens only on the last metres, and the horizon

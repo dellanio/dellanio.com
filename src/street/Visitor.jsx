@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
-import { LINE, SPEED, crossing, heading, stride } from './walk'
+import { LINE, SPEED, approach, crossing, heading, stride } from './walk'
+import { STOPS, aim } from './stops'
 
 // Where the visitor stands: on the other bank, where the drawing of the row ends,
 // or on the line along the street. The view is `fov` degrees high; upright
@@ -19,8 +20,10 @@ const slopeOf = ({ fov, span }, aspect) => {
 }
 const pitchOf = (p, aspect) => p.pitch ?? Math.atan(p.horizon * slopeOf(p, aspect))
 const busy = () => !!document.querySelector('dialog[open]')
+const near = (angle, to) => angle + ((to - angle) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI // the same direction, the short way round
 
-// `visit` is handed the ways to move: hold(sign, on), step(sign), cross().
+// `visit` is handed the ways to move: hold(...), roll(...), cross(), go(id)
+// to one of the stories and closed(id) once its panel is.
 // `onPlace` hears 'bank', 'river' or 'street'; `onEnd` which end of the line one
 // is at; `onWalk` that one has moved; `fade(then)` darkens the screen for a moment.
 export function Visitor({ visit, start, onPlace, onEnd, onWalk, fade }) {
@@ -34,6 +37,7 @@ export function Visitor({ visit, start, onPlace, onEnd, onWalk, fade }) {
   }
   s.current.wantPitch ??= s.current.pitch
   s.current.aspect = aspect
+  s.current.size = size
 
   const moves = useMemo(() => {
     const me = s.current
@@ -42,6 +46,7 @@ export function Visitor({ visit, start, onPlace, onEnd, onWalk, fade }) {
       const pitch = pitchOf(at, me.aspect)
       Object.assign(me, { place, turn: 0, wantTurn: 0, pitch, wantPitch: pitch, lean: 0 })
       Object.assign(me.walk, { v: 0, roll: 0 })
+      me.stop = null
       onPlace(place)
     }
     const other = () => (me.goal = me.place === 'bank' ? 'street' : 'bank')
@@ -70,11 +75,29 @@ export function Visitor({ visit, start, onPlace, onEnd, onWalk, fade }) {
         if (!on) return
         if (me.place === 'bank') return moves.cross()
         if (me.place !== 'street') return
+        me.stop = null
         me.pushes.set(source, heading(kind, sign, me.turn))
         onWalk()
       },
+      go(id) {
+        if (me.place !== 'street') return
+        const stop = STOPS.find((one) => one.id === id), { turn, pitch } = aim(stop, slopeOf(WALK, me.aspect), me.size.width, me.size.height)
+        me.pushes.clear()
+        const look = () => { me.wantTurn = near(me.turn, turn); me.wantPitch = pitch }
+        if (!still) { me.stop = stop; look() }
+        else fade(() => { me.walk = { x: stop.x, v: 0, roll: 0, end: 0 }; look(); me.turn = me.wantTurn; me.pitch = me.wantPitch })
+      },
+      // The panel is gone: the middle of the screen is free again.
+      closed(id) {
+        if (me.place !== 'street' || me.pushes.size) return
+        const { turn, pitch } = aim(STOPS.find((one) => one.id === id), 0, 0, 0, false)
+        if (Math.abs(near(me.wantTurn, turn) - me.wantTurn) > 0.4) return // looking elsewhere by now
+        me.wantTurn = near(me.turn, turn)
+        me.wantPitch = pitch
+      },
       roll(kind, sign, metres) {
         if (me.place !== 'street') return
+        me.stop = null
         me.walk.roll = THREE.MathUtils.clamp(me.walk.roll + heading(kind, sign, me.turn) * metres, -9, 9)
         onWalk()
       },
@@ -138,16 +161,17 @@ export function Visitor({ visit, start, onPlace, onEnd, onWalk, fade }) {
       at = crossing(me.t, place(me.from), place(me.to))
       if (me.t === 1 && !me.skipped) moves.arrive(me.goal)
     } else {
-      const k = 1 - Math.exp(-dt * 9)
+      const k = 1 - Math.exp(-dt * (me.stop ? 2.6 : 9))
       me.turn += (me.wantTurn - me.turn) * k
       me.pitch += (me.wantPitch - me.pitch) * k
       if (me.place === 'bank') at = { ...BANK, yaw: me.turn, pitch: me.pitch, slope: slopeOf(BANK, aspect) }
       else {
         const { x, end } = me.walk
-        me.walk = stride(me.walk, [...me.pushes.values()].at(-1) ?? 0, dt)
+        me.walk = me.stop ? { x: approach(x, me.stop.x, dt), v: 0, roll: 0, end: 0 } : stride(me.walk, [...me.pushes.values()].at(-1) ?? 0, dt)
+        if (me.stop?.x === me.walk.x && Math.abs(me.wantTurn - me.turn) < 0.01) me.stop = null
         if (me.walk.end !== end) onEnd(me.walk.end)
         const pace = dt ? THREE.MathUtils.clamp((me.walk.x - x) / dt / SPEED, -1, 1) : 0
-        me.lean += ((still ? 0 : LEAN * pace * Math.cos(me.turn)) - me.lean) * (1 - Math.exp(-dt * 2))
+        me.lean += ((still || me.stop ? 0 : LEAN * pace * Math.cos(me.turn)) - me.lean) * (1 - Math.exp(-dt * 2))
         at = { ...WALK, x: me.walk.x, yaw: me.turn + me.lean, pitch: me.pitch, slope: slopeOf(WALK, aspect) }
       }
     }
