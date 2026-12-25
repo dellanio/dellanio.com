@@ -56,7 +56,7 @@ export async function openStreet(files) {
       all(ending('.glb'), async (n) => (await models.parseAsync(await files.get(`${n}.glb`).arrayBuffer(), '')).scene),
       all(ending('_relief.jpg'), (n) => Promise.all([picture(`${n}.webp`, { colour: true }), picture(`${n}_relief.jpg`)])),
       all(ending('_wear.webp').map((n) => `${n}_wear`), (n) => picture(`${n}.webp`, { repeat: false })),
-      all(['sky', 'window', 'ripples'], (n) => picture(`${n}.webp`)),
+      all(['sky', 'window', 'ripples', 'leaves'], (n) => picture(`${n}.webp`, n === 'leaves' ? { colour: true, repeat: false } : {})),
     ])
     single.sky.wrapT = THREE.ClampToEdgeWrapping
     single.sky.anisotropy = 1

@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { growTree, leafMaterial, plant } from './trees'
 import { LINE } from './walk'
 
 // Grass on the river's edge, the trees behind the houses and those that close
@@ -27,36 +27,6 @@ function tuft(rand, blades) {
   return g
 }
 
-function sprig(rand, leaves, size) {
-  const parts = []
-  for (let i = 0; i < leaves; i++) {
-    const l = size * (0.7 + rand() * 0.6), g = new THREE.BufferGeometry()
-    g.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, l * 0.3, 0.03, l * 0.5, 0, 0, l, -l * 0.3, 0.03, l * 0.5], 3))
-    g.setIndex([0, 1, 2, 0, 2, 3])
-    g.rotateX((rand() - 0.6) * 2)
-    g.rotateY(rand() * 6.283)
-    g.translate((rand() - 0.5) * 0.8, (rand() - 0.5) * 0.5, (rand() - 0.5) * 0.8)
-    parts.push(g)
-  }
-  const g = mergeGeometries(parts)
-  g.computeVertexNormals()
-  return g
-}
-
-// The inside of a crown: a lumpy ball, dark, that keeps the sky from showing
-// through where the leaves are few.
-function clump(rand, detail) {
-  const g = mergeVertices(new THREE.IcosahedronGeometry(1, detail).deleteAttribute('uv').deleteAttribute('normal'))
-  const p = g.attributes.position, v = new THREE.Vector3()
-  for (let i = 0; i < p.count; i++) {
-    v.fromBufferAttribute(p, i)
-    v.multiplyScalar(0.84 + 0.13 * Math.sin(v.x * 5 + 1) * Math.sin(v.y * 6) + 0.1 * Math.sin(v.z * 9 + v.x * 7) + rand() * 0.12)
-    p.setXYZ(i, v.x, v.y, v.z)
-  }
-  g.computeVertexNormals()
-  return g
-}
-
 function leafy(roughness, side = THREE.DoubleSide) {
   const m = new THREE.MeshStandardMaterial({ roughness, side })
   m.defines = { STANDARD: '', OFFICE_LEAF: '' }
@@ -78,45 +48,7 @@ function trees(rand) {
   return { near, beside: far.filter(close), far: far.filter((t) => !close(t)) }
 }
 
-function grow(rand, list, each, leaf, detail, lift, core = 1) {
-  const dummy = new THREE.Object3D(), tone = new THREE.Color()
-  const balls = 8, leaves = new THREE.InstancedMesh(leaf, leafy(0.6), each * list.length)
-  const cores = new THREE.InstancedMesh(clump(rand, detail), leafy(0.95, THREE.FrontSide), balls * list.length)
-  const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.26, 1, 6), new THREE.MeshStandardMaterial({ color: '#4d4238', roughness: 0.95 }), list.length)
-  let k = 0, n = 0
-  list.forEach(([cx, cy, cz, r], t) => {
-    const hue = 0.225 + rand() * 0.05, deep = 0.8 + rand() * 0.35
-    const parts = Array.from({ length: balls }, (_, i) => {
-      const a = (i / balls) * 6.283 + rand(), out = i ? r * (0.3 + 0.5 * rand()) : 0
-      return [cx + Math.cos(a) * out, cy + (rand() - 0.45) * r * 0.95 + (i ? 0 : r * 0.4), cz + Math.sin(a) * out, r * (0.26 + rand() * 0.3)]
-    })
-    for (const [x, y, z, b] of parts) {
-      dummy.position.set(x, y, z)
-      dummy.rotation.set(rand() * 6, rand() * 6, 0)
-      dummy.scale.set(b * core, b * 0.82 * core, b * core)
-      dummy.updateMatrix()
-      cores.setMatrixAt(n, dummy.matrix)
-      cores.setColorAt(n++, tone.setHSL(hue, 0.28, 0.05 * deep))
-    }
-    for (let i = 0; i < each; i++, k++) {
-      const [bx, by, bz, b] = parts[i % balls], a = rand() * 6.283, y = rand() * 1.8 - 0.8, h = Math.sqrt(Math.max(1 - y * y, 0)), d = b * (0.84 + 0.42 * rand() ** 2)
-      dummy.position.set(bx + h * Math.cos(a) * d, by + y * d * 0.85, bz + h * Math.sin(a) * d)
-      dummy.rotation.set(rand() * 3, rand() * 6.283, rand() * 3)
-      dummy.scale.setScalar(lift * (0.8 + rand() * 0.7))
-      dummy.updateMatrix()
-      leaves.setMatrixAt(k, dummy.matrix)
-      leaves.setColorAt(k, tone.setHSL(hue + (rand() - 0.5) * 0.04, 0.27 + rand() * 0.14, deep * (0.07 + rand() * 0.06 + 0.03 * y)))
-    }
-    dummy.position.set(cx, cy / 2 - 0.3, cz)
-    dummy.rotation.set(0, 0, 0)
-    dummy.scale.set(1, cy, 1)
-    dummy.updateMatrix()
-    trunks.setMatrixAt(t, dummy.matrix)
-  })
-  return [leaves, cores, trunks]
-}
-
-export function buildPlants(tier) {
+export function buildPlants(tier, { leaves }) {
   const rand = random(41), group = new THREE.Group(), dummy = new THREE.Object3D(), tone = new THREE.Color()
   const share = { high: 1, medium: 0.7, low: 0.4 }[tier]
 
@@ -137,12 +69,13 @@ export function buildPlants(tier) {
   }
   grass.receiveShadow = true
 
-  const { near, beside, far } = trees(rand), wider = 1 / Math.sqrt(share)
-  const close = grow(rand, near, Math.round(1500 * share), sprig(rand, 11, 0.3), 2, wider)
-  const distant = grow(rand, far, Math.round(150 * share), sprig(rand, 9, 0.42), 1, 2.1 * wider)
+  const { near, beside, far } = trees(rand)
+  const many = { high: 1, medium: 0.8, low: 0.55 }[tier], wide = 1 / Math.sqrt(many)
+  const leaf = leafMaterial(leaves), bark = new THREE.MeshStandardMaterial({ color: '#4b4138', roughness: 0.95, vertexColors: true })
+  const kinds = (n, shape) => Array.from({ length: n }, (_, i) => growTree(rand, { ...shape, flat: [0.78, 0.62, 0.9][i % 3], sprays: Math.round(shape.sprays * many), size: shape.size * wide }))
+  const close = kinds(3, { masses: 13, sprays: 620, size: 0.3 }), distant = kinds(3, { masses: 9, sprays: 150, size: 0.46, sides: 4, twigs: false })
   // one end of the street and the other apart: at most one of them is in view
-  const ends = [beside.filter(([x]) => x < 0), beside.filter(([x]) => x > 0)].map((list) => grow(rand, list, Math.round(1300 * share), sprig(rand, 12, 0.26), 2, 1.25 * wider, 0.8))
-  group.add(grass, ...close, ...distant, ...ends.flat())
-  // too small to tell in the river: there the trees are their rounded insides
-  return { group, unmirrored: [grass, close[0], distant[0], ends[0][0], ends[1][0]] }
+  const rows = [plant(rand, near, close, leaf, bark), ...[-1, 1].map((end) => plant(rand, beside.filter(([x]) => x * end > 0), close, leaf, bark)), plant(rand, far, distant, leaf, bark)]
+  group.add(grass, ...rows.flat())
+  return { group, unmirrored: [grass] }
 }

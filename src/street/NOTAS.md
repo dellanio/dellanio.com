@@ -119,7 +119,10 @@ pêssego, duas vezes, e mais uma fileira de venezianas. No térreo, duas lojas c
 - **Luz**: o sol a 13° de altura e 38° para o norte é uma manhã possível de abril ou agosto, escolhida porque dá
   relevo às fachadas. O céu é calculado, não é fotografia.
 - **Texturas de perto** (grão do reboco, veios da madeira) e onde exatamente há mancha ou pintura perdida.
-- **Fim da vista**: as árvores ao norte, ao sul e na outra margem.
+- **Nuvens**: a forma, o lugar e a quantidade. São cúmulos de tempo bom, de base plana, como os do Recife pela manhã, mas
+  não os de um dia fotografado. Há uma clareira de propósito atrás das casas.
+- **Árvores**: não são de uma espécie identificada, e o lugar de cada uma é aproximado, ao norte, ao sul, atrás das casas e
+  na outra margem.
 
 ## O que ainda é volume simples
 
@@ -140,12 +143,13 @@ Ficaram de fora, de propósito: pessoas, carros, o abrigo de ônibus e, em cada 
 ## Como refazer
 
 ```
-sh src/street/bake/run.sh sky.py  <pasta>/blender/aurora/sky.exr --width 3072 --seconds 60
-sh src/street/bake/run.sh sky.py  <pasta>/blender/aurora/window.exr --window --width 4096 --samples 400 --seconds 420
+sh src/street/bake/run.sh sky.py                                # o ar do amanhecer, sem nuvens
+python src/street/bake/nuvens.py window                         # as nuvens vistas da outra margem (3 minutos em 4 núcleos)
+python src/street/bake/nuvens.py sky                            # e em volta toda (5 minutos)
 sh src/street/bake/run.sh houses.py casa1 casa2 ... casa12 --relief # e de novo sem --relief para gravar os modelos
 sh src/street/bake/run.sh ground.py rua                         # um de cada vez: ver abaixo
 sh src/street/bake/run.sh ground.py vizinhas
-python src/street/bake/maps.py                                 # texturas, desgaste, céu e ondas
+python src/street/bake/maps.py                                 # texturas, desgaste, céu, folhas e ondas
 ```
 
 `rua` e `vizinhas` vão em comandos separados: as cores dos prédios do fundo saem de um sorteio, e pedir os dois juntos
@@ -158,10 +162,10 @@ extensões instaladas no perfil normal (ele as repõe na próxima abertura).
 
 - Blender 5.2, com o caminho em `BLENDER`: `BLENDER=/opt/blender/blender sh src/street/bake/run.sh houses.py casa7 --relief`.
   Sem placa de vídeo ele calcula pelo processador, só que mais devagar; use `--draft` (sem luz) e `--samples 64` enquanto modela.
-- Python com numpy, scipy e Pillow, para `maps.py` e `confere.py`.
-- A pasta `blender/aurora/` fica fora do git e nasce sozinha. Não é preciso refazer o céu: sem `sky.exr`, a luz das
-  casas é calculada com `maps/sky.webp` (diferença de 1%). `maps.py` sem argumentos refaz também o céu e para se
-  `sky.npy` não existir: chame pelo nome só o que mudou.
+- Python com numpy, scipy e Pillow, para `maps.py` e `confere.py`; e numba, para `nuvens.py`.
+- A pasta `blender/aurora/` fica fora do git e nasce sozinha. Não é preciso refazer o céu: a luz das casas é calculada
+  com o que o site já carrega (`maps/low/sky.webp`). `maps.py` sem argumentos refaz também o céu e para se `sky.npy` não
+  existir: chame pelo nome só o que mudou.
 - `confere.py` e o desgaste de `maps.py` leem o relevo gravado por `houses.py --relief`: rode-o antes, para cada casa.
 - Sem placa de vídeo, o navegador desenha a página devagar: `?quality=low`, janela pequena e espera longa. A fluidez só
   se mede no computador do Dellanio.
@@ -180,9 +184,21 @@ Refaça sempre que uma casa mudar de forma ou de cor, ou `BANK`, em `Visitor.jsx
 copiada no alto de `desenho.py`, e a abertura no alto de `dawn/dawn.js`. O desenho só some sem corte porque os dois
 olham do mesmo ponto. `--redraw` refaz só os traços, sem renderizar.
 
+### O céu e as árvores
+
+`nuvens.py` segue cada raio pela camada de nuvens e pergunta, a cada passo, quanto sol e quanto céu chegam ali. `SEED`
+escolhe o arranjo, `AMOUNT` a quantidade e `CLEARING` o tamanho da clareira atrás das casas. Para experimentar,
+`nuvens.py proof prova.png 21 0.3` leva uns segundos. As casas foram iluminadas com um céu
+anterior, que dava menos luz às fachadas (uns 35% a menos, sem contar o sol). Por isso `light.py` escurece o céu na mesma
+medida (`MATCH`) ao iluminar uma peça nova; quem refizer as 12 de uma vez pode tirar isso.
+
+As árvores crescem no navegador (`trees.js`): três formas para as de perto e três, mais simples, para as de longe,
+repetidas com giro e tamanho próprios. As folhas são cartões com o desenho de `maps/leaves.webp`, que
+`maps.py leaves` pinta do zero; nenhuma foto entra nele.
+
 ### As cópias leves
 
-`python src/street/bake/maps.py low` refaz as cópias pela metade do desgaste e do relevo, em `maps/low/`, que o nível baixo
+`python src/street/bake/maps.py low` refaz as cópias pela metade do desgaste, do relevo, do céu e das folhas, em `maps/low/`, que o nível baixo
 (celular) usa no lugar das inteiras. **Rode sempre que uma dessas texturas mudar**: nada avisa que a cópia ficou velha.
 
 ## Como a rua é carregada

@@ -16,6 +16,7 @@ import { office } from '../scene/render/shading'
 // STREET_SLAB     pavement cast in squares, each a little different
 // STREET_ROAD     lanes polished by the wheels, dust along the kerbs
 // STREET_TOWER    a plain block: windows drawn on it
+// STREET_TREE     sprays of leaves on cards, lit as the crown they are part of (trees.js)
 // STREET_WIRE     never thinner than a pixel, only fainter, where nothing averages the frames
 const HEIGHT = THREE.MathUtils.degToRad(13), SIDE = THREE.MathUtils.degToRad(38) // as in bake/light.py
 export const sunDirection = new THREE.Vector3(Math.cos(HEIGHT) * Math.sin(SIDE), Math.sin(HEIGHT), Math.cos(HEIGHT) * Math.cos(SIDE))
@@ -25,6 +26,7 @@ const TOP = 2.5 // brightest light a vertex can store
 export const street = {
   sHaze: { value: new THREE.Vector4(0.4, 0.39, 0.38, 0.0004) }, // colour, and share lost per metre
   sPixel: { value: 0 },
+  sSun: { value: sunDirection },
   sShow: { value: 0 }, // 1 shows the bare paint, to compare with the palette
 }
 
@@ -44,6 +46,11 @@ chunk.uv_pars_vertex += `
   uniform float sPixel; // half a pixel a metre away
   varying float sThin;
 #endif
+#ifdef STREET_TREE
+  attribute vec3 crown; // from the middle of the crown, which is 1 wide
+  uniform vec3 sSun;
+  varying float sReach;
+#endif
 #ifdef STREET
   attribute vec3 light;
   varying vec3 sLight;
@@ -53,6 +60,13 @@ chunk.uv_pars_vertex += `
 #endif
 `
 chunk.begin_vertex += `
+#ifdef STREET_TREE
+  { // how much crown lies between here and the sun
+    vec3 at = mat3(instanceMatrix) * crown / length(instanceMatrix[0].xyz);
+    float along = dot(at, sSun), rest = along * along + 1.05 - dot(at, at);
+    sReach = 0.12 + 0.88 * exp(-1.9 * max(sqrt(max(rest, 0.0)) - along, 0.0));
+  }
+#endif
 #ifdef STREET
   sLight = light * light * ${(TOP * Math.PI).toFixed(5)};
 #endif
@@ -76,6 +90,9 @@ chunk.envmap_physical_pars_fragment += /* glsl */ `
 #endif
 #ifdef STREET_WIRE
   varying float sThin;
+#endif
+#ifdef STREET_TREE
+  varying float sReach;
 #endif
 #ifdef STREET_SURFACE
   varying vec3 sAt, sFace;
@@ -138,6 +155,9 @@ chunk.envmap_physical_pars_fragment += /* glsl */ `
 `
 
 chunk.map_fragment += `
+#ifdef STREET_TREE // far away the leaves would melt into the holes between them
+  diffuseColor.a *= 1.0 + 0.24 * max(0.0, log2(max(length(dFdx(vMapUv)), length(dFdy(vMapUv))) * float(textureSize(map, 0).x)));
+#endif
 #ifdef STREET_WIRE
   diffuseColor.a *= sThin;
 #endif
@@ -233,6 +253,15 @@ patch('shadowmap_pars_fragment', '0.004, 0.075)', '0.004, 0.14)')
 
 patch('lights_fragment_maps', '\tiblIrradiance += getIBLIrradiance( geometryNormal );', '#ifndef STREET\n\tiblIrradiance += getIBLIrradiance( geometryNormal );\n#endif')
 patch('lights_fragment_maps', 'if (oTraced < 0.5)', '')
+patch('normal_fragment_begin', 'float faceDirection = gl_FrontFacing ? 1.0 : - 1.0;', '#ifdef STREET_TREE\n\tfloat faceDirection = 1.0;\n#else\n\tfloat faceDirection = gl_FrontFacing ? 1.0 : - 1.0;\n#endif')
+patch('lights_fragment_begin', 'getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );\n\t\t#ifdef STREET_TREE\n\t\t\tdirectLight.color *= sReach;\n\t\t#endif')
+chunk.lights_physical_fragment += `
+#ifdef STREET_TREE // leaves lie every way: seen from behind they do not shine as one skin would
+  normal = normalize(normal + normalize(vViewPosition) * max(0.0, 0.12 - dot(normal, normalize(vViewPosition))));
+  material.specularColor *= 0.6;
+  material.specularF90 = 0.04;
+#endif
+`
 chunk.lights_fragment_maps += `
 #if defined(STREET) && defined(RE_IndirectDiffuse) && defined(RE_IndirectSpecular)
   float sAo = officeOcclusion(officeWorld());

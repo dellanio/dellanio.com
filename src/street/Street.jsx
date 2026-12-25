@@ -22,7 +22,7 @@ function build(assets, tier, gl) {
   const root = new THREE.Group()
   for (const name of Object.keys(assets.scenes)) root.add(dress(assets.scenes[name], name, assets))
   if (tier === 'low') root.traverse((o) => { if (o.material?.defines?.STREET_WIRE === '') o.material.transparent = true }) // see shading.js
-  const plants = buildPlants(tier)
+  const plants = buildPlants(tier, assets)
   const water = buildWater(assets, tier !== 'low'), sky = buildSky(assets)
   const sun = new THREE.DirectionalLight(new THREE.Color().setRGB(1, sunLight.y / sunLight.x, sunLight.z / sunLight.x), sunLight.x)
   sun.target.position.set(6, 2, 6)
