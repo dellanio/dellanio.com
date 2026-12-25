@@ -697,7 +697,7 @@ canvas {
   }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 920px) {
   .brand {
     display: none;
   }
