@@ -69,7 +69,7 @@ Os quatro cristais ficam na calçada do rio.
 
 ## 4. Os painéis
 
-Cada painel tem até 60 palavras por idioma. **Toda afirmação precisa de uma fonte confiável lida por inteiro (jornal, universidade ou órgão público), anotada junto do texto; só a Wikipédia não basta, e sem fonte não entra.** O Dellanio aprova os textos antes da publicação. Os textos e as fontes ficam em `content/rua.json`; o que segue é o que a pesquisa de 25/12/2026 mostrou.
+Cada painel tem até 60 palavras por idioma. **Toda afirmação precisa de uma fonte confiável lida por inteiro (jornal, universidade ou órgão público), anotada junto do texto; só a Wikipédia não basta, e sem fonte não entra.** O Dellanio aprova os textos antes da publicação: **aprovou os quatro em 25/12/2026**; mudança neles pede novo sim. Os textos e as fontes ficam em `content/rua.json`; o que segue é o que a pesquisa de 25/12/2026 mostrou.
 
 | Ponto | Assunto | O que as fontes dizem |
 |---|---|---|

@@ -5,8 +5,8 @@ Etapa 2: as outras dez casas, modeladas uma a uma com o mesmo nível de detalhe.
 Etapa 3, em andamento: a página `rua.html` entra no site e se chega a ela pela janela do escritório, com o amanhecer
 cobrindo o carregamento ([desenho](../../docs/superpowers/specs/2026-12-24-rua-da-aurora-amanhecer-design.md)). Da outra
 margem se atravessa o rio e se caminha em linha, da casa 1 à 11 (`walk.js` tem as regras, `Visitor.jsx` os comandos).
-Quatro cristais contam histórias da rua: textos e fontes em `content/rua.json`, lugares em `stops.js`. Ela segue fora dos
-buscadores até o Dellanio aprovar os textos e pedir para publicar.
+Quatro cristais contam histórias da rua: textos e fontes em `content/rua.json`, lugares em `stops.js`. Os textos
+foram aprovados pelo Dellanio em 25/12/2026. A página segue fora dos buscadores até ele pedir para publicar.
 
 ## Fotos consultadas
 
