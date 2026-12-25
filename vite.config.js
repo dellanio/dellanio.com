@@ -103,6 +103,10 @@ function lightBake() {
 
 export default defineConfig({
   plugins: [react(), mediumPosts(), seo([mediumPosts()]), lightBake(), streetSizes(), streetVersion()],
-  build: { rollupOptions: { input: { index: 'index.html', rua: 'rua.html' } } },
+  build: {
+    rollupOptions: { input: { index: 'index.html', rua: 'rua.html' } },
+    // The street reads its files itself, and a strict page may not read one written into the program.
+    assetsInlineLimit: (file) => (file.includes('/src/street/') ? false : undefined),
+  },
   server: { port: 5173, watch: { ignored: ['**/src/scene/render/gi/**'] } },
 })
