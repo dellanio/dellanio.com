@@ -12,6 +12,9 @@ nuvem e as árvores que estão ainda com qualidade baixa."
 - As 12 casas, a câmera de chegada e o desenho da espera não mudam.
 - Os textos dos painéis já foram aprovados: nenhuma palavra muda.
 
+> **Mudança [Dellanio, 25/12/2026]:** o céu e as árvores das partes 1 e 2 foram trocados pelos feitos no computador dele no
+> mesmo dia, depois de comparar os dois lado a lado. Como são agora: `src/street/NOTAS.md`, em "Árvores" e "Como refazer".
+
 ## 1. Céu
 
 - [x] `bake/sky.py` calcula só o ar do amanhecer; `bake/nuvens.py` põe as nuvens nele, raio por raio, sem removedor de ruído.

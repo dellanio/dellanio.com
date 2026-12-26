@@ -39,5 +39,8 @@ node_modules/.vite*
 blender/
 meshy_output/
 
+# imagens de referencia (paleta, geracoes por IA): so consulta, nao entram no site
+conceitos/
+
 # Python
 __pycache__/

@@ -35,6 +35,7 @@ export function StreetRenderer({ tier, world }) {
   useEffect(() => () => { pipeline.dispose(); mirror.dispose() }, [pipeline, mirror])
   const sun = useMemo(() => ({ direction: sunDirection, color: sunLight, intensity: 0 }), [])
   const time = useRef(0)
+  const still = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, [])
   const river = useMemo(() => new THREE.Box3().setFromObject(world.water), [world])
 
   useFrame(({ gl, scene, camera }, delta) => {
@@ -52,6 +53,7 @@ export function StreetRenderer({ tier, world }) {
     office.oGrain.value = 0
     const water = world.water.material.uniforms
     water.time.value = time.current
+    if (!still) street.sTime.value = time.current
     water.frame.value = temporal ? pipeline.frame % 64 : 0
 
     gl.getDrawingBufferSize(pipeline.size2 ??= new THREE.Vector2())

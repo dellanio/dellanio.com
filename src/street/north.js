@@ -4,7 +4,7 @@ import { openStreet } from './assets'
 import { fetchAll } from './files'
 import { northFiles } from './list'
 import { dress } from './materials'
-import { buildNorthPlants } from './plants'
+import { northPlants } from './plants'
 import { done } from './prepare'
 
 // The Ginásio Pernambucano, the palace beside it and their square. They come
@@ -20,7 +20,10 @@ export async function bringNorth({ gl, scene, camera, tier, world }) {
   const group = new THREE.Group(), assets = { ...world.assets, ...wears }
   for (const [name, one] of Object.entries(scenes)) group.add(dress(one, name, assets))
   if (tier === 'low') group.traverse((o) => { if (o.material?.defines?.STREET_WIRE === '') o.material.transparent = true }) // see shading.js
-  group.add(buildNorthPlants(tier, assets))
+  for (const piece of northPlants(tier, world.trees)) {
+    group.add(piece)
+    await done(gl)
+  }
   await compileRoom({ gl, scene, camera }, group, 4)
   const pieces = []
   group.traverse((o) => { if (o.isMesh) pieces.push(o) })

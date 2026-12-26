@@ -37,7 +37,7 @@ function build(assets, tier, gl) {
   const root = new THREE.Group()
   for (const name of Object.keys(assets.scenes)) root.add(dress(assets.scenes[name], name, assets))
   if (tier === 'low') root.traverse((o) => { if (o.material?.defines?.STREET_WIRE === '') o.material.transparent = true }) // see shading.js
-  const plants = buildPlants(tier, assets)
+  const plants = buildPlants(tier)
   const water = buildWater(assets, tier !== 'low'), sky = buildSky(assets)
   const sun = new THREE.DirectionalLight(new THREE.Color().setRGB(1, sunLight.y / sunLight.x, sunLight.z / sunLight.x), sunLight.x)
   shine(sun, false)
@@ -47,7 +47,7 @@ function build(assets, tier, gl) {
   sun.shadow.normalBias = 0.035
   const crystals = buildCrystals()
   root.add(plants.group, water, sky, crystals, sun, sun.target)
-  return { root, water, sky, sun, assets, crystals, unmirrored: [...plants.unmirrored, crystals], environment: buildEnvironment(gl, assets) }
+  return { root, water, sky, sun, assets, crystals, trees: plants.make, unmirrored: [...plants.unmirrored, crystals], environment: buildEnvironment(gl, assets) }
 }
 
 function World({ files, tier, stage, onStep, onReady, onError, ...stops }) {
