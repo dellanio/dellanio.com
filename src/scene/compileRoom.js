@@ -2,6 +2,8 @@ import { Group, WebGLRenderTarget } from 'three'
 
 // Pass the real scene for lighting, but only submit visible meshes from the
 // requested subtree. A temporary placeholder might be disposed while linking.
+// Objects waiting hidden for their turn (Morph) are left out of the whole scene
+// and included in anything smaller.
 // `few` hands over that many materials per frame, so that the graphics process
 // can keep drawing the current room while it reads them in.
 export async function compileRoom({ gl, scene, camera }, root = scene, few = Infinity) {

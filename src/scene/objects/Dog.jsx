@@ -27,12 +27,15 @@ function Caramelo() {
     show(pose, rest())
     invalidateStaticShadows()
     return () => {
-      dog.skeleton.dispose()
-      dog.traverse((o) => {
-        if (!o.isSkinnedMesh) return
-        o.geometry.dispose()
-        o.material.dispose()
-      })
+      // Once the next one has been drawn: it takes over this one's programs.
+      setTimeout(() => {
+        dog.skeleton.dispose()
+        dog.traverse((o) => {
+          if (!o.isSkinnedMesh) return
+          o.geometry.dispose()
+          o.material.dispose()
+        })
+      }, 1000)
     }
   }, [dog, pose])
   useFrame((state, delta) => {

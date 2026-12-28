@@ -18,7 +18,7 @@ function audio() {
   if (!ctx) {
     const AC = window.AudioContext || window.webkitAudioContext
     if (!AC) return null
-    ctx = new AC()
+    ctx = new AC() // up to half a second with the page stopped
     master = ctx.createGain()
     master.gain.value = 0.7
     master.connect(ctx.destination)
@@ -29,8 +29,14 @@ function audio() {
     for (const [k, p] of Object.entries(raw))
       p.then((ab) => ab && ctx.decodeAudioData(ab)).then((b) => b && (buffers[k] = b)).catch(() => {})
   }
-  if (ctx.state === 'suspended') ctx.resume() // pool is played with clicks, so this is allowed
   return ctx
+}
+
+// Browsers only let the sound out after a click or a key press.
+function wake() {
+  const a = audio()
+  if (a?.state === 'suspended') a.resume()
+  return a
 }
 
 // A filtered noise burst with an exponential decay.
@@ -64,13 +70,15 @@ function tone(t, { freq, to = freq, decay, gain, type = 'sine' }) {
   o.stop(t + decay + 0.02)
 }
 
-// Start the audio (and decode the clips) at the visitor's first interaction,
-// so the very first cue strike already has its recording. On a phone only the
+// Open the audio (and decode the clips) along with the boteco, which is built
+// out of sight: left for the first click, it would freeze the switch between
+// the rooms. The visitor's first interaction then lets it sound. On a phone only the
 // end of a touch unlocks audio, so listen for releases too, and keep at it
 // until the context is actually running.
 const UNLOCK = ['pointerup', 'touchend', 'click', 'keydown']
+audio()
 const prime = () => {
-  const a = audio()
+  const a = wake()
   if (a?.state === 'running') for (const type of UNLOCK) removeEventListener(type, prime, { capture: true })
 }
 for (const type of UNLOCK) addEventListener(type, prime, { capture: true })
@@ -142,7 +150,7 @@ function pocketDrop(t, v) {
 let recent = []
 export function playPoolEvents(events) {
   if (!events.length) return
-  const a = audio()
+  const a = wake()
   if (!a) return
   const now = a.currentTime
   recent = recent.filter((r) => now - r < 0.1)

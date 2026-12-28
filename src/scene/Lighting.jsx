@@ -121,7 +121,8 @@ export function Lighting({ low }) {
     }
     scene.background.lerpColors(DAY_BG, NIGHT_BG, t)
 
-    const changing = shadowFrames.current++ < 3 || settle.current > 0 || revision.current !== shadowState.revision
+    const changing = shadowFrames.current++ < 3 || settle.current > 0 || shadowState.preview || revision.current !== shadowState.revision
+    shadowState.preview = false
     if (settle.current > 0) settle.current--
     revision.current = shadowState.revision
     for (const light of [windowSun.current, cornerLamp.current, poolLamp.current]) {

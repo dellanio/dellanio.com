@@ -117,3 +117,16 @@ const MODELS_BY_ROOM = {
 export function preloadRoom(mode) {
   for (const name of MODELS_BY_ROOM[mode]) useGLTF.preload(MODELS[name], DRACO)
 }
+
+// Settles once every model of the room has arrived (or failed: drawing it then
+// reports the error). Asking for a model outside a component throws the promise
+// of one that is still on its way.
+export function roomModels(mode) {
+  return Promise.all(MODELS_BY_ROOM[mode].map((name) => {
+    try {
+      useGLTF(MODELS[name], DRACO)
+    } catch (pending) {
+      return typeof pending?.then === 'function' ? pending : null
+    }
+  }))
+}

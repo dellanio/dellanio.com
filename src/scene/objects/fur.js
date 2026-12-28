@@ -88,14 +88,16 @@ const grey = `
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.28, 0.11) * min(oLight * 3.0, 1.0), max(-vRest.w, 0.0));
 `
 // Skin under the hair: its muzzle gone grey, and the shade between the roots.
+// With or without hair it is the same program, so that losing it is free.
 export function skin(material, furry) {
   material.onBeforeCompile = (shader) => {
     bindOffice(shader)
+    shader.uniforms.furry = { value: furry ? 1 : 0 }
     shader.vertexShader = shader.vertexShader.replace('void main() {', 'attribute vec4 rest;\nattribute vec4 fur;\nvarying vec4 vRest;\nvarying float vFurry;\nvoid main() {\n  vRest = rest;\n  vFurry = fur.w;')
-    shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'varying vec4 vRest;\nvarying float vFurry;\nvoid main() {')
-      .replace('#include <map_fragment>', '#include <map_fragment>\n' + grey + (furry ? 'diffuseColor.rgb *= 1.0 - 0.4 * smoothstep(0.0, 0.006, vFurry);' : ''))
+    shader.fragmentShader = shader.fragmentShader.replace('void main() {', 'uniform float furry;\nvarying vec4 vRest;\nvarying float vFurry;\nvoid main() {')
+      .replace('#include <map_fragment>', '#include <map_fragment>\n' + grey + 'diffuseColor.rgb *= 1.0 - 0.4 * furry * smoothstep(0.0, 0.006, vFurry);')
   }
-  material.customProgramCacheKey = () => 'caramelo' + furry
+  material.customProgramCacheKey = () => 'caramelo'
   return material
 }
 
